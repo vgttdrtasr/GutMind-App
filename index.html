@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GutMind - AI Wellness</title>
+    <style>
+        /* 基础样式：黑底绿字，硅谷极客风 */
+        body {
+            background-color: #0d0d0d;
+            color: #07c160;
+            font-family: 'Arial', sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            margin: 0;
+            overflow: hidden;
+        }
+
+        /* 顶部步骤条 */
+        .steps {
+            position: absolute;
+            top: 30px;
+            font-size: 14px;
+            color: #666;
+        }
+        .steps span.active { color: #07c160; font-weight: bold; }
+
+        /* 扫描框 */
+        .scan-circle {
+            width: 260px;
+            height: 260px;
+            border: 2px solid #07c160;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            box-shadow: 0 0 20px rgba(7, 193, 96, 0.3);
+            margin-bottom: 40px;
+            overflow: hidden;
+        }
+        
+        /* 扫描线动画 */
+        .scan-line {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background-color: #07c160;
+            box-shadow: 0 0 15px #07c160;
+            animation: scan 3s infinite linear;
+        }
+        @keyframes scan {
+            0% { top: 0%; }
+            50% { top: 100%; }
+            100% { top: 0%; }
+        }
+
+        /* 表单区 */
+        .form-group {
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        .form-group label {
+            display: block;
+            margin-bottom: 10px;
+            color: #ccc;
+            font-size: 14px;
+        }
+        select {
+            background-color: #1a1a1a;
+            color: #fff;
+            border: 1px solid #333;
+            padding: 10px 20px;
+            border-radius: 10px;
+            font-size: 16px;
+            outline: none;
+        }
+
+        /* 按钮 */
+        button {
+            background-color: #07c160;
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            border-radius: 25px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.3s;
+            margin-top: 20px;
+        }
+        button:hover { background-color: #05a04f; }
+
+        /* 免责声明 */
+        .disclaimer {
+            position: absolute;
+            bottom: 20px;
+            font-size: 10px;
+            color: #555;
+            text-align: center;
+            width: 80%;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="steps">
+        <span class="active">1 Face Scan</span> ----- <span>2 AI Analysis</span> ----- <span>3 Report</span>
+    </div>
+
+    <!-- 扫描框区域 -->
+    <div class="scan-circle">
+        <span style="color: #666; font-size: 14px;">Camera View</span>
+        <div class="scan-line"></div>
+    </div>
+
+    <!-- 填表区域 -->
+    <div class="form-group">
+        <label>Select your recent gut condition:</label>
+        <select id="gutCondition">
+            <option value="normal">Normal / Smooth</option>
+            <option value="dry">Dry / Constipated</option>
+            <option value="loose">Loose / Bloating</option>
+        </select>
+    </div>
+
+    <button onclick="analyze()">Start AI Analysis</button>
+
+    <div class="disclaimer">
+        For wellness purposes only. Not intended to diagnose, treat, or cure any disease.
+    </div>
+
+    <script>
+        // 这里的逻辑我们稍后接真AI，现在先做个模拟
+        function analyze() {
+            const condition = document.getElementById('gutCondition').value;
+            let report = "";
+
+            if(condition === 'dry') {
+                report = "🔥 Liver Fire (Mild Stress): Your gut is dry. According to Eastern wisdom, stress is consuming your digestive fluids. Try drinking warm chamomile tea and taking 5 deep breaths.";
+            } else if(condition === 'loose') {
+                report = "💧 Spleen Deficiency (Dampness): Your gut is loose, likely due to overthinking and anxiety. Try avoiding cold drinks and do a 1-minute breathing exercise.";
+            } else {
+                report = "🌿 Balanced: Your gut looks good, but your facial scan shows mild fatigue. Remember to rest well tonight.";
+            }
+
+            // 用浏览器自带的弹窗模拟 AI 报告
+            alert("🤖 GutMind AI Report:\n\n" + report);
+        }
+    </script>
+</body>
+</html>
