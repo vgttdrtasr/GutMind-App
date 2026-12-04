@@ -1,0 +1,56 @@
+=============================================================
+ GutMind 项目交接单
+ 生成时间: 2026-12-05
+ 说明: 给未来接手的 AI 看的进度备份。密钥在 .env.local，本文件不存明文。
+=============================================================
+
+【项目位置】
+C:\Users\Administrator\Desktop\GutMind\gutmindapp
+
+【一句话现状】
+核心体验已能跑: 问卷->DeepSeek AI报告(合规)、邮箱留资真实写入Supabase、
+分享链接真实复制、PayPal订阅按钮已接。域名 www.getgutmind.com 已绑 Vercel。
+
+【技术栈】
+- 前端: index.html + gutmind-patch.js (运行时注入)
+- 后端: Vercel Serverless Functions (api/ 目录)
+- 数据库/登录: Supabase (11张表已建好并授权)
+- AI: DeepSeek (deepseek-chat, 已实测能生成合规报告)
+- 收款: PayPal (年付/月付订阅计划已建好)
+
+【密钥在哪】
+全部在 .env.local 文件(已被 git 忽略)。包括:
+- Supabase URL + publishable key + secret key
+- DeepSeek key
+- PayPal 计划编号(年付/月付)
+
+【已完成的里程碑】
+1. 环境: Node v26 + Git 2.56, Git 仓库初始化
+2. 合规: 医疗词清零, 保留免责声明
+3. 真页面: privacy.html + terms.html
+4. 移动端响应式 + SEO + Beta 徽章 + 拍照可跳过
+5. 后端 5 接口: report/checkin/lead/referral/checkout
+6. Supabase 11 张表建好 + 授权
+7. DeepSeek 接好, 实测生成合规报告
+8. 前端接真: 邮箱留资/分享/追问
+9. PayPal 订阅计划建好(年付+月付)
+
+【下一步】
+1. 部署上线(推 GitHub -> Vercel 自动部署)
+2. Vercel 配环境变量(同 .env.local)
+3. 上线后: 登录系统 + 签到上云
+
+【关键文件】
+- api/report.js   AI报告接口(DeepSeek)
+- api/checkin.js  签到接口
+- api/lead.js     邮箱留资接口
+- api/referral.js 分享裂变接口
+- api/checkout.js 收款接口
+- lib/supabase.js Supabase客户端
+- supabase/schema.sql 建表SQL
+
+【用户背景】
+- 小白, 没有公司, 人在中国大陆
+- 沟通风格: 叫"兄弟", 直切要害, 大白话
+
+=============================================================

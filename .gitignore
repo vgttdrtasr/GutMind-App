@@ -1,0 +1,23 @@
+# dependencies
+node_modules/
+
+# environment / secrets
+.env
+.env.local
+.env.*.local
+
+# vercel
+.vercel/
+
+# build output
+dist/
+build/
+.next/
+
+# os / editor
+.DS_Store
+Thumbs.db
+*.log
+
+# temp screenshots
+_shot_*.png

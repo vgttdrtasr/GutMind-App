@@ -1,0 +1,228 @@
+/*
+ * /api/report.js  —  GutMind 报告生成接口
+ * 兼容：Vercel Node Function / Next.js pages/api（默认导出）
+ * 请求：POST { stress_level, gut_condition, health_goal }
+ * 返回：严格 JSON（observation / pattern_name / tcm_logic / tea / movement / summary）
+ * 模型：默认 DeepSeek（OPENAI_BASE_URL 可切换任意 OpenAI 兼容端点）
+ */
+'use strict';
+
+var OPENAI_URL = process.env.OPENAI_BASE_URL || 'https://api.deepseek.com/v1/chat/completions';
+var MODEL = process.env.OPENAI_MODEL || 'deepseek-chat';
+var API_KEY = process.env.OPENAI_API_KEY;
+
+/* ---------- 1. 强制合规的词表 ---------- */
+var BANNED = ['diagnose', 'diagnosis', 'cure', 'treat', 'treatment', 'disease', 'illness', 'patient', 'prescription'];
+var SAFE_WORD = {
+  diagnose: 'suggests', diagnosis: 'pattern', cure: 'support',
+  treat: 'support', treatment: 'ritual', disease: 'imbalance',
+  illness: 'imbalance', patient: 'reader', prescription: 'protocol'
+};
+
+/* ---------- 2. 系统 Prompt（模板字符串，无转义坑） ---------- */
+var SYSTEM_PROMPT = [
+  'You are GutMind, a calm wellness guide drawing on traditional Chinese medicine (TCM) food and lifestyle wisdom.',
+  'You are not a healthcare provider and you do not practice medicine.',
+  '',
+  'ABSOLUTE LANGUAGE RULES:',
+  '- Never output these words, in any form: diagnose, diagnosis, cure, treat, treatment, disease, illness, patient, prescription.',
+  '- Never name a clinical condition, syndrome, or ICD-style term.',
+  '- Identify the reader as a person, never as a case.',
+  '- Use only soft wellness language: suggests, may indicate, may support, helps you notice, consider, you might try.',
+  '- Never promise a result. No percentages, no guarantees, no fixed day counts.',
+  '- No exclamation marks. No hype. No urgency.',
+  '- Plain conversational English, roughly a 7th grade reading level. Warm, specific, never scolding.',
+  '',
+  'INPUT: three self-reported signals (stress level, gut comfort, primary wellness goal).',
+  '',
+  'OUTPUT: return ONLY a JSON object. No markdown, no code fences, no commentary.',
+  '{',
+  '  "observation": "2-3 sentences describing what the combined signals suggest, in plain English.",',
+  '  "pattern_name": "Short TCM-style label, max 5 words, e.g. Spleen Qi Ease, Liver Flow, Damp-Heat Balance.",',
+  '  "summary": "One gentle sentence framing this as a starting point for self-observation.",',
+  '  "tcm_logic": "2-3 sentences explaining the traditional reasoning in everyday language.",',
+  '  "tea": { "name": "One herbal tea or warm drink", "why": "1-2 sentences on how it may support this pattern." },',
+  '  "movement": { "name": "One gentle movement practice", "how": "1-2 sentences, concrete, under 10 minutes." }',
+  '}',
+  '',
+  'If the signals sound urgent or alarming, do not name a condition. Instead set observation to a calm, direct suggestion to speak with a qualified healthcare professional, and keep every other field gentle and general.'
+].join('\n');
+
+/* ---------- 3. 输入整理 ---------- */
+var SIGNAL_MAP = {
+  high: 'high, feels burned out and irritable',
+  medium: 'medium, tired with brain fog',
+  low: 'low, calm and balanced',
+  dry: 'constipated and dry',
+  bloating: 'bloated with reflux after meals',
+  loose: 'loose stools, sensitive digestion',
+  normal: 'normal and balanced',
+  skin: 'clear skin and glow',
+  sleep: 'deeper sleep and less anxiety',
+  energy: 'steadier daily energy'
+};
+
+function describe(key) {
+  if (!key) { return 'not reported'; }
+  return SIGNAL_MAP[String(key).toLowerCase()] || String(key).slice(0, 40);
+}
+
+function buildUserMessage(body) {
+  return [
+    'Stress level: ' + describe(body.stress_level),
+    'Gut comfort: ' + describe(body.gut_condition),
+    'Primary wellness goal: ' + describe(body.health_goal),
+    '',
+    'Write the JSON now.'
+  ].join('\n');
+}
+
+/* ---------- 4. 输出净化（服务端兜底，不依赖模型自觉） ---------- */
+function sanitizeText(value) {
+  if (typeof value !== 'string') { return ''; }
+  var out = value;
+  BANNED.forEach(function (word) {
+    var re = new RegExp('\\b' + word + '(s|es|ed|ing)?\\b', 'gi');
+    out = out.replace(re, SAFE_WORD[word] || 'pattern');
+  });
+  out = out.replace(/\b\d{1,3}\s?%/g, '');
+  out = out.replace(/\bin\s+\d+\s+(days?|weeks?)\b/gi, 'over time');
+  out = out.replace(/\s{2,}/g, ' ');
+  return out.trim();
+}
+
+function sanitizeReport(raw) {
+  raw = raw || {};
+  function pick(x, keys) {
+    if (typeof x === 'string') { return sanitizeText(x); }
+    if (x && typeof x === 'object') {
+      for (var i = 0; i < keys.length; i++) {
+        var v = x[keys[i]];
+        if (typeof v === 'string' && v.trim()) { return sanitizeText(v); }
+      }
+    }
+    return '';
+  }
+  return {
+    observation: sanitizeText(raw.observation || raw.visual || ''),
+    pattern_name: sanitizeText(raw.pattern_name || raw.pattern || 'Balanced Flow').slice(0, 60),
+    summary: sanitizeText(raw.summary || ''),
+    tcm_logic: sanitizeText(raw.tcm_logic || raw.logic || ''),
+    tea: {
+      name: pick(raw.tea, ['name', 'title']),
+      why: pick(raw.tea, ['why', 'description', 'desc'])
+    },
+    movement: {
+      name: pick(raw.movement, ['name', 'title']),
+      how: pick(raw.movement, ['how', 'description', 'text'])
+    }
+  };
+}
+
+/* ---------- 5. 调用模型 ---------- */
+async function callModel(userMessage) {
+  if (!API_KEY) { return null; }
+  var controller = new AbortController();
+  var timer = setTimeout(function () { controller.abort(); }, 25000);
+  try {
+    var res = await fetch(OPENAI_URL, {
+      method: 'POST',
+      signal: controller.signal,
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': 'Bearer ' + API_KEY
+      },
+      body: JSON.stringify({
+        model: MODEL,
+        temperature: 0.5,
+        max_tokens: 700,
+        messages: [
+          { role: 'system', content: SYSTEM_PROMPT },
+          { role: 'user', content: userMessage }
+        ]
+      })
+    });
+    if (!res.ok) { throw new Error('upstream ' + res.status); }
+    var data = await res.json();
+    var content = data && data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content;
+    if (!content) { throw new Error('empty completion'); }
+    // 去掉可能包裹的 markdown 代码围栏
+    content = content.replace(/^```json\s*/i, '').replace(/^```\s*/i, '').replace(/\s*```\s*$/, '').trim();
+    return JSON.parse(content);
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+/* ---------- 6. 兜底报告（离线也能跑通演示） ---------- */
+function fallbackReport(body) {
+  var gut = String(body.gut_condition || 'normal');
+  var map = {
+    dry: {
+      observation: 'Your answers suggest a pattern of dryness paired with a busy, overheated feeling. Skin, lips and digestion all seem to be asking for moisture and a slower pace.',
+      pattern_name: 'Liver Flow with Dryness',
+      summary: 'These are signals worth noticing, not a conclusion.',
+      tcm_logic: 'In traditional thinking, sustained tension tends to concentrate heat upward, while fluids stay low. Cooling, moistening food and unhurried movement are the usual gentle response.',
+      tea: { name: 'Chrysanthemum and Goji Tea', why: 'A light floral cup that may help you feel cooler and less wound up in the afternoon.' },
+      movement: { name: 'Slow Evening Walk', how: 'Ten minutes outdoors, no phone, breathing through your nose. Notice your shoulders dropping.' }
+    },
+    bloating: {
+      observation: 'Your answers point to tension meeting a slow digestive rhythm. Bloating after meals often shows up when the body is bracing rather than resting.',
+      pattern_name: 'Liver Qi Ease',
+      summary: 'These are signals worth noticing, not a conclusion.',
+      tcm_logic: 'Traditionally, tension is said to disturb the smooth downward flow of digestion. Warm aromatic drinks and unhurried meals are the classic gentle support.',
+      tea: { name: 'Aged Tangerine Peel Tea', why: 'Warm and aromatic, it may help you feel less tight and heavy after eating.' },
+      movement: { name: 'Seated Belly Breathing', how: 'Six slow breaths with a hand on your ribs, exhaling twice as long as you inhale.' }
+    },
+    loose: {
+      observation: 'Your answers suggest a digestive system that feels tired and easily thrown off. Warmth and regularity seem to matter more than intensity right now.',
+      pattern_name: 'Spleen Qi Ease',
+      summary: 'These are signals worth noticing, not a conclusion.',
+      tcm_logic: 'In traditional terms, a tired middle is said to struggle with cold and raw food. Cooked, warm, simple meals are the usual gentle response.',
+      tea: { name: 'Warm Ginger and Jujube Tea', why: 'A softly sweet, warming cup that may help you feel settled after meals.' },
+      movement: { name: 'Gentle Morning Stretch', how: 'Five minutes of slow side bends and shoulder rolls before breakfast.' }
+    },
+    normal: {
+      observation: 'Your answers read as fairly steady, with a little mental fatigue around the edges. The work here is maintenance rather than repair.',
+      pattern_name: 'Balanced Flow',
+      summary: 'These are signals worth noticing, not a conclusion.',
+      tcm_logic: 'Traditional thinking would call this a reasonably harmonious state. Small consistent habits matter more than big interventions.',
+      tea: { name: 'Goji Berry and Rosebud Tea', why: 'A gentle daily cup that may support a sense of ease and steady energy.' },
+      movement: { name: 'Ten Minute Meditation', how: 'Sit, close your eyes, and count breaths to ten, starting over whenever you drift.' }
+    }
+  };
+  return map[gut] || map.normal;
+}
+
+/* ---------- 7. Handler ---------- */
+async function handler(req, res) {
+  if (req.method === 'OPTIONS') {
+    res.setHeader('Access-Control-Allow-Origin', '*');
+    res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS');
+    res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
+    return res.status(204).end();
+  }
+  if (req.method !== 'POST') {
+    return res.status(405).json({ error: 'Method not allowed' });
+  }
+
+  var body = req.body;
+  if (typeof body === 'string') {
+    try { body = JSON.parse(body); } catch (e) { body = {}; }
+  }
+  body = body || {};
+
+  var userMessage = buildUserMessage(body);
+
+  try {
+    var raw = await callModel(userMessage);
+    if (!raw) { return res.status(200).json(sanitizeReport(fallbackReport(body))); }
+    return res.status(200).json(sanitizeReport(raw));
+  } catch (err) {
+    console.error('[GutMind] report generation failed:', err && err.message);
+    return res.status(200).json(sanitizeReport(fallbackReport(body)));
+  }
+}
+
+module.exports = handler;
+module.exports.default = handler;

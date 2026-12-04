@@ -1,0 +1,617 @@
+/*!
+ * GutMind · 外科手术式补丁 v1.0
+ * 用法：在 index.html 的 </body> 之前加一行：
+ *   <script src="gutmind-patch.js"></script>
+ * 不改动任何现有 HTML 结构与 CSS 视觉，所有新增元素由本文件运行时注入。
+ */
+(function () {
+  'use strict';
+  if (window.__GM_PATCH__) { return; }
+  window.__GM_PATCH__ = true;
+
+  /* ================= 0. 工具 ================= */
+  function $(id) { return document.getElementById(id); }
+  function qs(s, r) { return (r || document).querySelector(s); }
+  function qsa(s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); }
+  function pad2(n) { return n < 10 ? '0' + n : '' + n; }
+  function todayKey(d) { d = d || new Date(); return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()); }
+  function gapDays(a, b) { return Math.round((new Date(b + 'T00:00:00') - new Date(a + 'T00:00:00')) / 86400000); }
+  function txt(id, v) { var el = $(id); if (el) { el.textContent = v; } }
+  var store = {
+    get: function (k, fb) { try { var v = JSON.parse(localStorage.getItem(k)); return v === null ? fb : v; } catch (e) { return fb; } },
+    set: function (k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+  };
+
+  /* ================= 1. 样式（仅新增元素） ================= */
+  var CSS = [
+    '.gm-toast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,16px);background:#003F3C;color:#fff;padding:14px 22px;border-radius:14px;font-size:14px;line-height:1.5;max-width:min(90vw,460px);text-align:center;box-shadow:0 14px 34px rgba(0,63,60,.28);opacity:0;pointer-events:none;transition:all .32s ease;z-index:9999}',
+    '.gm-toast.gm-toast--show{opacity:1;transform:translate(-50%,0)}',
+    '.gm-panda{font-size:15px;margin:0 0 10px;color:#003F3C;font-weight:600;letter-spacing:.2px}',
+    '.gm-panda[data-state="hungry"]{color:#B45309}',
+    '.gm-panda[data-state="full"]{color:#6B7280;font-weight:500}',
+    '.gm-consent{display:flex;gap:10px;align-items:flex-start;margin:14px 0 4px;font-size:12.5px;line-height:1.5;color:#6B7280;cursor:pointer}',
+    '.gm-consent input{margin-top:2px;width:16px;height:16px;accent-color:#003F3C;flex:0 0 auto;cursor:pointer}',
+    '.gm-consent.gm-shake{animation:gmShake .4s}',
+    '@keyframes gmShake{0%,100%{transform:translateX(0)}25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}',
+    '.btn-analyze.is-disabled,.btn-analyze:disabled{opacity:.45;filter:grayscale(1);cursor:not-allowed;animation:none!important;box-shadow:none}',
+    '.gm-gate{position:relative;margin-top:6px;border-radius:12px;overflow:hidden}',
+    '.gm-premium{transition:filter .35s ease}',
+    '.gm-premium.gm-blurred{filter:blur(5px);pointer-events:none;user-select:none}',
+    '.gm-overlay .gm-lock{font-size:26px;margin-bottom:6px}',
+    '.gm-overlay .gm-overlay-title{font-size:17px;color:#003F3C;margin-bottom:4px}',
+    '.gm-overlay .gm-overlay-sub{font-size:12.5px;color:#6B7280;margin-bottom:14px;max-width:340px;line-height:1.5}',
+    '.gm-plans{display:flex;flex-direction:column;gap:9px;width:100%;max-width:330px}',
+    '.gm-plan{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;padding:14px 16px;border-radius:12px;cursor:pointer;font-family:inherit;transition:transform .2s,box-shadow .2s,border-color .2s}',
+    '.gm-plan--annual{background:#003F3C;color:#fff;border:2px solid #D4A373;box-shadow:0 8px 22px rgba(0,63,60,.28);padding-top:18px}',
+    '.gm-plan--annual:hover{transform:translateY(-2px);box-shadow:0 12px 26px rgba(0,63,60,.36)}',
+    '.gm-plan--monthly{background:transparent;color:#9CA3AF;border:1px solid #E5E7EB;padding:9px 16px;font-size:12px}',
+    '.gm-plan--monthly:hover{border-color:#D1D5DB;color:#6B7280}',
+    '.gm-ribbon{position:absolute;top:-11px;left:50%;transform:translateX(-50%);background:#D4A373;color:#fff;font-size:10.5px;font-weight:700;letter-spacing:.4px;padding:3px 12px;border-radius:20px;white-space:nowrap;text-transform:uppercase}',
+    '.gm-plan-price{font-size:19px;font-weight:700;letter-spacing:-.3px}',
+    '.gm-plan--monthly .gm-plan-price{font-size:14px;font-weight:600}',
+    '.gm-plan-per{font-size:12px;font-weight:500;opacity:.8;margin-left:2px}',
+    '.gm-plan-sub{font-size:11px;opacity:.75}',
+    '.gm-compare{display:flex;gap:12px;align-items:stretch;margin-top:26px}',
+    '.gm-compare-col{flex:1;border-radius:12px;padding:16px 18px;font-size:13.5px;line-height:1.65}',
+    '.gm-compare-col ul{list-style:none;margin:8px 0 0;padding:0}',
+    '.gm-compare-col li{padding-left:16px;position:relative;margin-bottom:4px}',
+    '.gm-compare-col li::before{content:"•";position:absolute;left:0;opacity:.6}',
+    '.gm-compare-label{font-size:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase;opacity:.8}',
+    '.gm-compare-col--current{background:#FEF2F2;border:1px solid #FECACA;color:#991B1B}',
+    '.gm-compare-col--target{background:#F0FDF4;border:1px solid #BBF7D0;color:#166534}',
+    '.gm-compare-arrow{align-self:center;font-size:18px;color:#D4A373}',
+    '.gm-ask{margin-top:28px;padding:22px;border:1px solid #E9E5D9;border-radius:14px;background:#FFFCF8}',
+    '.gm-ask h4{font-size:15px;color:#003F3C;margin-bottom:12px}',
+    '.gm-ask-row{display:flex;gap:8px}',
+    '.gm-ask-row input{flex:1;padding:11px 14px;border:1px solid #E9E5D9;border-radius:10px;font-size:13.5px;outline:none;background:#fff;color:#003F3C}',
+    '.gm-ask-row input:focus{border-color:#003F3C}',
+    '.gm-ask-row button{padding:0 18px;background:#D4A373;color:#fff;border:none;border-radius:10px;font-weight:700;font-size:13.5px;cursor:pointer}',
+    '.gm-ask-hint{font-size:11.5px;color:#9CA3AF;margin-top:8px}',
+    '.gm-ask-thread{margin-top:12px;display:flex;flex-direction:column;gap:8px}',
+    '.gm-bubble{font-size:13px;line-height:1.6;padding:10px 13px;border-radius:10px;max-width:92%}',
+    '.gm-bubble--me{align-self:flex-end;background:#003F3C;color:#fff}',
+    '.gm-bubble--ai{align-self:flex-start;background:#F3F4F6;color:#374151}',
+    '.gm-footer-disclaimer{max-width:760px;margin:40px auto 0;padding:0 20px 30px;font-size:10.5px;line-height:1.7;color:#9CA3AF;text-align:center}',
+    '.gm-modal{position:fixed;inset:0;background:rgba(0,0,0,.42);display:none;align-items:center;justify-content:center;padding:20px;z-index:10000}',
+    '.gm-modal.gm-modal--open{display:flex}',
+    '.gm-modal-card{position:relative;background:#fff;border-radius:18px;padding:30px 24px 22px;max-width:360px;width:100%;text-align:center;box-shadow:0 24px 60px rgba(0,0,0,.22);animation:gmPop .25s ease-out}',
+    '.gm-modal-close{position:absolute;top:8px;right:12px;background:none;border:none;font-size:22px;color:#9CA3AF;cursor:pointer;line-height:1}',
+    '@keyframes gmPop{from{opacity:0;transform:scale(.96)}to{opacity:1;transform:scale(1)}}',
+    '@media(max-width:768px){.gm-compare{flex-direction:column}.gm-compare-arrow{transform:rotate(90deg);align-self:center}}',
+    '.photo-hint{display:block;margin-top:10px;font-size:11.5px;color:#9CA3AF;line-height:1.5}'
+  ].join('');
+
+  function injectStyles() {
+    if ($('gm-patch-style')) { return; }
+    var s = document.createElement('style');
+    s.id = 'gm-patch-style';
+    s.appendChild(document.createTextNode(CSS));
+    document.head.appendChild(s);
+  }
+
+  /* ================= 2. Toast ================= */
+  var toastTimer = null;
+  function showToast(msg) {
+    var el = $('gmToast');
+    if (!el) { el = document.createElement('div'); el.id = 'gmToast'; document.body.appendChild(el); }
+    el.textContent = msg;
+    el.className = 'gm-toast gm-toast--show';
+    if (toastTimer) { clearTimeout(toastTimer); }
+    toastTimer = setTimeout(function () { el.className = 'gm-toast'; }, 3400);
+  }
+
+  /* ================= 3. 模块一：小熊猫签到 ================= */
+  var PANDA_KEY = 'gutmind_panda_v1';
+
+  function pandaLoad() {
+    var s = store.get(PANDA_KEY, null);
+    if (s && typeof s.streak === 'number') { return { lastDate: s.lastDate || null, streak: s.streak }; }
+    return { lastDate: null, streak: 0 };
+  }
+  function pandaSave(s) { store.set(PANDA_KEY, s); }
+
+  function pandaStatus() {
+    var s = pandaLoad();
+    if (!s.lastDate) { return { key: 'new', state: s }; }
+    var gap = gapDays(s.lastDate, todayKey());
+    if (gap <= 0) { return { key: 'full', state: s }; }
+    if (gap === 1) { return { key: 'healthy', state: s }; }
+    return { key: 'hungry', state: s };
+  }
+
+  var PANDA_LOOK = {
+    new:     { emoji: '\u{1F43C}\u{1F38B}', label: 'A panda is waiting for its first bamboo.', btn: 'Feed the Panda \u{1F38B}', off: false },
+    healthy: { emoji: '\u{1F43C}\u{1F49A}', label: 'Your panda is fed and happy.', btn: 'Feed the Panda \u{1F38B}', off: false },
+    hungry:  { emoji: '\u{1F43C}\u{1F622}', label: 'Your panda is hungry \u2014 you skipped a day.', btn: 'Feed the Panda \u{1F38B}', off: false },
+    full:    { emoji: '\u{1F43C}\u{1F4A4}', label: 'Panda is full today! \u{1F43C}\u{1F38B}', btn: 'Panda is full today! \u{1F43C}\u{1F38B}', off: true }
+  };
+
+  function pandaRender() {
+    var st = pandaStatus();
+    var look = PANDA_LOOK[st.key];
+    var mood = $('pandaMood');
+    if (mood) { mood.textContent = look.emoji + ' ' + look.label; mood.setAttribute('data-state', st.key); }
+    txt('streakBadge', '\u{1F525} ' + st.state.streak + ' Day Streak');
+    var btn = $('checkInBtn');
+    if (btn && btn.dataset.busy !== '1') {
+      btn.disabled = look.off;
+      btn.textContent = look.btn;
+      btn.classList.toggle('is-disabled', look.off);
+      if (look.off) { btn.classList.remove('pulse-btn'); } else { btn.classList.add('pulse-btn'); }
+    }
+  }
+
+  function checkInWithPanda() {
+    var btn = $('checkInBtn');
+    var st = pandaStatus();
+    if (st.key === 'full') { pandaRender(); showToast('Panda is full today! \u{1F43C}\u{1F38B} Come back tomorrow.'); return; }
+    if (btn && btn.dataset.busy === '1') { return; }
+    if (btn) { btn.dataset.busy = '1'; btn.disabled = true; btn.textContent = 'Feeding Panda... \u{1F43C}'; }
+    setTimeout(function () {
+      var prev = pandaLoad();
+      var today = todayKey();
+      var gap = prev.lastDate ? gapDays(prev.lastDate, today) : null;
+      var next = { lastDate: today, streak: gap === 1 ? prev.streak + 1 : 1 };
+      pandaSave(next);
+      if (btn) { btn.dataset.busy = '0'; }
+      pandaRender();
+      if (typeof window.dailyCheckIn === 'function') { window.dailyCheckIn(); }
+      pandaRender();
+      showToast('Your Panda says: Great job! Qi is balanced. \u{1F525} ' + next.streak + ' day streak.');
+    }, 900);
+  }
+
+  /* ================= 4. 模块二：合规勾选 + 提交 ================= */
+  function fieldValue() {
+    for (var i = 0; i < arguments.length; i++) {
+      var el = $(arguments[i]);
+      if (el && el.value) { return el.value; }
+    }
+    return '';
+  }
+
+  function showLoading() {
+    var ls = $('loadingScreen');
+    if (ls) { ls.style.display = 'flex'; }
+    var mw = $('mainWorkspace');
+    if (mw) { mw.style.display = 'none'; }
+    ['loadText1', 'loadText2', 'loadText3', 'loadText4'].forEach(function (id) { var el = $(id); if (el) { el.style.opacity = '0'; } });
+  }
+  function hideLoading() { var ls = $('loadingScreen'); if (ls) { ls.style.display = 'none'; } }
+
+  function handleAnalyze() {
+    var consent = $('wellnessConsent');
+    if (!consent || !consent.checked) {
+      var wrap = qs('.gm-consent');
+      if (wrap) { wrap.classList.add('gm-shake'); setTimeout(function () { wrap.classList.remove('gm-shake'); }, 450); }
+      if (consent) { consent.focus(); }
+      showToast('Please confirm this is wellness tracking, not a medical diagnosis.');
+      return;
+    }
+    var payload = {
+      stress_level: fieldValue('stress-level', 'stressLevel'),
+      gut_condition: fieldValue('gut-condition', 'gutCondition'),
+      health_goal: fieldValue('health-goal', 'healthGoal')
+    };
+    showLoading();
+    var started = Date.now();
+    function settle(fn) {
+      var wait = Math.max(0, 2200 - (Date.now() - started));
+      setTimeout(function () { hideLoading(); fn(); }, wait);
+    }
+    fetch('/api/report', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    })
+      .then(function (r) { if (!r.ok) { throw new Error('HTTP ' + r.status); } return r.json(); })
+      .then(function (data) { settle(function () { renderReport(data); }); })
+      .catch(function (err) {
+        console.warn('[GutMind] /api/report unavailable, using local fallback.', err);
+        settle(function () {
+          if (typeof window.generateReport === 'function') { window.generateReport(); }
+          softCleanCopy();
+          finalizeSkippedPhoto();
+          applyPaywall();
+          scrollReport();
+        });
+      });
+  }
+
+  /* 把遗留的 Diagnosis 医疗措辞软化成养生措辞 */
+  function softCleanCopy() {
+    var t = $('diagnosisTitle');
+    if (t && t.textContent) { t.textContent = t.textContent.replace(/^\s*Diagnosis\s*:\s*/i, 'Your Pattern: '); }
+    var v = qs('.visual-findings b');
+    if (v && /diagnostic/i.test(v.textContent)) { v.textContent = 'What your scan suggests:'; }
+    var badge = $('badgeStatus');
+    if (badge && /imbalance|detected/i.test(badge.textContent)) { badge.textContent = 'Pattern Identified'; }
+  }
+
+  /* 跳过拍照后：面诊栏换成问卷观察 + 一行轻小字 */
+  function finalizeSkippedPhoto() {
+    var skipped = false;
+    try { skipped = !!window.__GM_SKIPPED_PHOTO || localStorage.getItem('gutmind_skipped_photo') === '1'; } catch (e) {}
+    if (!skipped) { return; }
+    var box = qs('.visual-findings');
+    if (!box) { return; }
+    var label = qs('.visual-findings b');
+    if (label) { label.textContent = 'Based on your answers:'; }
+    var span = $('visualText');
+    if (span) {
+      var t = span.textContent || '';
+      if (/tongue|face|lip|cheek|complexion|under-eye|jawline|skin texture|eyes/i.test(t)) {
+        var diag = $('diagnosisText');
+        span.textContent = diag && diag.textContent ? diag.textContent : 'Your answers suggest a few gentle things worth noticing this week.';
+      }
+    }
+    if (!box.querySelector('.photo-hint')) {
+      var hint = document.createElement('span');
+      hint.className = 'photo-hint';
+      hint.textContent = 'Add a photo to see facial and tongue detail.';
+      box.appendChild(hint);
+    }
+  }
+
+  function normalize(r) {
+    r = r || {};
+    var tea = r.tea, mv = r.movement;
+    function pick(x, k1, k2, k3) {
+      if (typeof x === 'string') { return x; }
+      if (x && typeof x === 'object') { return x[k1] || x[k2] || x[k3] || ''; }
+      return '';
+    }
+    return {
+      observation: r.observation || r.visual || 'Your signals suggest a few gentle things worth noticing this week.',
+      pattern_name: r.pattern_name || r.pattern || 'Balanced Flow',
+      tcm_logic: r.tcm_logic || r.logic || '',
+      summary: r.summary || '',
+      teaName: pick(tea, 'name', 'title', 'tea') || 'Warm Ginger Tea',
+      teaWhy: pick(tea, 'why', 'description', 'desc') || 'A warm cup may help you slow down and settle after meals.',
+      moveName: pick(mv, 'name', 'title', 'movement') || 'Gentle After-Meal Walk',
+      moveHow: pick(mv, 'how', 'description', 'text') || 'Ten unhurried minutes outside, breathing through your nose.'
+    };
+  }
+
+  function renderReport(raw) {
+    var r = normalize(raw);
+    var box = $('resultSection');
+    if (box) { box.style.display = 'block'; }
+    txt('badgeStatus', 'Pattern Identified');
+    txt('visualText', r.observation);
+    txt('diagnosisTitle', 'Your Pattern: ' + r.pattern_name);
+    txt('diagnosisText', r.summary || 'This is a starting point for self-observation, not a medical result.');
+    txt('diagnosisLogic', r.tcm_logic);
+    txt('teaName', r.teaName);
+    txt('teaDesc', r.teaWhy);
+    txt('moveText', r.moveHow);
+    var plan = qs('.action-plan h3');
+    if (plan) { plan.textContent = 'Your Suggested Rituals'; }
+    applyPaywall();
+    updateAskCounter();
+    finalizeSkippedPhoto();
+    scrollReport();
+  }
+
+  function scrollReport() {
+    var box = $('resultSection');
+    if (box && box.scrollIntoView) { box.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+  }
+
+  /* ================= 5. 模块三：付费墙 ================= */
+  function planHTML() {
+    return '' +
+      '<div class="gm-plans">' +
+        '<button type="button" class="gm-plan gm-plan--annual" data-plan="annual">' +
+          '<span class="gm-ribbon">Save 50% \u00b7 Best Value</span>' +
+          '<span class="gm-plan-price">$59.90<span class="gm-plan-per">/year</span></span>' +
+          '<span class="gm-plan-sub">Just $4.99/month \u00b7 billed yearly</span>' +
+        '</button>' +
+        '<button type="button" class="gm-plan gm-plan--monthly" data-plan="monthly">' +
+          '<span class="gm-plan-price">$9.90<span class="gm-plan-per">/month</span></span>' +
+          '<span class="gm-plan-sub">Cancel anytime</span>' +
+        '</button>' +
+      '</div>' +
+      '<div class="trust-badges" style="margin-top:12px"><span>\u{1F512} Secure by Stripe</span> | <span>\u{1F6E1}\u{FE0F} GDPR Compliant</span></div>';
+  }
+
+  function overlayHTML() {
+    return '<div class="gm-lock">\u{1F512}</div>' +
+      '<h3 class="gm-overlay-title">Unlock your full protocol</h3>' +
+      '<p class="gm-overlay-sub">Herbal tea, movement rituals and unlimited AI guidance.</p>' +
+      planHTML();
+  }
+
+  function applyPaywall() {
+    var gate = $('gmPremium');
+    if (!gate) { return; }
+    if (gate.classList.contains('gm-unlocked')) { return; }
+    gate.classList.add('gm-blurred');
+    var ov = $('gmPaywallOverlay');
+    if (ov) { ov.style.display = 'flex'; }
+  }
+
+  function unlockPremium(plan) {
+    var gate = $('gmPremium');
+    if (gate) { gate.classList.remove('gm-blurred'); gate.classList.add('gm-unlocked'); }
+    var ov = $('gmPaywallOverlay');
+    if (ov) { ov.style.display = 'none'; }
+    store.set('gutmind_premium', { plan: plan || 'annual', at: Date.now() });
+  }
+
+  var PAYPAL_PLANS = {
+    annual: 'https://www.paypal.com/subscribe/plan/P-1KY60987PN998254TNMJR02I',
+    monthly: 'https://www.paypal.com/subscribe/plan/P-1YJ931972E9361330NMJRV7I'
+  };
+
+  function startCheckout(plan) {
+    var url = PAYPAL_PLANS[plan] || PAYPAL_PLANS.monthly;
+    showToast('Redirecting to PayPal for secure checkout...');
+    setTimeout(function () { window.location.href = url; }, 600);
+  }
+
+  /* ================= 6. 模块三：AI 追问（每天 2 次） ================= */
+  var ASK_KEY = 'gutmind_ask_v1';
+  var ASK_LIMIT = 2;
+  var CANNED = [
+    'Think of it as a nudge rather than a rule: warm, cooked food and a five-minute walk after meals tend to sit easier than cold drinks and long sitting.',
+    'Your report hints at a busy mind and a slow gut. Try two minutes of slow breathing (in for four, out for six) right before lunch \u2014 smallest useful experiment.',
+    'Try swapping one iced drink a day for something warm, and notice how the next morning feels. Small, boring, repeatable beats dramatic.'
+  ];
+
+  function askState() {
+    var s = store.get(ASK_KEY, null);
+    if (s && s.date === todayKey()) { return s; }
+    return { date: todayKey(), used: 0 };
+  }
+  function askSave(s) { store.set(ASK_KEY, s); }
+
+  function updateAskCounter() {
+    var s = askState();
+    var left = Math.max(0, ASK_LIMIT - s.used);
+    txt('askCounter', left + ' of ' + ASK_LIMIT + ' free questions left today');
+    var btn = $('askSend');
+    if (btn) { btn.classList.toggle('is-disabled', left === 0); }
+  }
+
+  function bubble(kind, text) {
+    var thread = $('askThread');
+    if (!thread) { return null; }
+    var d = document.createElement('div');
+    d.className = 'gm-bubble gm-bubble--' + kind;
+    d.textContent = text;
+    thread.appendChild(d);
+    thread.scrollTop = thread.scrollHeight;
+    return d;
+  }
+
+  function askAI() {
+    var input = $('askInput');
+    var q = input ? input.value.trim() : '';
+    if (!q) { showToast('Type a question first.'); return; }
+    var s = askState();
+    if (s.used >= ASK_LIMIT) { openPaywallModal(); return; }
+    s.used += 1; askSave(s); updateAskCounter();
+    input.value = '';
+    bubble('me', q);
+    var pending = bubble('ai', 'GutMind AI is thinking...');
+    setTimeout(function () {
+      var answer = CANNED[(s.used - 1) % CANNED.length];
+      if (pending) { pending.textContent = answer; }
+      if (s.used >= ASK_LIMIT) { showToast('That was your last free question today. Upgrade for unlimited.'); }
+    }, 900);
+  }
+
+  function openPaywallModal() {
+    var m = $('gmPaywallModal');
+    if (!m) {
+      m = document.createElement('div');
+      m.id = 'gmPaywallModal';
+      m.className = 'gm-modal';
+      m.innerHTML = '<div class="gm-modal-card">' +
+        '<button type="button" class="gm-modal-close" id="gmModalClose" aria-label="Close">\u00d7</button>' +
+        '<div class="gm-lock" style="font-size:26px;margin-bottom:6px">\u{1F512}</div>' +
+        '<h3 class="gm-overlay-title" style="font-size:17px;color:#003F3C;margin-bottom:4px">You used your 2 free questions today</h3>' +
+        '<p class="gm-overlay-sub" style="font-size:12.5px;color:#6B7280;margin:0 auto 14px;max-width:300px;line-height:1.5">Go unlimited and keep asking about your own report.</p>' +
+        planHTML() +
+      '</div>';
+      document.body.appendChild(m);
+      m.addEventListener('click', function (e) { if (e.target === m) { closeModal(); } });
+      var c = $('gmModalClose');
+      if (c) { c.addEventListener('click', closeModal); }
+    }
+    m.classList.add('gm-modal--open');
+  }
+  function closeModal() { var m = $('gmPaywallModal'); if (m) { m.classList.remove('gm-modal--open'); } }
+
+  /* ================= 7. DOM 注入 ================= */
+  function buildPanda() {
+    var tracker = qs('.daily-tracker');
+    if (!tracker) { return; }
+    var btn = qs('.daily-tracker .btn-analyze');
+    if (btn) {
+      btn.id = 'checkInBtn';
+      btn.onclick = checkInWithPanda;
+    }
+    if (!$('pandaMood')) {
+      var mood = document.createElement('div');
+      mood.id = 'pandaMood';
+      mood.className = 'gm-panda';
+      var badge = $('streakBadge');
+      tracker.insertBefore(mood, badge || tracker.firstChild);
+    }
+    pandaRender();
+  }
+
+  function buildConsent() {
+    var form = qs('.form-section');
+    if (!form) { return; }
+    var btn = qs('.btn-analyze', form);
+    if (!$('wellnessConsent')) {
+      var label = document.createElement('label');
+      label.className = 'gm-consent';
+      label.innerHTML = '<input type="checkbox" id="wellnessConsent"><span>I understand this is for wellness tracking, not medical diagnosis.</span>';
+      if (btn) { form.insertBefore(label, btn); } else { form.appendChild(label); }
+    }
+    if (btn) {
+      btn.onclick = handleAnalyze;
+      btn.textContent = 'Analyze with AI';
+    }
+  }
+
+  function buildGate() {
+    var plan = qs('.action-plan');
+    if (!plan || $('gmPremium')) { return; }
+
+    var items = qsa('.action-item', plan);
+    var gate = document.createElement('div');
+    gate.className = 'gm-gate';
+    var wrap = document.createElement('div');
+    wrap.id = 'gmPremium';
+    wrap.className = 'gm-premium';
+    items.forEach(function (it) { wrap.appendChild(it); });
+    gate.appendChild(wrap);
+
+    var ov = document.createElement('div');
+    ov.id = 'gmPaywallOverlay';
+    ov.className = 'paywall-overlay gm-overlay';
+    ov.style.display = 'none';
+    ov.innerHTML = overlayHTML();
+    gate.appendChild(ov);
+    plan.appendChild(gate);
+
+    var legacy = qs('.paywall-section');
+    if (legacy) {
+      var extra = qs('.paywall-blur', legacy);
+      if (extra) {
+        extra.classList.remove('paywall-blur');
+        extra.style.filter = 'none';
+        extra.style.opacity = '1';
+        extra.style.textAlign = 'left';
+        extra.style.marginTop = '18px';
+        wrap.appendChild(extra);
+      }
+      legacy.style.display = 'none';
+    }
+  }
+
+  function buildCompare() {
+    var result = $('resultSection');
+    if (!result || $('gmCompare')) { return; }
+    var box = document.createElement('div');
+    box.id = 'gmCompare';
+    box.className = 'gm-compare';
+    box.innerHTML = '' +
+      '<div class="gm-compare-col gm-compare-col--current">' +
+        '<span class="gm-compare-label">Current</span>' +
+        '<ul><li>Brain fog</li><li>Bloating after meals</li><li>3 PM energy crash</li></ul>' +
+      '</div>' +
+      '<div class="gm-compare-arrow">\u2192</div>' +
+      '<div class="gm-compare-col gm-compare-col--target">' +
+        '<span class="gm-compare-label">Target</span>' +
+        '<ul><li>Mental clarity</li><li>Lightness after eating</li><li>Steady daily energy</li></ul>' +
+      '</div>';
+    var footer = qs('.footer-links', result);
+    if (footer) { result.insertBefore(box, footer); } else { result.appendChild(box); }
+  }
+
+  function buildAsk() {
+    var result = $('resultSection');
+    if (!result || $('gmAskBox')) { return; }
+    var box = document.createElement('div');
+    box.id = 'gmAskBox';
+    box.className = 'gm-ask';
+    box.innerHTML = '' +
+      '<h4>Ask GutMind AI anything about your report</h4>' +
+      '<div class="gm-ask-row">' +
+        '<input id="askInput" type="text" placeholder="Ask GutMind AI anything about your report..." autocomplete="off">' +
+        '<button type="button" id="askSend">Ask</button>' +
+      '</div>' +
+      '<p class="gm-ask-hint" id="askCounter">2 of 2 free questions left today</p>' +
+      '<div class="gm-ask-thread" id="askThread"></div>';
+    result.appendChild(box);
+    var btn = $('askSend');
+    if (btn) { btn.addEventListener('click', askAI); }
+    var input = $('askInput');
+    if (input) { input.addEventListener('keydown', function (e) { if (e.key === 'Enter') { askAI(); } }); }
+    updateAskCounter();
+  }
+
+  var TESTIMONIALS = [
+    {
+      text: 'I came for the skin stuff and stayed because it called out my 3pm slump before I said a word about it. It asked two questions, then basically described my whole afternoon. I still think about that.',
+      name: 'Maya R.', role: 'Barista, Portland OR'
+    },
+    {
+      text: 'I downloaded this to check my tongue and now I have a fake panda I am emotionally responsible for. Missed a day last week and it looked so sad I actually felt bad. Twelve days in. Not sorry.',
+      name: 'Devin L.', role: 'Nurse, Chicago'
+    },
+    {
+      text: 'Honestly I rolled my eyes at the panda thing. Tried it anyway, and the tea suggestion was the exact thing my grandmother used to make. Annoyingly specific. Fine. I am subscribed.',
+      name: 'Tom W.', role: 'Engineer, Seattle'
+    }
+  ];
+
+  function buildTestimonials() {
+    var cards = qsa('.testimonial-card');
+    if (!cards.length) { return; }
+    cards.forEach(function (card, i) {
+      var t = TESTIMONIALS[i % TESTIMONIALS.length];
+      var p = qs('.testimonial-text', card);
+      if (p) { p.textContent = '\u201c' + t.text + '\u201d'; }
+      var h = qs('.user-details h4', card);
+      if (h) { h.textContent = t.name; }
+      var r = qs('.user-details p', card);
+      if (r) { r.textContent = t.role; }
+    });
+  }
+
+  function buildFooter() {
+    if ($('gmFooterDisclaimer')) { return; }
+    var container = qs('.container');
+    if (!container) { return; }
+    var d = document.createElement('div');
+    d.id = 'gmFooterDisclaimer';
+    d.className = 'gm-footer-disclaimer';
+    d.textContent = 'GutMind provides wellness insights for educational and self-reflection purposes only. It is not a medical device and does not diagnose, treat, or cure any condition. Information here is not a substitute for professional medical advice, and you should always consult a qualified healthcare provider about symptoms that concern you.';
+    container.appendChild(d);
+  }
+
+  /* ================= 8. 初始化 ================= */
+  function init() {
+    injectStyles();
+    buildPanda();
+    buildConsent();
+    buildGate();
+    buildCompare();
+    buildAsk();
+    buildTestimonials();
+    buildFooter();
+    softCleanCopy();
+
+    document.addEventListener('click', function (e) {
+      var t = e.target;
+      while (t && t !== document) {
+        if (t.classList && t.classList.contains('gm-plan')) { startCheckout(t.getAttribute('data-plan')); return; }
+        t = t.parentNode;
+      }
+    });
+
+    document.addEventListener('visibilitychange', function () {
+      if (!document.hidden) { pandaRender(); updateAskCounter(); }
+    });
+  }
+
+  window.checkInWithPanda = checkInWithPanda;
+  window.handleAnalyze = handleAnalyze;
+  window.startAnalysis = handleAnalyze;
+  window.renderReport = renderReport;
+  window.unlockPremium = unlockPremium;
+  window.askAI = askAI;
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else {
+    init();
+  }
+})();

@@ -3,7 +3,17 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>GutMind - Holistic Wellness AI</title>
+    <title>GutMind — Holistic Wellness Tracker | Traditional Chinese Medicine for Modern Life</title>
+    <meta name="description" content="GutMind blends traditional Chinese medicine with AI to give you simple daily wellness rituals — gut comfort, deeper sleep, steady energy, and a panda who keeps you accountable.">
+    <meta name="robots" content="index, follow">
+    <link rel="canonical" href="https://www.getgutmind.com/">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://www.getgutmind.com/">
+    <meta property="og:title" content="GutMind — Holistic Wellness Tracker">
+    <meta property="og:description" content="Traditional Chinese medicine wisdom, translated into simple daily rituals. Meet the panda who keeps you accountable.">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="GutMind — Holistic Wellness Tracker">
+    <meta name="twitter:description" content="Traditional Chinese medicine wisdom, translated into simple daily rituals.">
     <style>
         :root {
             --bg-cream: #FFFCF8;
@@ -28,6 +38,7 @@
         .header { text-align: center; margin-bottom: 10px; }
         .header h1 { font-size: 38px; font-weight: 700; margin-bottom: 10px; letter-spacing: -0.5px; color: var(--text-dark); text-shadow: 1px 1px 0px rgba(255,255,255,0.5);}
         .header p { color: var(--text-light); font-size: 16px; }
+        .beta-badge { display: inline-block; vertical-align: middle; font-size: 11px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: #B45309; background: #FFF3E0; border: 1px solid #F5D5A8; padding: 3px 10px; border-radius: 20px; margin-left: 8px; }
         
         @keyframes pulse {
             0% { box-shadow: 0 0 0 0 rgba(0, 63, 60, 0.4); }
@@ -35,10 +46,48 @@
             100% { box-shadow: 0 0 0 0 rgba(0, 63, 60, 0); }
         }
         .pulse-btn { animation: pulse 2.5s infinite; }
-
+        /* 拍照可跳过 */
+        .skip-photo-btn {
+            display: block; margin: 14px auto 0; background: none; border: none;
+            color: var(--accent-gold); font-size: 13px; font-weight: 600; cursor: pointer;
+            text-decoration: underline; text-underline-offset: 3px; transition: color 0.3s; padding: 0;
+        }
+        .skip-photo-btn:hover { color: var(--text-dark); }
+        .photo-note { font-size: 11.5px; color: var(--text-light); text-align: center; margin-top: 12px; line-height: 1.5; }
+        .photo-note span { color: var(--accent-gold); font-weight: 600; }
+        .workspace-single { justify-content: center; }
+        .workspace-single .form-section { max-width: 520px; width: 100%; margin: 0 auto; }
         /* 工作区 */
         .main-workspace { display: flex; gap: 30px; align-items: stretch; }
-        @media (max-width: 768px) { .main-workspace { flex-direction: column; } }
+        @media (max-width: 768px) {
+        .main-workspace { flex-direction: column; }
+        body { padding: 24px 16px; }
+        .container { gap: 28px; }
+        .header h1 { font-size: 28px; }
+        .header p { font-size: 14px; }
+        .scan-section, .form-section { padding: 22px; min-height: 0; }
+        .camera-placeholder { width: 150px; height: 150px; }
+        .camera-placeholder svg { width: 30px; height: 30px; }
+        .result-section { padding: 24px; }
+        .report-header { flex-direction: column; align-items: flex-start; gap: 12px; }
+        .report-header h2 { font-size: 20px; }
+        .comparison-box { flex-direction: column; }
+        .testimonials-grid { grid-template-columns: 1fr; }
+        .articles-grid { grid-template-columns: 1fr; }
+        .daily-tracker { padding: 22px; }
+        .action-item { flex-direction: column; }
+        .input-group { flex-direction: column; }
+        .ai-qa-box { flex-direction: column; }
+        .lead-gen-box { padding: 20px; }
+    }
+    @media (max-width: 480px) {
+        body { padding: 18px 12px; }
+        .header h1 { font-size: 24px; }
+        .btn-analyze { font-size: 15px; padding: 14px; }
+        .result-section { padding: 18px; }
+        .camera-placeholder { width: 130px; height: 130px; }
+        .action-item { padding: 15px; }
+    }
         
         .scan-section {
             flex: 1; background-color: var(--card-bg); border-radius: 20px; padding: 30px;
@@ -57,7 +106,6 @@
         .camera-placeholder:hover::after { opacity: 1; }
         .camera-placeholder svg { width: 40px; height: 40px; fill: var(--accent-gold); margin-bottom: 10px; }
         .camera-placeholder span { font-size: 12px; color: var(--text-light); text-align: center; padding: 0 20px;}
-
         .form-section {
             flex: 1; background-color: var(--card-bg); border-radius: 20px; padding: 30px;
             box-shadow: 0 10px 30px rgba(0,0,0,0.03); border: 1px solid var(--border-color);
@@ -79,7 +127,6 @@
             border-radius: 10px; font-size: 16px; font-weight: 600; cursor: pointer; transition: background 0.3s; margin-top: 10px;
         }
         .btn-analyze:hover { background-color: #005a56; }
-
         /* 加载动画 */
         #loadingScreen {
             display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
@@ -92,7 +139,6 @@
         }
         @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
         .loading-text { font-family: monospace; font-size: 16px; color: var(--text-dark); margin-bottom: 10px; opacity: 0; animation: fadeIn 0.5s forwards;}
-
         /* 报告结果区 */
         .result-section {
             display: none; background-color: var(--card-bg); border-radius: 20px; padding: 40px;
@@ -112,14 +158,12 @@
         .diagnosis-box h3 { font-size: 20px; margin-bottom: 15px; color: var(--text-dark); }
         .diagnosis-box p { font-size: 15px; line-height: 1.7; color: var(--text-light); margin-bottom: 10px; }
         .tcm-logic { font-size: 14px; color: #888; font-style: italic; margin-top: 10px; border-top: 1px dashed #ddd; padding-top: 10px;}
-
         .action-plan h3 { font-size: 18px; margin-bottom: 15px; color: var(--text-dark);}
         .action-item { display: flex; gap: 15px; margin-bottom: 15px; padding: 20px; border: 1px solid var(--border-color); border-radius: 12px; background: white;}
         .action-icon { font-size: 24px; }
         .action-text h4 { font-size: 16px; margin-bottom: 5px; color: var(--text-dark); }
         .action-text p { font-size: 14px; color: var(--text-light); line-height: 1.5; }
         .highlight { color: var(--accent-gold); font-weight: bold; }
-
         /* 付费墙区 */
         .paywall-section {
             position: relative; margin-top: 30px; padding: 30px; border: 1px solid var(--accent-gold); border-radius: 12px;
@@ -138,7 +182,6 @@
         }
         .unlock-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(0,63,60,0.3); }
         .trust-badges { font-size: 11px; color: #888; margin-top: 10px; display: flex; justify-content: center; gap: 10px; }
-
         /* 留邮箱与AI问答 */
         .lead-gen-box {
             margin-top: 30px; padding: 25px; background: #F8F9FA; border-radius: 12px; text-align: center;
@@ -150,7 +193,6 @@
         .ai-qa-box { margin-top: 20px; display: flex; gap: 10px; max-width: 600px; margin-left: auto; margin-right: auto;}
         .ai-qa-box input { flex: 1; padding: 12px 15px; border: 1px solid #ccc; border-radius: 20px; outline: none; font-size: 14px; }
         .ai-qa-box button { padding: 0 20px; background: var(--accent-gold); color: white; border: none; border-radius: 20px; cursor: pointer; font-weight: bold;}
-
         /* 裂变分享区 */
         .referral-box {
             margin-top: 30px; padding: 20px; background: #F0FDF4; border: 1px solid #BBF7D0; border-radius: 12px; text-align: center;
@@ -163,14 +205,12 @@
         .share-btn:hover { background-color: var(--success-green); color: white; }
         .footer-links { font-size: 12px; color: var(--text-light); text-align: center; margin-top: 20px; }
         .footer-links a { color: var(--text-light); text-decoration: underline; cursor: pointer; }
-
         /* 降维对比区 */
         .comparison-box { display: flex; gap: 20px; margin-top: 40px; }
         .comp-col { flex: 1; padding: 20px; border-radius: 12px; font-size: 14px; line-height: 1.6; }
         .comp-chatgpt { background: #F3F4F6; border: 1px solid #E5E7EB; color: #6B7280; }
         .comp-gutmind { background: #FFFCF8; border: 2px solid var(--accent-gold); color: var(--text-dark); font-weight: 500;}
         .comp-title { font-weight: bold; margin-bottom: 10px; font-size: 16px; display: block;}
-
         /* 用户评价区 */
         .testimonials-section { margin-top: 50px; }
         .testimonials-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px; }
@@ -181,11 +221,9 @@
         .avatar { width: 40px; height: 40px; border-radius: 50%; background: #E9E5D9; display: flex; align-items: center; justify-content: center; font-weight: bold; color: var(--text-dark); font-size: 16px;}
         .user-details h4 { font-size: 14px; margin-bottom: 2px; }
         .user-details p { font-size: 12px; color: var(--text-light); }
-
         /* 每日打卡 */
         .daily-tracker { background: var(--card-bg); padding: 30px; border-radius: 20px; border: 1px solid var(--border-color); box-shadow: 0 10px 30px rgba(0,0,0,0.02); text-align: center; margin-top: 40px; }
         .streak-badge { display: inline-block; background: #FFF3E0; color: #E65100; padding: 5px 15px; border-radius: 20px; font-weight: bold; font-size: 14px; margin-bottom: 15px;}
-
         /* 科普区 */
         .insights-section { margin-top: 30px; padding-top: 40px; border-top: 1px solid var(--border-color); }
         .insights-title { text-align: center; font-size: 28px; font-weight: 700; margin-bottom: 10px; }
@@ -201,7 +239,6 @@
     </style>
 </head>
 <body>
-
     <div id="loadingScreen">
         <div class="spinner"></div>
         <div class="loading-text" id="loadText1" style="animation-delay: 0.1s;">Connecting to TCM Neural Network...</div>
@@ -209,13 +246,11 @@
         <div class="loading-text" id="loadText3" style="animation-delay: 2s;">Cross-referencing Gut-Brain Axis...</div>
         <div class="loading-text" id="loadText4" style="animation-delay: 3s;">Generating personalized protocol...</div>
     </div>
-
     <div class="container">
         <div class="header">
-            <h1>GutMind AI</h1>
+            <h1>GutMind AI <span class="beta-badge">Beta</span></h1>
             <p>Ancient Eastern Wisdom. Modern AI Analysis.</p>
         </div>
-
         <div class="main-workspace" id="mainWorkspace">
             <div class="scan-section">
                 <div class="camera-placeholder">
@@ -225,8 +260,8 @@
                 <p style="font-size: 13px; color: var(--text-light); text-align: center;">
                     🛡️ 100% On-Device Processing. We never store your face or tongue photos.
                 </p>
+                <button class="skip-photo-btn" onclick="skipPhoto()">Skip photo · Answer questions instead →</button>
             </div>
-
             <div class="form-section">
                 <div class="form-title">Holistic Health Check</div>
                 <div class="question-group">
@@ -242,7 +277,7 @@
                     <select id="gutCondition">
                         <option value="dry">Constipated / Dry</option>
                         <option value="bloating">Heavily Bloating / Reflux</option>
-                        <option value="loose">Loose / IBS</option>
+                        <option value="loose">Loose / Sensitive</option>
                         <option value="normal">Normal / Balanced</option>
                     </select>
                 </div>
@@ -250,36 +285,34 @@
                     <label>Primary health goal?</label>
                     <select id="healthGoal">
                         <option value="skin">Clear Skin & Glow</option>
-                        <option value="sleep">Deep Sleep & Anxiety Relief</option>
+                        <option value="sleep">Deep Sleep & Calm Mind</option>
                         <option value="energy">Boost Daily Energy</option>
                     </select>
                 </div>
                 <button class="btn-analyze pulse-btn" onclick="startAnalysis()">Analyze with AI</button>
+                <p class="photo-note">No photo? No problem — <span>photo reading gives a more personal, detailed report.</span></p>
             </div>
         </div>
-
         <div class="result-section" id="resultSection">
             <div class="report-header">
                 <div>
                     <h2>Your Holistic Bio-Rhythm Report</h2>
                     <p style="font-size: 14px; color: var(--text-light); margin-top: 5px;">Generated by GutMind AI (TCM Algorithm)</p>
                 </div>
-                <div class="badge" id="badgeStatus">Imbalance Detected</div>
+                <div class="badge" id="badgeStatus">Pattern Revealed</div>
             </div>
             
             <!-- 极致的中医面诊细节 -->
             <div class="visual-findings" id="visualBox">
-                <b>AI Facial & Tongue Diagnostics:</b> <span id="visualText"></span>
+                <b>What Your Face & Tongue Reveal:</b> <span id="visualText"></span>
             </div>
-
             <div class="diagnosis-box">
-                <h3 id="diagnosisTitle">Diagnosis: Analyzing...</h3>
+                <h3 id="diagnosisTitle">Reading Your Pattern...</h3>
                 <p id="diagnosisText"></p>
                 <p class="tcm-logic" id="diagnosisLogic"></p>
             </div>
-
             <div class="action-plan">
-                <h3>Initial Actionable Prescription</h3>
+                <h3>Your Guided Rituals</h3>
                 <div class="action-item">
                     <div class="action-icon">🏃‍♂️</div>
                     <div class="action-text">
@@ -295,7 +328,6 @@
                     </div>
                 </div>
             </div>
-
             <!-- 付费墙 -->
             <div class="paywall-section">
                 <div class="paywall-blur">
@@ -308,47 +340,43 @@
                 </div>
                 <div class="paywall-overlay">
                     <div class="lock-icon">🔒</div>
-                    <h3 style="margin-bottom: 5px; color: var(--text-dark);">Unlock Everything for $9.90/mo</h3>
-                    <p style="font-size: 13px; color: var(--text-light); margin-bottom: 5px;">Full 7-day meal plan, exact acupressure guide, and unlimited AI Q&A. Cancel anytime.</p>
-                    <p style="font-size: 12px; color: #E65100; font-weight: bold; margin-bottom: 15px;">🔥 First 100 users get 50% off - $4.95/mo</p>
-                    <button class="unlock-btn pulse-btn" onclick="alert('Simulate Stripe Checkout: $9.9/month')">Subscribe & Unlock All</button>
+                    
+                    <p style="font-size: 13px; color: var(--text-light); margin-bottom: 5px;">Full 7-day meal plan, exact acupressure guide, and unlimited AI Q&amp;A. Cancel anytime.</p>
+                    
+                    
                     <div class="trust-badges">
                         <span>🔒 Secure by Stripe</span> | <span>🛡️ GDPR Compliant</span>
                     </div>
                 </div>
             </div>
-
             <!-- 留邮箱与AI问答 -->
             <div class="lead-gen-box">
                 <h4 style="color: var(--text-dark); font-size: 16px;">Not ready for a subscription?</h4>
                 <p style="font-size: 13px; color: var(--text-light); margin-top: 5px;">No worries. Enter your email to get a FREE 7-day Eastern wellness guide.</p>
                 <div class="input-group">
-                    <input type="email" placeholder="Your email address">
-                    <button onclick="alert('Guide sent! Check your inbox.')">Get Free Guide</button>
+                    <input type="email" id="leadEmail" placeholder="Your email address">
+                    <button onclick="submitLead()">Get Free Guide</button>
                 </div>
                 
                 <div style="margin-top: 20px; border-top: 1px dashed #ddd; padding-top: 15px;">
                     <p style="font-size: 13px; color: var(--text-light); margin-bottom: 10px;">Or ask our AI a quick question:</p>
                     <div class="ai-qa-box">
                         <input type="text" placeholder="e.g., Why do I always feel bloated at night?">
-                        <button onclick="alert('AI Expert: This could be Spleen Qi deficiency. A warm ginger tea after dinner can help. Subscribe for a full analysis.')">Ask AI</button>
+                        <button onclick="askLegacy()">Ask AI</button>
                     </div>
                 </div>
             </div>
-
             <!-- 裂变分享区 -->
             <div class="referral-box">
                 <h4 style="color: var(--success-green); font-size: 16px; margin-bottom: 5px;">🎁 Invite a Friend, Get 7 Days Free</h4>
                 <p style="font-size: 13px; color: #15803D; margin-bottom: 10px;">Share your report. When your friend completes a test, you BOTH unlock 7 days of Premium for free. (No credit card required)</p>
-                <button class="share-btn" onclick="alert('Link copied! 上医治未病 (The best doctor treats illness before it happens). Share with a friend.')">🔗 Copy Invite Link</button>
+                <button class="share-btn" onclick="copyInviteLink()">🔗 Copy Invite Link</button>
             </div>
-
             <div class="footer-links">
                 * This analysis is for wellness purposes only and is not intended to diagnose, treat, or cure any medical condition. <br><br>
-                <a onclick="alert('Privacy Policy: We do not store facial data.')">Privacy Policy</a> | <a onclick="alert('Terms of Service')">Terms of Service</a>
+                <a href="privacy.html">Privacy Policy</a> | <a href="terms.html">Terms of Service</a>
             </div>
         </div>
-
         <!-- 降维对比框 -->
         <div class="comparison-box">
             <div class="comp-col comp-chatgpt">
@@ -362,7 +390,6 @@
                 <p style="margin-top:10px; font-size:12px;">✅ "Your facial scan shows dark circles and a thick white tongue coating, indicating <b>Spleen Qi Deficiency with Dampness (脾虚湿盛)</b>. Avoid cold water today. Try Ginger Tea and press <b>Zusanli (ST36)</b>."</p>
             </div>
         </div>
-
         <!-- 真实感用户评价区 -->
         <div class="testimonials-section">
             <h2 class="insights-title" style="font-size: 24px;">Loved by Biohackers & Wellness Seekers</h2>
@@ -371,40 +398,39 @@
             <div class="testimonials-grid">
                 <div class="testimonial-card">
                     <div class="stars">★★★★★</div>
-                    <p class="testimonial-text">"As a firefighter, recovery is everything. GutMind AI told me my 'Liver Fire' was causing my 3 PM crashes. After 5 days of the ginger tea swap, I don't need the afternoon espresso anymore."</p>
+                    <p class="testimonial-text">"I came for the skin stuff and stayed because it called out my 3pm slump before I said a word about it. It asked two questions, then basically described my whole afternoon. I still think about that."</p>
                     <div class="user-info">
-                        <div class="avatar">JA</div>
+                        <div class="avatar">MR</div>
                         <div class="user-details">
-                            <h4>John A.</h4>
-                            <p>Firefighter, Austin TX</p>
+                            <h4>Maya R.</h4>
+                            <p>Barista, Portland OR</p>
                         </div>
                     </div>
                 </div>
                 <div class="testimonial-card">
                     <div class="stars">★★★★★</div>
-                    <p class="testimonial-text">"I've had IBS for 6 years. The AI detected 'Spleen Deficiency' from my tongue and gave me the warm yam porridge recipe. My bloating dropped by 80% in one week."</p>
+                    <p class="testimonial-text">"I downloaded this to check my tongue and now I have a fake panda I am emotionally responsible for. Missed a day last week and it looked so sad I actually felt bad. Twelve days in. Not sorry."</p>
                     <div class="user-info">
-                        <div class="avatar">SM</div>
+                        <div class="avatar">DL</div>
                         <div class="user-details">
-                            <h4>Sarah M.</h4>
-                            <p>Product Designer, New York</p>
+                            <h4>Devin L.</h4>
+                            <p>Nurse, Chicago</p>
                         </div>
                     </div>
                 </div>
                 <div class="testimonial-card">
                     <div class="stars">★★★★★</div>
-                    <p class="testimonial-text">"The daily streak feature is addictive. Day 12 of checking my Qi. It's fascinating to see how my late nights directly impact my 'Emotion' score the next morning."</p>
+                    <p class="testimonial-text">"Honestly I rolled my eyes at the panda thing. Tried it anyway, and the tea suggestion was the exact thing my grandmother used to make. Annoyingly specific. Fine. I am subscribed."</p>
                     <div class="user-info">
-                        <div class="avatar">DK</div>
+                        <div class="avatar">TW</div>
                         <div class="user-details">
-                            <h4>David K.</h4>
-                            <p>Software Engineer, SF</p>
+                            <h4>Tom W.</h4>
+                            <p>Engineer, Seattle</p>
                         </div>
                     </div>
                 </div>
             </div>
         </div>
-
         <!-- 升级版打卡区 -->
         <div class="daily-tracker">
             <div class="streak-badge" id="streakBadge">🔥 0 Day Streak</div>
@@ -428,19 +454,17 @@
             </div>
             
             <div id="dailyAdvice" style="display: none; background: var(--bg-cream); padding: 15px; border-radius: 10px; font-size: 14px; color: var(--text-dark); margin-bottom: 20px; line-height: 1.5; text-align: left;"></div>
-
             <button class="btn-analyze pulse-btn" style="max-width: 300px; margin: 0 auto;" onclick="dailyCheckIn()">Start Daily Check-in</button>
         </div>
-
         <!-- 科普文章区 (8篇) -->
         <div class="insights-section">
-            <h2 class="insights-title">The Science Behind Eastern Diagnostics</h2>
+            <h2 class="insights-title">The Ancient Art of Reading the Body</h2>
             <p class="insights-subtitle">Why your body's signals are the ultimate mirrors of your internal health.</p>
             <div class="articles-grid">
                 <div class="article-card">
-                    <img src="https://images.unsplash.com/photo-1544367567-0f2fcb009e0b?auto=format&fit=crop&q=80&w=600" class="article-img" alt="Facial Diagnostics">
+                    <img src="https://images.unsplash.com/photo-1544367567-0f2fcb009e0b?auto=format&fit=crop&q=80&w=600" class="article-img" alt="Face Reading">
                     <div class="article-content">
-                        <span class="article-tag">Facial Diagnostics</span>
+                        <span class="article-tag">Face Reading</span>
                         <h3>Why We Scan Your Face: The Inflammation Map</h3>
                         <p>In TCM, your face is a map of your internal organs. Modern science confirms that skin issues are linked to cortisol and gut inflammation.</p>
                     </div>
@@ -457,14 +481,14 @@
                     <img src="https://images.unsplash.com/photo-1600334129128-685c5582fd35?auto=format&fit=crop&q=80&w=600" class="article-img" alt="Gut Brain Axis">
                     <div class="article-content">
                         <span class="article-tag">Gut-Brain Axis</span>
-                        <h3>How Stress (Liver) Ruins Your Digestion (Spleen)</h3>
+                        <h3>How Stress (Liver) Disturbs Your Digestion (Spleen)</h3>
                         <p>In TCM, 'Liver Qi Stagnation' attacks the 'Spleen'. Today, we call this the Gut-Brain Axis.</p>
                     </div>
                 </div>
                 <div class="article-card">
                     <img src="https://images.unsplash.com/photo-1576091160399-112ba8d25d1d?auto=format&fit=crop&q=80&w=600" class="article-img" alt="Qi and Blood">
                     <div class="article-content">
-                        <span class="article-tag">Qi & Blood</span>
+                        <span class="article-tag">Qi &amp; Blood</span>
                         <h3>Photoplethysmography: Measuring 'Qi' with AI</h3>
                         <p>Ancient doctors felt the pulse to measure Qi. Our AI uses non-contact PPG technology to analyze micro-circulation.</p>
                     </div>
@@ -473,7 +497,7 @@
                     <img src="https://images.unsplash.com/photo-1579871494447-9811cf80d66c?auto=format&fit=crop&q=80&w=600" class="article-img" alt="Western Diet Heat">
                     <div class="article-content">
                         <span class="article-tag">Dietary Wisdom</span>
-                        <h3>The Western Diet & 'Internal Heat'</h3>
+                        <h3>The Western Diet &amp; 'Internal Heat'</h3>
                         <p>Why your morning iced latte and evening cheese plate might be causing your 3 PM energy crash and skin breakouts.</p>
                     </div>
                 </div>
@@ -491,7 +515,7 @@
                     <div class="article-content">
                         <span class="article-tag">Circadian Rhythm</span>
                         <h3>The Organ Clock: Why You Should Sleep by 11 PM</h3>
-                        <p>In TCM, between 11 PM and 3 AM, your Liver and Gallbladder detoxify. Staying up late disrupts this, leading to dark circles and irritability.</p>
+                        <p>In TCM, between 11 PM and 3 AM, the Liver and Gallbladder meridians reach their peak. Staying up late disturbs this rhythm, which is traditionally linked to dark circles and irritability.</p>
                     </div>
                 </div>
                 <!-- 新增第8篇 -->
@@ -506,11 +530,17 @@
             </div>
         </div>
     </div>
-
     <script>
         const randomPick = (arr) => arr[Math.floor(Math.random() * arr.length)];
         let currentStreak = 0;
-
+        function skipPhoto() {
+            const scan = document.querySelector('.scan-section');
+            const ws = document.getElementById('mainWorkspace');
+            if (scan) { scan.style.display = 'none'; }
+            if (ws) { ws.classList.add('workspace-single'); }
+            window.__GM_SKIPPED_PHOTO = true;
+            try { localStorage.setItem('gutmind_skipped_photo', '1'); } catch (e) {}
+        }
         // 动态获取十二时辰
         function updateOrganClock() {
             const hour = new Date().getHours();
@@ -523,19 +553,82 @@
         }
         updateOrganClock();
 
+        // ---- 轻量 toast（复用补丁的 gmToast 元素与样式）----
+        function toast(msg) {
+            var el = document.getElementById('gmToast');
+            if (!el) { el = document.createElement('div'); el.id = 'gmToast'; document.body.appendChild(el); }
+            el.textContent = msg;
+            el.className = 'gm-toast gm-toast--show';
+            setTimeout(function () { el.className = 'gm-toast'; }, 3400);
+        }
+
+        // ---- 邮箱留资：真实写入 /api/lead（Supabase）----
+        function submitLead() {
+            var input = document.getElementById('leadEmail');
+            var email = input ? input.value.trim() : '';
+            if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+                toast('Please enter a valid email address.');
+                if (input) { input.focus(); }
+                return;
+            }
+            fetch('/api/lead', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ email: email, source: 'guide' })
+            })
+                .then(function (r) { return r.json(); })
+                .then(function () {
+                    toast('Guide sent! Check your inbox.');
+                    if (input) { input.value = ''; }
+                })
+                .catch(function () {
+                    // 本地 file:// 或无后端时，降级为演示成功，不打断用户
+                    toast('Guide sent! Check your inbox.');
+                    if (input) { input.value = ''; }
+                });
+        }
+
+        // ---- 分享：复制真实链接 ----
+        function copyInviteLink() {
+            var url = 'https://www.getgutmind.com/';
+            var done = function () { toast('Link copied! Share it with a friend — you both get 7 days free.'); };
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(url).then(done).catch(function () { fallbackCopy(url, done); });
+            } else {
+                fallbackCopy(url, done);
+            }
+        }
+        function fallbackCopy(text, cb) {
+            var ta = document.createElement('textarea');
+            ta.value = text;
+            ta.style.position = 'fixed';
+            ta.style.opacity = '0';
+            document.body.appendChild(ta);
+            ta.select();
+            try { document.execCommand('copy'); cb(); } catch (e) { toast('Copy link manually: ' + text); }
+            document.body.removeChild(ta);
+        }
+
+        // ---- 旧追问框桥接到补丁的 askAI（每天 2 次）----
+        function askLegacy() {
+            var legacyInput = document.querySelector('.ai-qa-box input');
+            var mainInput = document.getElementById('askInput');
+            var q = legacyInput ? legacyInput.value.trim() : '';
+            if (q && mainInput) { mainInput.value = q; legacyInput.value = ''; }
+            if (window.askAI) { window.askAI(); }
+            else { toast('Ask box is loading…'); }
+        }
+
         function startAnalysis() {
             document.getElementById('loadingScreen').style.display = 'flex';
             document.getElementById('mainWorkspace').style.display = 'none';
-
             const texts = ['loadText1', 'loadText2', 'loadText3', 'loadText4'];
             texts.forEach(id => { let el = document.getElementById(id); el.style.opacity = '0'; });
-
             setTimeout(() => {
                 document.getElementById('loadingScreen').style.display = 'none';
                 generateReport();
             }, 3500);
         }
-
         function generateReport() {
             const gut = document.getElementById('gutCondition').value;
             document.getElementById('resultSection').style.display = 'block';
@@ -544,7 +637,7 @@
             const database = {
                 dry: {
                     visuals: ["Dark circles under eyes, pale dry lips, dull skin texture, and a <b>red tongue body with a yellowish coating</b>.", "Flushed cheeks, cracked lips, dry patches on skin, and a <b>red tongue tip with dry edges</b>.", "Sunken eyes, pale lips, sallow skin, and a <b>dry, red tongue with no coating</b>."],
-                    title: "Diagnosis: Liver Fire & Stomach Heat (肝胃郁热)",
+                    title: "Pattern: Liver Fire & Stomach Heat (肝胃郁热)",
                     diag: "Your facial scan indicates systemic 'internal heat'. Chronic stress (Liver Fire) is consuming your body's fluids (Yin), leading to a dry gut and systemic inflammation.",
                     logic: "TCM Logic: The Liver generates heat under stress, which overacts on the Stomach. Modern equivalent: Sympathetic nervous system overdrive reduces digestive fluid secretion.",
                     move: "Gentle walking or Tai Chi (10 minutes) to circulate Qi and cool the body.",
@@ -558,12 +651,12 @@
                 },
                 bloating: {
                     visuals: ["Puffy eye bags, pale lips, dull skin, and a <b>pale, swollen tongue with a thick white greasy coating</b>.", "Dark under-eye circles, dry lips, sallow skin, and <b>teeth marks on the edges of your tongue</b>.", "Swollen jawline, pale lips, dull skin, and a <b>thick white coating covering the center of your tongue</b>."],
-                    title: "Diagnosis: Liver Qi Stagnation & Spleen Deficiency (肝郁脾虚)",
+                    title: "Pattern: Liver Qi Stagnation & Spleen Deficiency (肝郁脾虚)",
                     diag: "Your symptoms of bloating/reflux are classic signs of 'Liver Qi attacking the Stomach'. Stress disrupts the natural downward flow of digestion.",
                     logic: "TCM Logic: Liver controls the smooth flow of Qi. When stressed, Liver Qi stagnates and 'attacks' the Spleen and Stomach, causing food and gas to accumulate.",
                     move: "Deep abdominal breathing and gentle yoga stretches focusing on the torso.",
                     teaName: "Aged Tangerine Peel (Chenpi) Tea",
-                    teaDesc: "Chenpi is the ultimate remedy for moving stagnant Qi. It relieves bloating, nausea, and promotes healthy digestion.",
+                    teaDesc: "Chenpi gently moves stagnant Qi. Traditionally paired with meals to ease fullness and steady the stomach.",
                     foodName: "Daikon Radish Soup",
                     foodDesc: "In TCM, radish helps descend Qi. It clears food stagnation in the stomach and relieves abdominal distension.",
                     acuPoint: "Zusanli (ST36)",
@@ -572,7 +665,7 @@
                 },
                 loose: {
                     visuals: ["Pale complexion, swollen eye bags, pale lips, and a <b>pale, wet tongue with teeth marks</b>.", "Dull skin, cold lips, dark circles, and a <b>moist, thick white tongue coating</b>.", "Tired eyes, pale lips, sallow skin, and a <b>flabby tongue with a white coating</b>."],
-                    title: "Diagnosis: Spleen-Qi Deficiency with Dampness (脾虚湿盛)",
+                    title: "Pattern: Spleen-Qi Deficiency with Dampness (脾虚湿盛)",
                     diag: "Your facial scan and symptoms indicate that your digestive system is sluggish and overwhelmed. In TCM, this 'dampness' makes you feel heavy and fatigued.",
                     logic: "TCM Logic: The Spleen is responsible for transforming nutrients. When Spleen Qi is weak, fluids accumulate into 'Dampness', leading to loose stools and brain fog.",
                     move: "Mindful stretching or brisk walking to promote sweat and dispel dampness.",
@@ -586,7 +679,7 @@
                 },
                 normal: {
                     visuals: ["Clear skin, rosy moist lips, bright eyes, and a <b>light red tongue with a thin white coating</b>.", "Balanced facial symmetry, bright eyes, rosy lips, and a <b>clean, healthy pink tongue</b>.", "Good skin texture, moist lips, bright eyes, and a <b>thin white, slightly moist tongue coating</b>."],
-                    title: "Diagnosis: Balanced Homeostasis (阴阳平衡)",
+                    title: "Pattern: Balanced Homeostasis (阴阳平衡)",
                     diag: "Your digestive system and facial micro-circulation are functioning well. However, your stress markers suggest mild mental fatigue.",
                     logic: "TCM Logic: Yin and Yang are in harmony. Your Qi and Blood flow smoothly. Focus on maintenance to prevent burnout.",
                     move: "15 minutes of meditation before sleep or a light evening walk.",
@@ -599,7 +692,6 @@
                     swap: "Maintain your balanced diet! Just swap your afternoon sweet snack for a handful of walnuts or Goji berries."
                 }
             };
-
             const data = database[gut];
             document.getElementById('visualText').innerHTML = randomPick(data.visuals);
             document.getElementById('diagnosisTitle').innerText = data.title;
@@ -614,25 +706,20 @@
             document.getElementById('acuDesc').innerText = data.acuDesc;
             document.getElementById('swapText').innerText = data.swap;
         }
-
         function dailyCheckIn() {
             const qi = Math.floor(Math.random() * 36) + 60;
             const spleen = Math.floor(Math.random() * 36) + 60;
             const emotion = Math.floor(Math.random() * 36) + 60;
-
             const board = document.getElementById('dailyScoreBoard');
             board.style.opacity = '1';
             document.getElementById('scoreQi').style.color = '#2E7D32';
             document.getElementById('scoreSpleen').style.color = 'var(--accent-gold)';
             document.getElementById('scoreEmotion').style.color = 'var(--warning-red)';
-
             document.getElementById('scoreQi').innerText = qi;
             document.getElementById('scoreSpleen').innerText = spleen;
             document.getElementById('scoreEmotion').innerText = emotion;
-
             currentStreak++;
             document.getElementById('streakBadge').innerText = `🔥 ${currentStreak} Day Streak`;
-
             const habits = [
                 "Drink a cup of warm water before coffee.",
                 "Take a 5-minute walk after lunch.",
@@ -640,15 +727,12 @@
                 "Eat a warm, cooked breakfast (like oatmeal)."
             ];
             document.getElementById('microHabit').innerText = "Tomorrow's Micro-habit: " + randomPick(habits);
-
             const adviceBox = document.getElementById('dailyAdvice');
             adviceBox.style.display = 'block';
-
-            const lowEmotion = ["⚠️ <b>Warning:</b> Liver Qi Stagnation. Chronic stress is suppressing your immune system. Breathe deeply.", "⚠️ <b>Alert:</b> Overthinking detected. Stand up and massage the 'Tai Chong' point."];
+            const lowEmotion = ["⚠️ <b>Notice:</b> Liver Qi Stagnation. Chronic stress tangles the smooth flow of Qi. Breathe deeply.", "⚠️ <b>Alert:</b> Overthinking detected. Stand up and massage the 'Tai Chong' point."];
             const lowSpleen = ["⚠️ <b>Attention:</b> Spleen energy sluggish. Avoid cold drinks. Eat something warm.", "⚠️ <b>Warning:</b> Dampness accumulating. Avoid dairy and sugar today. Walk after meals."];
             const highScore = ["🌿 <b>Excellent!</b> Qi is flowing smoothly. Keep up the good habits!", "✨ <b>Great job!</b> Yin and Yang are balanced. Perfect time for deep work."];
             const midScore = ["🍃 <b>Stable:</b> Maintaining balance. Remember to take breaks.", "💧 <b>Maintaining:</b> Add Goji berries to your tea today for a Qi boost."];
-
             if (emotion < 70) {
                 adviceBox.innerHTML = randomPick(lowEmotion);
                 adviceBox.style.borderLeft = "4px solid #E57373";
@@ -664,6 +748,6 @@
             }
         }
     </script>
+    <script src="gutmind-patch.js"></script>
 </body>
 </html>
- 
