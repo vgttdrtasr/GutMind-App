@@ -35,3 +35,5 @@ vercel dev
 | `STRIPE_WEBHOOK_SECRET` | Stripe webhook verification |
 
 > Wellness tool — not a medical device. No diagnosis, treatment, or cure claims.
+
+<!-- deploy marker: env-vars 2026-12-05 -->
