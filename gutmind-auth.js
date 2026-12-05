@@ -99,7 +99,7 @@
     var btn = document.createElement('button');
     btn.type = 'button';
     btn.id = 'gmAuthBtn';
-    btn.setAttribute('style', 'display:none;margin-top:14px;padding:8px 18px;background:#003F3C;color:#fff;border:1px solid #003F3C;border-radius:20px;font-size:13px;font-weight:600;cursor:pointer;transition:all .2s');
+    btn.setAttribute('style', 'display:none;position:fixed;top:16px;right:16px;z-index:9998;padding:8px 16px;background:#003F3C;color:#fff;border:1px solid #003F3C;border-radius:20px;font-size:13px;font-weight:600;cursor:pointer;box-shadow:0 4px 14px rgba(0,63,60,.15);transition:all .2s');
     header.appendChild(btn);
     btn.addEventListener('click', function () {
       if (isLoggedIn()) { signOut(); } else { openModal(); }
@@ -114,7 +114,10 @@
     if (!CONFIGURED) { btn.style.display = 'none'; return; }
     btn.style.display = 'inline-block';
     if (session && session.user && session.user.email) {
-      btn.textContent = session.user.email + ' · Sign out';
+      var em = session.user.email;
+      var name = em.split('@')[0];
+      if (name.length > 16) { name = name.slice(0, 16) + '\u2026'; }
+      btn.textContent = name + ' \u00b7 Sign out';
       btn.style.background = '#fff';
       btn.style.color = '#003F3C';
     } else {
