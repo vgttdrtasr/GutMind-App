@@ -56,7 +56,7 @@ create table if not exists public.subscription (
 create table if not exists public.referral (
   id uuid primary key default gen_random_uuid(),
   inviter_id uuid references auth.users(id) on delete cascade,
-  invitee_email text not null,
+  invitee_email text,
   invitee_id uuid references auth.users(id) on delete set null,
   code text unique not null,
   status text not null default 'pending',

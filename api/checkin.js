@@ -23,7 +23,9 @@ module.exports = async function handler(req, res) {
     if (userErr || !userData || !userData.user) { return res.status(401).json({ error: 'Invalid token' }); }
     var userId = userData.user.id;
 
-    var today = new Date().toISOString().slice(0, 10);
+    var body = req.body || {};
+    var today = String(body.date || '').slice(0, 10);
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(today)) { today = new Date().toISOString().slice(0, 10); }
     var { data: panda } = await db.from('panda').select('*').eq('user_id', userId).maybeSingle();
 
     var last = panda && panda.last_check_in ? String(panda.last_check_in).slice(0, 10) : null;

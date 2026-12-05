@@ -1,69 +1,57 @@
 /*
- * /api/checkout.js — Stripe 结算（订阅 + 竹子钱包充值）
- * POST { mode: 'subscription'|'wallet', plan: 'annual'|'monthly' } → 返回 checkout url
- * POST { mode: 'wallet', coins } → 充值
- * 依赖：STRIPE_SECRET_KEY
+ * /api/checkout.js — 统一收款入口（解耦支付方式）
+ * 前端只调这里拿跳转链接；用 PayPal 还是 Stripe 由环境变量 PAYMENT_PROVIDER 决定。
+ *   PAYMENT_PROVIDER=paypal (默认) → 返回 PayPal 订阅链接
+ *   PAYMENT_PROVIDER=stripe           → 用 Stripe 创建 Checkout Session 返回 url
+ * POST { plan: 'annual'|'monthly' } → { configured, provider, url } 或 { configured:false, demo:true }
+ * 换收款方式：只需改 PAYMENT_PROVIDER + 配对应密钥，前端代码零改动。
  */
 'use strict';
 
-var STRIPE_KEY = process.env.STRIPE_SECRET_KEY;
+var PAYPAL_BASE = 'https://www.paypal.com/webapps/billing/subscriptions?plan_id=';
 
-var PRICES = {
-  annual: 'price_annual_5990',   // 上线前在 Stripe 后台替换为真实 price id
-  monthly: 'price_monthly_990'
-};
+function provider() {
+  return String(process.env.PAYMENT_PROVIDER || 'paypal').toLowerCase();
+}
 
-function getStripe() {
-  if (!STRIPE_KEY) { return null; }
-  var stripe = require('stripe');
-  return stripe(STRIPE_KEY);
+function paypalUrl(plan) {
+  var id = plan === 'annual' ? process.env.PAYPAL_PLAN_ANNUAL : process.env.PAYPAL_PLAN_MONTHLY;
+  return (typeof id === 'string' && id.trim()) ? PAYPAL_BASE + id.trim() : '';
+}
+
+async function stripeUrl(plan) {
+  var key = process.env.STRIPE_SECRET_KEY;
+  if (!key) { return ''; }
+  var prices = {
+    annual: process.env.STRIPE_PRICE_ANNUAL,
+    monthly: process.env.STRIPE_PRICE_MONTHLY
+  };
+  if (!prices[plan]) { return ''; }
+  var stripe = require('stripe')(key);
+  var session = await stripe.checkout.sessions.create({
+    mode: 'subscription',
+    line_items: [{ price: prices[plan], quantity: 1 }],
+    subscription_data: { trial_period_days: 7 },
+    success_url: 'https://www.getgutmind.com/?checkout=success',
+    cancel_url: 'https://www.getgutmind.com/?checkout=cancel'
+  });
+  return session.url || '';
 }
 
 module.exports = async function handler(req, res) {
   if (req.method !== 'POST') { return res.status(405).json({ error: 'Method not allowed' }); }
 
-  var stripe = getStripe();
-  if (!stripe) {
-    return res.status(200).json({ configured: false, demo: true });
-  }
-
   var body = req.body || {};
-  var mode = body.mode || 'subscription';
+  var plan = body.plan === 'annual' ? 'annual' : 'monthly';
+  var prov = provider();
 
   try {
-    if (mode === 'subscription') {
-      var plan = body.plan === 'annual' ? 'annual' : 'monthly';
-      var session = await stripe.checkout.sessions.create({
-        mode: 'subscription',
-        line_items: [{ price: PRICES[plan], quantity: 1 }],
-        subscription_data: { trial_period_days: 7 },  // 绑卡 $0 验证的 7 天试用
-        success_url: 'https://www.getgutmind.com/?checkout=success',
-        cancel_url: 'https://www.getgutmind.com/?checkout=cancel'
-      });
-      return res.status(200).json({ configured: true, url: session.url });
-    }
+    var url = '';
+    if (prov === 'stripe') { url = await stripeUrl(plan); }
+    else { url = paypalUrl(plan); }
 
-    if (mode === 'wallet') {
-      var coins = parseInt(body.coins || '500', 10);
-      // 1 coin = $0.01；充 $5 = 500 币
-      var amount = coins;
-      var session = await stripe.checkout.sessions.create({
-        mode: 'payment',
-        line_items: [{
-          price_data: {
-            currency: 'usd',
-            product_data: { name: 'GutMind Bamboo Coins' },
-            unit_amount: amount
-          },
-          quantity: 1
-        }],
-        success_url: 'https://www.getgutmind.com/?wallet=success',
-        cancel_url: 'https://www.getgutmind.com/?wallet=cancel'
-      });
-      return res.status(200).json({ configured: true, url: session.url });
-    }
-
-    return res.status(400).json({ error: 'Unknown mode' });
+    if (!url) { return res.status(200).json({ configured: false, provider: prov, demo: true }); }
+    return res.status(200).json({ configured: true, provider: prov, url: url });
   } catch (err) {
     console.error('[checkout]', err && err.message);
     return res.status(500).json({ error: 'Checkout failed' });

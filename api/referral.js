@@ -45,7 +45,7 @@ module.exports = async function handler(req, res) {
 
       var c = code();
       var { error } = await db.from('referral').insert({
-        inviter_id: userId, code: c, status: 'pending'
+        inviter_id: userId, invitee_email: '', code: c, status: 'pending'
       });
       if (error) { throw error; }
 

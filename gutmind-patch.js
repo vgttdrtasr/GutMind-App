@@ -326,18 +326,6 @@
     "</svg>";
   }
 
-  var PANDA_IMGS = {
-    new: 'panda-baby.jpg',
-    healthy: 'panda-normal.jpg',
-    hungry: 'panda-hungry.jpg',
-    full: 'panda-full.jpg'
-  };
-
-  function pandaIMG(state) {
-    var src = PANDA_IMGS[state] || PANDA_IMGS.new;
-    return '<img class="gm-panda-img" src="' + src + '" alt="Panda">';
-  }
-
   function pandaRender() {
     var st = pandaStatus();
     var look = PANDA_LOOK[st.key];
@@ -364,7 +352,7 @@
       fetch('/api/checkin', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + t },
-        body: '{}'
+        body: JSON.stringify({ date: todayKey() })
       }).then(function (r) { return r.json(); })
         .then(function (d) {
           if (d && d.configured && typeof d.streak === 'number') {
@@ -399,7 +387,6 @@
       pandaRender();
       if (typeof window.dailyCheckIn === "function") { window.dailyCheckIn(); }
       pandaRender();
-      syncCheckInCloud(next);
       syncCheckInCloud(next);
       showToast("Your Panda says: Great job! Qi is balanced. " + next.streak + " day streak.");
       setTimeout(function () { if (mood) { mood.classList.remove("gm-panda--excited"); } }, 1400);
@@ -593,6 +580,29 @@
     }
   }
 
+  function localFallbackReport(ans) {
+    ans = ans || {};
+    return {
+      observation: 'Your answers suggest a few gentle things worth noticing this week. We could not reach the AI just now, so here is a simple starting point.',
+      pattern_name: 'Balanced Flow',
+      summary: 'These are signals worth noticing, not a conclusion.',
+      tcm_logic: 'In traditional thinking, balance comes from small, consistent habits: warm food, steady sleep, and unhurried movement.',
+      tea: { name: 'Warm Ginger Tea', why: 'A soft, warming cup that may help you settle after meals.' },
+      movement: { name: 'Ten Minute Walk', how: 'A short, unhurried walk after a meal, breathing through your nose.' },
+      acupoint: { name: 'Neiguan (PC6)', how: 'On the inner wrist, three fingers from the crease. Press gently for a minute.' },
+      diet: { enjoy: 'Warm, cooked, simple meals.', avoid: 'Very cold drinks and heavy, greasy food.' },
+      closing: 'Start small and notice what changes. That is how balance is built.',
+      headline: 'Here is a gentle starting point to notice today.',
+      score: { overall: 78, vitality: 80, digestion: 75, mood: 78 },
+      score_notes: {
+        overall: 'A calm, steady baseline to begin from.',
+        vitality: 'Energy looks steady enough to build on.',
+        digestion: 'Warm, simple meals will serve your stomach well.',
+        mood: 'A quiet mind tends to follow a quiet stomach.'
+      }
+    };
+  }
+
   function handleAnalyze() {
     var ans = window.__GM_ANSWERS || {};
     var payload = {
@@ -632,7 +642,7 @@
         settle(function () {
           document.body.classList.remove('gm-view-quiz');
           document.body.classList.add('gm-view-report');
-          if (typeof window.generateReport === 'function') { window.generateReport(); }
+          renderReport(localFallbackReport(ans));
           softCleanCopy();
           applyPaywall();
           markReportView();
@@ -699,7 +709,9 @@
       dietEnjoy: pick(r.diet, 'enjoy', 'eat_well', 'eat') || '',
       dietAvoid: pick(r.diet, 'avoid', 'skip', 'reduce') || '',
       closing: r.closing || r.ending || '',
-      score: r.score || null
+      headline: r.headline || '',
+      score: r.score || null,
+      score_notes: r.score_notes || null
     };
   }
 
@@ -824,6 +836,38 @@
     box.textContent = 'Hey ' + greetingName() + ', here is what your body\u2019s signals say today.';
   }
 
+  function renderHeadline(h) {
+    var box = $('gmHeadline');
+    if (!h) { if (box) { box.style.display = 'none'; } return; }
+    if (!box) {
+      box = document.createElement('div');
+      box.id = 'gmHeadline';
+      box.style.cssText = 'font-size:17px;color:#003F3C;font-weight:700;margin:0 0 14px;text-align:left;line-height:1.5';
+      var greeting = $('gmGreeting');
+      var rs = $('resultSection');
+      var ref = greeting || (rs ? rs.firstChild : null);
+      if (ref && ref.parentNode) { ref.parentNode.insertBefore(box, ref.nextSibling); }
+      else if (rs) { rs.insertBefore(box, rs.firstChild); }
+    }
+    box.textContent = h;
+    box.style.display = 'block';
+  }
+
+  function renderScoreNotes(notes) {
+    if (!notes) { return; }
+    var box = $('gmScoreCard');
+    if (!box || $('gmScoreNotes')) { return; }
+    var el = document.createElement('div');
+    el.id = 'gmScoreNotes';
+    var parts = [];
+    if (notes.overall) { parts.push(notes.overall); }
+    if (notes.vitality) { parts.push('<strong>QI &amp; Blood:</strong> ' + notes.vitality); }
+    if (notes.digestion) { parts.push('<strong>Spleen-Stomach:</strong> ' + notes.digestion); }
+    if (notes.mood) { parts.push('<strong>Shen &middot; Mind:</strong> ' + notes.mood); }
+    el.innerHTML = parts.map(function (p) { return '<p class="gm-score-note">' + p + '</p>'; }).join('');
+    box.appendChild(el);
+  }
+
   function lowestBar(score) {
     var v = score.vitality || 0, d = score.digestion || 0, m = score.mood || 0;
     var min = Math.min(v, d, m);
@@ -901,7 +945,9 @@
     var box = $('resultSection');
     if (box) { box.style.display = 'block'; }
     renderGreeting();
+    renderHeadline(r.headline);
     renderScore(r.score);
+    renderScoreNotes(r.score_notes);
     txt('visualText', r.observation);
     txt('diagnosisTitle', r.pattern_name);
     txt('diagnosisText', r.summary || 'This is a starting point for self-observation, not a medical result.');
@@ -975,7 +1021,7 @@
           '<span class="gm-plan-sub">Cancel anytime</span>' +
         '</button>' +
       '</div>' +
-      '<div class="trust-badges" style="margin-top:12px"><span>\u{1F512} Secure by Stripe</span> | <span>\u{1F6E1}\u{FE0F} GDPR Compliant</span></div>';
+      '<div class="trust-badges" style="margin-top:12px"><span>\u{1F512} Secure checkout</span> | <span>\u{1F6E1}\u{FE0F} GDPR Compliant</span></div>';
   }
 
   function overlayHTML() {
@@ -1004,15 +1050,18 @@
     store.set('gutmind_premium', { plan: plan || 'annual', at: Date.now() });
   }
 
-  var PAYPAL_PLANS = {
-    annual: 'https://www.paypal.com/webapps/billing/subscriptions?plan_id=P-1KY60987PN998254TNMJR02I',
-    monthly: 'https://www.paypal.com/webapps/billing/subscriptions?plan_id=P-1YJ931972E9361330NMJRV7I'
-  };
-
   function startCheckout(plan) {
-    var url = PAYPAL_PLANS[plan] || PAYPAL_PLANS.monthly;
-    showToast('Redirecting to PayPal for secure checkout...');
-    setTimeout(function () { window.location.href = url; }, 600);
+    showToast('Opening secure checkout...');
+    fetch('/api/checkout', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ plan: plan || 'annual' })
+    }).then(function (r) { return r.json(); })
+      .then(function (d) {
+        if (d && d.url) { window.location.href = d.url; }
+        else { showToast('Checkout is temporarily unavailable. Please try again later.'); }
+      })
+      .catch(function () { showToast('Checkout is temporarily unavailable. Please try again later.'); });
   }
 
   /* ================= 6. 模块三：AI 追问（每天 2 次） ================= */
@@ -1193,15 +1242,15 @@
   var TESTIMONIALS = [
     {
       text: 'I came for the skin stuff and stayed because it called out my 3pm slump before I said a word about it. It asked two questions, then basically described my whole afternoon. I still think about that.',
-      name: 'Maya R.', role: 'Barista, Portland OR'
+      name: 'Early user', role: 'Illustrative example'
     },
     {
       text: 'I downloaded this to check my tongue and now I have a fake panda I am emotionally responsible for. Missed a day last week and it looked so sad I actually felt bad. Twelve days in. Not sorry.',
-      name: 'Devin L.', role: 'Nurse, Chicago'
+      name: 'Early user', role: 'Illustrative example'
     },
     {
       text: 'Honestly I rolled my eyes at the panda thing. Tried it anyway, and the tea suggestion was the exact thing my grandmother used to make. Annoyingly specific. Fine. I am subscribed.',
-      name: 'Tom W.', role: 'Engineer, Seattle'
+      name: 'Early user', role: 'Illustrative example'
     }
   ];
 
