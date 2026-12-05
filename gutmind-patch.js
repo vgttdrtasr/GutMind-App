@@ -1178,43 +1178,6 @@
   function closeModal() { var m = $('gmPaywallModal'); if (m) { m.classList.remove('gm-modal--open'); } }
 
   /* ================= 7. DOM 注入 ================= */
-  function bambooStalk(h) {
-    var segs = '';
-    for (var y = 26; y < h - 12; y += 34) { segs += '<rect x="11" y="' + y + '" width="8" height="2.5" fill="#5B8C2A"/>'; }
-    return '<svg viewBox="0 0 30 ' + h + '" style="height:' + h + 'px" class="gm-bamboo"><rect x="12" y="0" width="6" height="' + h + '" rx="3" fill="#8BC34A"/>' + segs + '<ellipse cx="15" cy="8" rx="14" ry="5" fill="#7CB342" transform="rotate(-30 15 8)"/><ellipse cx="15" cy="20" rx="12" ry="4.5" fill="#9CCC65" transform="rotate(26 15 20)"/></svg>';
-  }
-  function bambooShoot() {
-    return '<svg viewBox="0 0 24 24" class="gm-bamboo-shoot"><path d="M12 2 L19 16 L12 21 L5 16 Z" fill="#C5E1A5"/><path d="M12 6 L16 16" stroke="#A5D6A7" stroke-width="1.2"/><path d="M12 6 L8 16" stroke="#A5D6A7" stroke-width="1.2"/></svg>';
-  }
-  function buildBambooScene() {
-    var mood = $('pandaMood');
-    var tracker = qs('.daily-tracker');
-    if (!mood || !tracker || $('gmBambooScene')) { return; }
-    var scene = document.createElement('div');
-    scene.id = 'gmBambooScene';
-    scene.className = 'gm-bamboo-scene';
-    scene.innerHTML = '<div class="gm-bamboo-side gm-bamboo-side--left"></div><div class="gm-panda-center" id="gmPandaCenter"></div><div class="gm-bamboo-side gm-bamboo-side--right"></div>';
-    tracker.insertBefore(scene, mood);
-    scene.querySelector('#gmPandaCenter').appendChild(mood);
-  }
-  function renderBamboo() {
-    var scene = $('gmBambooScene');
-    if (!scene) { return; }
-    var total = pandaLoad().total || 0;
-    var count = Math.min(2 + total, 12);
-    var left = scene.querySelector('.gm-bamboo-side--left');
-    var right = scene.querySelector('.gm-bamboo-side--right');
-    if (!left || !right) { return; }
-    var lCount = Math.floor(count / 2);
-    var rCount = count - lCount;
-    var hs = [120, 152, 136, 162, 145, 128, 156, 140];
-    var lh = '', rh = '';
-    for (var i = 0; i < lCount; i++) { lh += bambooStalk(hs[i % hs.length]); }
-    for (var j = 0; j < rCount; j++) { rh += bambooStalk(hs[(j + 3) % hs.length]); }
-    left.innerHTML = lh + bambooShoot();
-    right.innerHTML = bambooShoot() + rh;
-  }
-
   function buildPanda() {
     var tracker = qs('.daily-tracker');
     if (!tracker) { return; }
@@ -1231,159 +1194,6 @@
       tracker.insertBefore(mood, badge || tracker.firstChild);
     }
     pandaRender();
-  }
-
-  function leafBalance() { return pandaLoad().leaves || 0; }
-
-  function openShop() {
-    buildShop();
-    renderShop();
-    var m = $('gmShopModal');
-    if (m) { m.style.display = 'flex'; }
-  }
-
-  function buildShop() {
-    if ($('gmShopModal')) { return; }
-    var m = document.createElement('div');
-    m.id = 'gmShopModal';
-    m.className = 'gm-shop';
-    m.innerHTML = '<div class="gm-shop-card">' +
-      '<button type="button" class="gm-modal-close" id="gmShopClose" aria-label="Close">&times;</button>' +
-      '<h3>Panda Shop</h3>' +
-      '<p class="gm-shop-sub">Dress Panda in something cute. Spend the bamboo leaves you earn from daily check-ins.</p>' +
-      '<div class="gm-shop-balance" id="gmShopBalance"></div>' +
-      '<div class="gm-shop-grid" id="gmShopGrid"></div>' +
-      '</div>';
-    document.body.appendChild(m);
-    m.addEventListener('click', function (e) { if (e.target === m) { m.style.display = 'none'; } });
-    var c = $('gmShopClose');
-    if (c) { c.addEventListener('click', function () { m.style.display = 'none'; }); }
-  }
-
-  function renderShop() {
-    var eq = equipLoad();
-    var bal = leafBalance();
-    var balEl = $('gmShopBalance');
-    if (balEl) { balEl.textContent = '🍃 ' + bal + ' bamboo leaves'; }
-    var grid = $('gmShopGrid');
-    if (!grid) { return; }
-    var html = '';
-    Object.keys(ACCESSORIES).forEach(function (k) {
-      var a = ACCESSORIES[k];
-      var owned = eq.owned.indexOf(k) >= 0;
-      var equipped = eq.equipped === k;
-      var canAfford = bal >= a.price;
-      var btn;
-      if (equipped) { btn = '<button type="button" class="gm-shop-btn gm-shop-btn--on" data-k="' + k + '">Wearing</button>'; }
-      else if (owned) { btn = '<button type="button" class="gm-shop-btn" data-k="' + k + '">Wear</button>'; }
-      else if (canAfford) { btn = '<button type="button" class="gm-shop-btn gm-shop-btn--buy" data-k="' + k + '">Buy · 🍃' + a.price + '</button>'; }
-      else { btn = '<button type="button" class="gm-shop-btn gm-shop-btn--locked" data-k="' + k + '">🍃 ' + a.price + '</button>'; }
-      html += '<div class="gm-shop-item" data-k="' + k + '">' +
-        '<div class="gm-shop-preview">' + pandaIMG('healthy') + '</div>' +
-        '<div class="gm-shop-name">' + a.name + '</div>' +
-        btn +
-        '</div>';
-    });
-    grid.innerHTML = html;
-  }
-
-  function buyAccessory(k) {
-    var a = ACCESSORIES[k];
-    if (!a) { return; }
-    var eq = equipLoad();
-    if (eq.owned.indexOf(k) >= 0) { return; }
-    var p = pandaLoad();
-    if ((p.leaves || 0) < a.price) { showToast('Not enough bamboo leaves yet. Keep checking in!'); return; }
-    p.leaves = (p.leaves || 0) - a.price;
-    pandaSave(p);
-    eq.owned.push(k);
-    eq.equipped = k;
-    equipSave(eq);
-    pandaRender();
-    renderShop();
-    showToast(a.name + ' unlocked and worn!');
-  }
-
-  function wearAccessory(k) {
-    var eq = equipLoad();
-    if (eq.owned.indexOf(k) < 0) { return; }
-    eq.equipped = k;
-    equipSave(eq);
-    pandaRender();
-    renderShop();
-    showToast('Panda is wearing the ' + ACCESSORIES[k].name + '!');
-  }
-
-  function buildConsent() {
-    var form = qs('.form-section');
-    if (!form) { return; }
-    var btn = qs('.btn-analyze', form);
-    if (!$('wellnessConsent')) {
-      var label = document.createElement('label');
-      label.className = 'gm-consent';
-      label.innerHTML = '<input type="checkbox" id="wellnessConsent"><span>I understand this is for wellness tracking, not medical diagnosis.</span>';
-      if (btn) { form.insertBefore(label, btn); } else { form.appendChild(label); }
-    }
-    if (btn) {
-      btn.onclick = handleAnalyze;
-      btn.textContent = 'Analyze with AI';
-    }
-  }
-
-  function buildGate() {
-    var plan = qs('.action-plan');
-    if (!plan || $('gmPremium')) { return; }
-
-    var items = qsa('.action-item', plan);
-    var gate = document.createElement('div');
-    gate.className = 'gm-gate';
-    var wrap = document.createElement('div');
-    wrap.id = 'gmPremium';
-    wrap.className = 'gm-premium';
-    items.forEach(function (it) { wrap.appendChild(it); });
-    gate.appendChild(wrap);
-
-    var ov = document.createElement('div');
-    ov.id = 'gmPaywallOverlay';
-    ov.className = 'paywall-overlay gm-overlay';
-    ov.style.display = 'none';
-    ov.innerHTML = overlayHTML();
-    gate.appendChild(ov);
-    plan.appendChild(gate);
-
-    var legacy = qs('.paywall-section');
-    if (legacy) {
-      var extra = qs('.paywall-blur', legacy);
-      if (extra) {
-        extra.classList.remove('paywall-blur');
-        extra.style.filter = 'none';
-        extra.style.opacity = '1';
-        extra.style.textAlign = 'left';
-        extra.style.marginTop = '18px';
-        wrap.appendChild(extra);
-      }
-      legacy.style.display = 'none';
-    }
-  }
-
-  function buildCompare() {
-    var result = $('resultSection');
-    if (!result || $('gmCompare')) { return; }
-    var box = document.createElement('div');
-    box.id = 'gmCompare';
-    box.className = 'gm-compare';
-    box.innerHTML = '' +
-      '<div class="gm-compare-col gm-compare-col--current">' +
-        '<span class="gm-compare-label">Current</span>' +
-        '<ul><li>Brain fog</li><li>Bloating after meals</li><li>3 PM energy crash</li></ul>' +
-      '</div>' +
-      '<div class="gm-compare-arrow">\u2192</div>' +
-      '<div class="gm-compare-col gm-compare-col--target">' +
-        '<span class="gm-compare-label">Target</span>' +
-        '<ul><li>Mental clarity</li><li>Lightness after eating</li><li>Steady daily energy</li></ul>' +
-      '</div>';
-    var footer = qs('.footer-links', result);
-    if (footer) { result.insertBefore(box, footer); } else { result.appendChild(box); }
   }
 
   function buildAsk() {
@@ -1454,8 +1264,6 @@
     document.body.classList.add('gm-view-quiz');
     buildPanda();
     buildQuiz();
-    buildGate();
-    buildCompare();
     buildAsk();
     buildTestimonials();
     buildFooter();
@@ -1465,19 +1273,6 @@
       var t = e.target;
       while (t && t !== document) {
         if (t.classList && t.classList.contains('gm-plan')) { startCheckout(t.getAttribute('data-plan')); return; }
-        t = t.parentNode;
-      }
-    });
-
-    document.addEventListener('click', function (e) {
-      var t = e.target;
-      while (t && t !== document) {
-        if (t.classList && t.classList.contains('gm-shop-btn')) {
-          var k = t.getAttribute('data-k');
-          var eq = equipLoad();
-          if (eq.owned.indexOf(k) >= 0) { wearAccessory(k); } else { buyAccessory(k); }
-          return;
-        }
         t = t.parentNode;
       }
     });
