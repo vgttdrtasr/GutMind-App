@@ -98,6 +98,17 @@
     '.gm-compare-col--current{background:#FEF2F2;border:1px solid #FECACA;color:#991B1B}',
     '.gm-compare-col--target{background:#F0FDF4;border:1px solid #BBF7D0;color:#166534}',
     '.gm-compare-arrow{align-self:center;font-size:18px;color:#D4A373}',
+    '.gm-score-card{background:linear-gradient(135deg,#FFFCF8 0%,#F0F7EA 100%);border:1px solid #E9E5D9;border-radius:14px;padding:16px 18px;margin-bottom:20px}',
+    '.gm-score-head{display:flex;align-items:center;gap:10px;margin-bottom:12px}',
+    '.gm-score-overall{font-size:34px;font-weight:800;color:#003F3C;line-height:1}',
+    '.gm-score-label{font-size:12px;color:#6B7280;font-weight:600}',
+    '.gm-score-grade{font-size:13px;font-weight:700;margin-left:auto}',
+    '.gm-score-bars{display:flex;flex-direction:column;gap:9px}',
+    '.gm-score-bar-row{display:flex;align-items:center;gap:8px}',
+    '.gm-score-bar-name{font-size:12px;color:#6B7280;width:64px;flex:0 0 auto}',
+    '.gm-score-track{flex:1;height:9px;background:#E9E5D9;border-radius:6px;overflow:hidden}',
+    '.gm-score-fill{height:100%;border-radius:6px;transition:width .6s ease}',
+    '.gm-score-bar-val{font-size:12px;font-weight:700;color:#003F3C;width:26px;text-align:right;flex:0 0 auto}',
     '.gm-ask{margin-top:28px;padding:22px;border:1px solid #E9E5D9;border-radius:14px;background:#FFFCF8}',
     '.gm-ask h4{font-size:15px;color:#003F3C;margin-bottom:12px}',
     '.gm-ask-row{display:flex;gap:8px}',
@@ -499,8 +510,52 @@
       teaName: pick(tea, 'name', 'title', 'tea') || 'Warm Ginger Tea',
       teaWhy: pick(tea, 'why', 'description', 'desc') || 'A warm cup may help you slow down and settle after meals.',
       moveName: pick(mv, 'name', 'title', 'movement') || 'Gentle After-Meal Walk',
-      moveHow: pick(mv, 'how', 'description', 'text') || 'Ten unhurried minutes outside, breathing through your nose.'
+      moveHow: pick(mv, 'how', 'description', 'text') || 'Ten unhurried minutes outside, breathing through your nose.',
+      score: r.score || null
     };
+  }
+
+  function scoreGrade(n) {
+    if (n >= 85) { return { text: 'Looking great', emoji: '🌿', color: '#166534' }; }
+    if (n >= 70) { return { text: 'Doing well', emoji: '🙂', color: '#2E7D32' }; }
+    if (n >= 55) { return { text: 'A little tired', emoji: '🍃', color: '#B45309' }; }
+    return { text: 'Rest up', emoji: '💧', color: '#C62828' };
+  }
+
+  function scoreBar(name, val) {
+    var g = scoreGrade(val);
+    return '<div class="gm-score-bar-row">' +
+      '<span class="gm-score-bar-name">' + name + '</span>' +
+      '<div class="gm-score-track"><div class="gm-score-fill" style="width:' + val + '%;background:' + g.color + '"></div></div>' +
+      '<span class="gm-score-bar-val">' + val + '</span>' +
+    '</div>';
+  }
+
+  function renderScore(score) {
+    var box = $('gmScoreCard');
+    if (!score) { if (box) { box.style.display = 'none'; } return; }
+    if (!box) {
+      box = document.createElement('div');
+      box.id = 'gmScoreCard';
+      box.className = 'gm-score-card';
+      var header = qs('#resultSection .report-header');
+      if (header && header.parentNode) { header.parentNode.insertBefore(box, header.nextSibling); }
+      else { var rs = $('resultSection'); if (rs) { rs.insertBefore(box, rs.firstChild); } }
+    }
+    box.style.display = 'block';
+    var overall = typeof score.overall === 'number' ? score.overall : Math.round(((score.vitality || 0) + (score.digestion || 0) + (score.mood || 0)) / 3);
+    var g = scoreGrade(overall);
+    box.innerHTML =
+      '<div class="gm-score-head">' +
+        '<span class="gm-score-overall">' + overall + '</span>' +
+        '<span class="gm-score-label">Wellness Score</span>' +
+        '<span class="gm-score-grade" style="color:' + g.color + '">' + g.emoji + ' ' + g.text + '</span>' +
+      '</div>' +
+      '<div class="gm-score-bars">' +
+        scoreBar('Vitality', score.vitality) +
+        scoreBar('Digestion', score.digestion) +
+        scoreBar('Mood', score.mood) +
+      '</div>';
   }
 
   function renderReport(raw) {
@@ -509,6 +564,7 @@
     var box = $('resultSection');
     if (box) { box.style.display = 'block'; }
     txt('badgeStatus', 'Pattern Identified');
+    renderScore(r.score);
     txt('visualText', r.observation);
     txt('diagnosisTitle', 'Your Pattern: ' + r.pattern_name);
     txt('diagnosisText', r.summary || 'This is a starting point for self-observation, not a medical result.');

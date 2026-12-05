@@ -35,6 +35,8 @@ var SYSTEM_PROMPT = [
   '',
   'INPUT: three self-reported signals (stress level, gut comfort, primary wellness goal).',
   '',
+  'SCORE: also output a "score" object with whole numbers 0-100. overall is the daily wellness score; vitality = energy & circulation; digestion = gut; mood = stress & calm. Higher is better. Frame them as gentle wellness reflections, never as a medical judgement.',
+  '',
   'OUTPUT: return ONLY a JSON object. No markdown, no code fences, no commentary.',
   '{',
   '  "observation": "2-3 sentences describing what the combined signals suggest, in plain English.",',
@@ -42,7 +44,8 @@ var SYSTEM_PROMPT = [
   '  "summary": "One gentle sentence framing this as a starting point for self-observation.",',
   '  "tcm_logic": "2-3 sentences explaining the traditional reasoning in everyday language.",',
   '  "tea": { "name": "One herbal tea or warm drink", "why": "1-2 sentences on how it may support this pattern." },',
-  '  "movement": { "name": "One gentle movement practice", "how": "1-2 sentences, concrete, under 10 minutes." }',
+  '  "movement": { "name": "One gentle movement practice", "how": "1-2 sentences, concrete, under 10 minutes." },',
+  '  "score": { "overall": 78, "vitality": 82, "digestion": 70, "mood": 65 }',
   '}',
   '',
   'If the signals sound urgent or alarming, do not name a condition. Instead set observation to a calm, direct suggestion to speak with a qualified healthcare professional, and keep every other field gentle and general.'
@@ -110,7 +113,7 @@ function sanitizeText(value) {
   return out.trim();
 }
 
-function sanitizeReport(raw) {
+function sanitizeReport(raw, body) {
   raw = raw || {};
   function pick(x, keys) {
     if (typeof x === 'string') { return sanitizeText(x); }
@@ -134,8 +137,51 @@ function sanitizeReport(raw) {
     movement: {
       name: pick(raw.movement, ['name', 'title']),
       how: pick(raw.movement, ['how', 'description', 'text'])
-    }
+    },
+    score: scoreFrom(raw.score, body)
   };
+}
+
+/* ---------- 4.5 评分（AI + 规则兜底） ---------- */
+function clamp100(n) { n = Math.round(n); return n < 0 ? 0 : (n > 100 ? 100 : n); }
+
+function ruleScore(body) {
+  body = body || {};
+  var stress = String(body.stress_level || '').toLowerCase();
+  var gut = String(body.gut_condition || '').toLowerCase();
+  var eye = String(body.under_eye || '').toLowerCase();
+  var tongue = String(body.tongue || '').toLowerCase();
+
+  var moodPen = stress === 'high' ? 18 : stress === 'medium' ? 8 : 0;
+  var vitalityPen = (stress === 'high' ? 10 : stress === 'medium' ? 5 : 0) +
+    (eye === 'light' ? 3 : eye === 'dark' ? 6 : eye === 'very_dark' ? 9 : 0);
+  var digPen = (gut === 'dry' ? 8 : gut === 'bloating' ? 10 : gut === 'loose' ? 12 : 0) +
+    (tongue === 'white_thick_dry' ? 5 : tongue === 'yellow_thin_dry' ? 6 : tongue === 'yellow_thick_greasy' ? 8 : tongue === 'gray_thin_moist' ? 8 : tongue === 'gray_dry' ? 10 : (tongue === 'black_dry' || tongue === 'black_moist') ? 12 : 0);
+
+  return {
+    overall: clamp100((100 - moodPen + 100 - vitalityPen + 100 - digPen) / 3),
+    vitality: clamp100(100 - vitalityPen),
+    digestion: clamp100(100 - digPen),
+    mood: clamp100(100 - moodPen)
+  };
+}
+
+function toNum(v) {
+  var n = parseInt(v, 10);
+  return isNaN(n) ? NaN : clamp100(n);
+}
+
+function scoreFrom(rawScore, body) {
+  if (rawScore && typeof rawScore === 'object') {
+    var v = toNum(rawScore.vitality);
+    var d = toNum(rawScore.digestion);
+    var m = toNum(rawScore.mood);
+    var o = toNum(rawScore.overall);
+    if (!isNaN(v) && !isNaN(d) && !isNaN(m)) {
+      return { overall: isNaN(o) ? clamp100((v + d + m) / 3) : o, vitality: v, digestion: d, mood: m };
+    }
+  }
+  return ruleScore(body);
 }
 
 /* ---------- 5. 调用模型 ---------- */
@@ -235,11 +281,11 @@ async function handler(req, res) {
 
   try {
     var raw = await callModel(userMessage);
-    if (!raw) { return res.status(200).json(sanitizeReport(fallbackReport(body))); }
-    return res.status(200).json(sanitizeReport(raw));
+    if (!raw) { return res.status(200).json(sanitizeReport(fallbackReport(body), body)); }
+    return res.status(200).json(sanitizeReport(raw, body));
   } catch (err) {
     console.error('[GutMind] report generation failed:', err && err.message);
-    return res.status(200).json(sanitizeReport(fallbackReport(body)));
+    return res.status(200).json(sanitizeReport(fallbackReport(body), body));
   }
 }
 
