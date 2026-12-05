@@ -36,8 +36,9 @@
         }
         .container { max-width: 1100px; width: 100%; display: flex; flex-direction: column; gap: 40px; position: relative; z-index: 1;}
         .header { text-align: center; margin-bottom: 10px; }
-        .header h1 { font-size: 38px; font-weight: 700; margin-bottom: 10px; letter-spacing: -0.5px; color: var(--text-dark); text-shadow: 1px 1px 0px rgba(255,255,255,0.5);}
+        .header h1 { font-size: 40px; font-weight: 700; margin-bottom: 8px; letter-spacing: -0.5px; color: var(--text-dark); text-shadow: 1px 1px 0px rgba(255,255,255,0.5);}
         .header p { color: var(--text-light); font-size: 16px; }
+        .header-sub { font-size: 14px; color: var(--accent-gold); margin-top: 4px; }
         .beta-badge { display: inline-block; vertical-align: middle; font-size: 11px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: #B45309; background: #FFF3E0; border: 1px solid #F5D5A8; padding: 3px 10px; border-radius: 20px; margin-left: 8px; }
         
         @keyframes pulse {
@@ -90,7 +91,7 @@
         
         .scan-section {
             flex: 1; background-color: var(--card-bg); border-radius: 20px; padding: 30px;
-            box-shadow: 0 10px 30px rgba(0,0,0,0.03); border: 1px solid var(--border-color);
+            box-shadow: 0 14px 40px rgba(0,63,60,0.08); border: 1px solid var(--border-color);
             display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 350px;
         }
         .camera-placeholder {
@@ -107,7 +108,7 @@
         .camera-placeholder span { font-size: 12px; color: var(--text-light); text-align: center; padding: 0 20px;}
         .form-section {
             flex: 1; background-color: var(--card-bg); border-radius: 20px; padding: 30px;
-            box-shadow: 0 10px 30px rgba(0,0,0,0.03); border: 1px solid var(--border-color);
+            box-shadow: 0 14px 40px rgba(0,63,60,0.08); border: 1px solid var(--border-color);
             display: flex; flex-direction: column; justify-content: center;
         }
         .form-title { font-size: 20px; margin-bottom: 20px; font-weight: 600; }
@@ -244,10 +245,11 @@
         <div class="header">
             <h1>GutMind AI <span class="beta-badge">Beta</span></h1>
             <p>Ancient Eastern Wisdom. Modern AI Analysis.</p>
+            <p class="header-sub">Answer a few gentle questions — get your personal wellness picture.</p>
         </div>
         
         <div class="main-workspace" id="mainWorkspace" style="justify-content:center;">
-            <div class="form-section" style="max-width:560px;width:100%;margin:0 auto;">
+            <div class="form-section" style="max-width:640px;width:100%;margin:0 auto;">
                 <div class="form-title">Holistic Health Check</div>
                 <p style="font-size:13px;color:var(--text-light);margin:-12px 0 18px;">Answer a few questions — GutMind reads the signals and gives you a personal wellness picture.</p>
                 <div class="question-group">
