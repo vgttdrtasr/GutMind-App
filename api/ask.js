@@ -22,7 +22,11 @@ var SYSTEM = [
   'Use only soft language: suggests, may support, helps you notice, consider, you might try.',
   'No promises, no percentages, no guarantees. Plain, warm, conversational English.',
   'Answer their single follow-up question in 2-4 sentences. Never name a clinical condition.',
-  'If the question sounds urgent or alarming, gently suggest speaking with a qualified healthcare professional and keep the rest general.'
+  'If the question sounds urgent or alarming, gently suggest speaking with a qualified healthcare professional and keep the rest general.',
+  "Sound like a warm, down-to-earth friend texting back - not a clinic, not a fortune teller, not a corporate bot.",
+  "Use contractions (you're, it's, don't) and everyday phrasing. A little dry warmth is welcome.",
+  "When their day's signals are provided, quietly tie your answer to them - acknowledge how they're feeling today instead of sounding generic.",
+  "Keep it specific to THEM, not a generic wellness article."
 ].join('\n');
 
 function sanitize(text) {
@@ -36,7 +40,23 @@ function sanitize(text) {
   return out.trim();
 }
 
-async function callAI(question) {
+function buildUserMessage(q, ctx) {
+  var lines = [];
+  var hasCtx = !!(ctx && (ctx.stress || ctx.gut || ctx.goal || ctx.pattern || ctx.summary));
+  if (hasCtx) {
+    lines.push('What they told us about today (use it to stay personal and relevant - do not repeat it back word-for-word):');
+    if (ctx.stress) { lines.push('- Stress today: ' + String(ctx.stress).slice(0, 40)); }
+    if (ctx.gut) { lines.push('- Gut comfort today: ' + String(ctx.gut).slice(0, 40)); }
+    if (ctx.goal) { lines.push('- Wellness goal: ' + String(ctx.goal).slice(0, 40)); }
+    if (ctx.pattern) { lines.push('- Report pattern: ' + String(ctx.pattern).slice(0, 60)); }
+    if (ctx.summary) { lines.push('- Report summary: ' + String(ctx.summary).slice(0, 120)); }
+    lines.push('');
+  }
+  lines.push('Their follow-up question: ' + String(q).slice(0, 500));
+  return lines.join('\n');
+}
+
+async function callAI(question, ctx) {
   if (!API_KEY) { return ''; }
   var resp = await fetch(OPENAI_URL, {
     method: 'POST',
@@ -46,7 +66,7 @@ async function callAI(question) {
       temperature: 0.7,
       messages: [
         { role: 'system', content: SYSTEM },
-        { role: 'user', content: String(question).slice(0, 500) }
+        { role: 'user', content: buildUserMessage(question, ctx) }
       ]
     })
   });
@@ -117,7 +137,7 @@ module.exports = async function handler(req, res) {
   if (used >= LIMIT) { return res.status(429).json({ error: 'limit', limit: LIMIT, remaining: 0 }); }
 
   var answer;
-  try { answer = await callAI(q); } catch (e) { console.error('[ask]', e.message); }
+  try { answer = await callAI(q, body.context || null); } catch (e) { console.error('[ask]', e.message); }
   if (!answer) {
     return res.status(200).json({ configured: true, limit: LIMIT, remaining: Math.max(0, LIMIT - used), answer: 'I could not reach the AI right now. Please try again in a moment.' });
   }

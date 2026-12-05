@@ -218,6 +218,7 @@
       gut_condition: fieldValue('gut-condition', 'gutCondition'),
       health_goal: fieldValue('health-goal', 'healthGoal')
     };
+    LAST_REPORT = { stress: payload.stress_level || '', gut: payload.gut_condition || '', goal: payload.health_goal || '', pattern: '', summary: '' };
     showLoading();
     var started = Date.now();
     function settle(fn) {
@@ -300,6 +301,7 @@
 
   function renderReport(raw) {
     var r = normalize(raw);
+    if (LAST_REPORT) { LAST_REPORT.pattern = r.pattern_name || ''; LAST_REPORT.summary = r.summary || r.tcm_logic || ''; }
     var box = $('resultSection');
     if (box) { box.style.display = 'block'; }
     txt('badgeStatus', 'Pattern Identified');
@@ -379,6 +381,7 @@
   var ASK_KEY = 'gutmind_ask_v1';
   var ASK_LIMIT = 2;
   var ASK_CLOUD_REMAINING = null;
+  var LAST_REPORT = null; // { stress, gut, goal, pattern, summary }
   var CANNED = [
     'Think of it as a nudge rather than a rule: warm, cooked food and a five-minute walk after meals tend to sit easier than cold drinks and long sitting.',
     'Your report hints at a busy mind and a slow gut. Try two minutes of slow breathing (in for four, out for six) right before lunch \u2014 smallest useful experiment.',
@@ -429,7 +432,7 @@
       fetch('/api/ask', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + t },
-        body: JSON.stringify({ question: q })
+        body: JSON.stringify({ question: q, context: LAST_REPORT })
       }).then(function (r) { return r.json().then(function (d) { return { ok: r.ok, d: d }; }); })
         .then(function (res) {
           var d = res.d;
