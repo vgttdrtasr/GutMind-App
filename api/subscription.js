@@ -1,0 +1,78 @@
+/*
+ * /api/subscription.js — 订阅状态（付费墙权威来源）
+ * GET（需登录）→ 返回服务端记录的订阅状态。前端解锁只信这个，localStorage 绕过无效。
+ *   { premium, plan, status, trialEndsAt }
+ * POST（需登录）{ action: 'activate', paypal_subscription_id } → 手动登记激活（webhook 兜底）
+ * 逻辑：status='active' 或 trial_ends_at 在未来 → premium=true
+ */
+'use strict';
+var supabase = require('../lib/supabase.js');
+
+function authUser(db, req) {
+  var token = (req.headers && req.headers.authorization ? req.headers.authorization : '').replace(/^Bearer\s+/i, '');
+  if (!token) { return Promise.resolve(null); }
+  return db.auth.getUser(token).then(function (d) {
+    return (d && d.data && d.data.user) ? d.data.user : null;
+  }).catch(function () { return null; });
+}
+
+function toPremium(sub) {
+  if (!sub) { return false; }
+  var now = Date.now();
+  var trialOk = sub.trial_ends_at && new Date(sub.trial_ends_at).getTime() > now;
+  var active = sub.status === 'active' || sub.status === 'trial' || sub.status === 'trialing';
+  return !!(active || trialOk);
+}
+
+module.exports = async function handler(req, res) {
+  var db = supabase.getClient();
+  if (!db) { return res.status(200).json({ configured: false, premium: false, demo: true }); }
+
+  var user = await authUser(db, req);
+  if (!user) { return res.status(401).json({ error: 'Not authenticated' }); }
+  var userId = user.id;
+
+  if (req.method === 'GET') {
+    try {
+      var { data: sub } = await db.from('subscription').select('*').eq('user_id', userId).maybeSingle();
+      return res.status(200).json({
+        configured: true,
+        premium: toPremium(sub),
+        plan: sub ? sub.plan : null,
+        status: sub ? sub.status : null,
+        trialEndsAt: sub ? sub.trial_ends_at : null
+      });
+    } catch (err) {
+      console.error('[subscription]', err && err.message);
+      return res.status(500).json({ error: 'Failed to load subscription' });
+    }
+  }
+
+  if (req.method === 'POST') {
+    var body = req.body || {};
+    var action = body.action || 'activate';
+    var paypalSubId = String(body.paypal_subscription_id || '').slice(0, 80);
+    try {
+      if (action === 'activate' && paypalSubId) {
+        // 登记激活（webhook 未配置时的兜底；webhook 配置后由 webhook 权威更新）
+        var { data: existing } = await db.from('subscription').select('id').eq('user_id', userId).maybeSingle();
+        if (existing) {
+          await db.from('subscription').update({
+            status: 'active', paypal_subscription_id: paypalSubId, updated_at: new Date().toISOString()
+          }).eq('user_id', userId);
+        } else {
+          await db.from('subscription').insert({
+            user_id: userId, plan: 'annual', status: 'active', paypal_subscription_id: paypalSubId
+          });
+        }
+        return res.status(200).json({ configured: true, premium: true, status: 'active' });
+      }
+      return res.status(400).json({ error: 'Missing paypal_subscription_id' });
+    } catch (err) {
+      console.error('[subscription][activate]', err && err.message);
+      return res.status(500).json({ error: 'Failed to activate' });
+    }
+  }
+
+  return res.status(405).json({ error: 'Method not allowed' });
+};

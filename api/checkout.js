@@ -45,6 +45,28 @@ async function stripeUrl(plan) {
   return session.url || '';
 }
 
+// 登录用户发起付费时，记录一条 pending 订阅（付款成功后由 webhook/激活接口置为 active）
+async function recordPendingSubscription(req, plan) {
+  var supabase = require('../lib/supabase.js');
+  var db = supabase.getClient();
+  if (!db) { return; }
+  var token = (req.headers.authorization || '').replace(/^Bearer\s+/i, '');
+  if (!token) { return; }
+  try {
+    var { data: ud, error: ue } = await db.auth.getUser(token);
+    if (ue || !ud || !ud.user) { return; }
+    var userId = ud.user.id;
+    var { data: existing } = await db.from('subscription').select('id').eq('user_id', userId).maybeSingle();
+    if (existing) {
+      await db.from('subscription').update({ plan: plan, status: 'pending', updated_at: new Date().toISOString() }).eq('user_id', userId);
+    } else {
+      await db.from('subscription').insert({ user_id: userId, plan: plan, status: 'pending' });
+    }
+  } catch (e) {
+    console.error('[checkout][record]', e && e.message);
+  }
+}
+
 module.exports = async function handler(req, res) {
   if (req.method !== 'POST') { return res.status(405).json({ error: 'Method not allowed' }); }
 
@@ -58,6 +80,10 @@ module.exports = async function handler(req, res) {
     else { url = paypalUrl(plan); }
 
     if (!url) { return res.status(200).json({ configured: false, provider: prov, demo: true }); }
+
+    // 记录订阅意图（仅登录用户；失败不影响跳转）
+    await recordPendingSubscription(req, plan).catch(function () {});
+
     return res.status(200).json({ configured: true, provider: prov, url: url });
   } catch (err) {
     console.error('[checkout]', err && err.message);

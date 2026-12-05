@@ -854,17 +854,19 @@
   }
 
   function renderScoreNotes(notes) {
-    if (!notes) { return; }
     var box = $('gmScoreCard');
     if (!box || $('gmScoreNotes')) { return; }
     var el = document.createElement('div');
     el.id = 'gmScoreNotes';
     var parts = [];
-    if (notes.overall) { parts.push(notes.overall); }
-    if (notes.vitality) { parts.push('<strong>QI &amp; Blood:</strong> ' + notes.vitality); }
-    if (notes.digestion) { parts.push('<strong>Spleen-Stomach:</strong> ' + notes.digestion); }
-    if (notes.mood) { parts.push('<strong>Shen &middot; Mind:</strong> ' + notes.mood); }
+    if (notes) {
+      if (notes.overall) { parts.push(notes.overall); }
+      if (notes.vitality) { parts.push('<strong>QI &amp; Blood:</strong> ' + notes.vitality); }
+      if (notes.digestion) { parts.push('<strong>Spleen-Stomach:</strong> ' + notes.digestion); }
+      if (notes.mood) { parts.push('<strong>Shen &middot; Mind:</strong> ' + notes.mood); }
+    }
     el.innerHTML = parts.map(function (p) { return '<p class="gm-score-note">' + p + '</p>'; }).join('');
+    el.innerHTML += '<a href="how-score-works.html" style="display:inline-block;margin-top:10px;font-size:11.5px;color:#D4A373;text-decoration:underline;">How this score works →</a>';
     box.appendChild(el);
   }
 
@@ -1031,10 +1033,36 @@
       planHTML();
   }
 
+  var PREMIUM_CACHED = null; // { premium, plan, status } — 服务端订阅状态缓存
+
+  function fetchSubscription() {
+    var auth = window.GutMindAuth;
+    if (!auth || !auth.isLoggedIn || !auth.isLoggedIn()) { PREMIUM_CACHED = null; return Promise.resolve(null); }
+    return auth.getToken().then(function (t) {
+      if (!t) { PREMIUM_CACHED = null; return null; }
+      return fetch('/api/subscription', { headers: { 'Authorization': 'Bearer ' + t } })
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (d) { PREMIUM_CACHED = d; return d; })
+        .catch(function () { PREMIUM_CACHED = null; return null; });
+    });
+  }
+
+  function isPremium() {
+    return !!(PREMIUM_CACHED && PREMIUM_CACHED.premium);
+  }
+
   function applyPaywall() {
     var content = $('gmPremiumContent');
     if (!content) { return; }
     if (content.classList.contains('gm-unlocked')) { return; }
+    // 服务端是权威：只有服务端确认 premium 才解锁
+    if (isPremium()) {
+      content.classList.remove('gm-premium-locked');
+      content.classList.add('gm-unlocked');
+      var pw0 = $('gmPaywallSection');
+      if (pw0) { pw0.style.display = 'none'; }
+      return;
+    }
     content.classList.add('gm-premium-locked');
     var plans = $('gmPaywallPlans');
     if (plans && !plans.children.length) {
@@ -1042,26 +1070,33 @@
     }
   }
 
-  function unlockPremium(plan) {
-    var content = $('gmPremiumContent');
-    if (content) { content.classList.remove('gm-premium-locked'); content.classList.add('gm-unlocked'); }
-    var pw = $('gmPaywallSection');
-    if (pw) { pw.style.display = 'none'; }
-    store.set('gutmind_premium', { plan: plan || 'annual', at: Date.now() });
+  function unlockPremium() {
+    // 服务端是权威：重新拉取订阅状态，premium 才解锁（不再只信浏览器本地标记）
+    fetchSubscription().then(function () { applyPaywall(); });
   }
 
   function startCheckout(plan) {
-    showToast('Opening secure checkout...');
-    fetch('/api/checkout', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ plan: plan || 'annual' })
-    }).then(function (r) { return r.json(); })
-      .then(function (d) {
-        if (d && d.url) { window.location.href = d.url; }
-        else { showToast('Checkout is temporarily unavailable. Please try again later.'); }
-      })
-      .catch(function () { showToast('Checkout is temporarily unavailable. Please try again later.'); });
+    var auth = window.GutMindAuth;
+    if (auth && auth.isLoggedIn && auth.isLoggedIn()) {
+      auth.getToken().then(function (t) {
+        showToast('Opening secure checkout...');
+        var headers = { 'Content-Type': 'application/json' };
+        if (t) { headers['Authorization'] = 'Bearer ' + t; }
+        fetch('/api/checkout', {
+          method: 'POST',
+          headers: headers,
+          body: JSON.stringify({ plan: plan || 'annual' })
+        }).then(function (r) { return r.json(); })
+          .then(function (d) {
+            if (d && d.url) { window.location.href = d.url; }
+            else { showToast('Checkout is temporarily unavailable. Please try again later.'); }
+          })
+          .catch(function () { showToast('Checkout is temporarily unavailable. Please try again later.'); });
+      });
+    } else {
+      showToast('Sign in to subscribe and save your plan to your account.');
+      if (auth && auth.open) { auth.open(); }
+    }
   }
 
   /* ================= 6. 模块三：AI 追问（每天 2 次） ================= */
@@ -1304,7 +1339,8 @@
 
     document.addEventListener('gm:auth', function () {
       fetchAskQuota();
-    pandaRender();
+      pandaRender();
+      fetchSubscription().then(function () { applyPaywall(); });
     });
 
     window.addEventListener('popstate', function (e) {
@@ -1312,6 +1348,7 @@
     });
 
     fetchAskQuota();
+    fetchSubscription().then(function () { applyPaywall(); });
   }
 
   window.checkInWithPanda = checkInWithPanda;

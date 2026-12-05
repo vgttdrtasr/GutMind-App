@@ -227,7 +227,7 @@
         .insights-title { text-align: center; font-size: 28px; font-weight: 700; margin-bottom: 10px; }
         .insights-subtitle { text-align: center; color: var(--text-light); font-size: 15px; margin-bottom: 40px; }
         .articles-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 20px; }
-        .article-card { background: var(--card-bg); border-radius: 16px; overflow: hidden; border: 1px solid var(--border-color); transition: transform 0.3s; cursor: pointer; }
+        .article-card { background: var(--card-bg); border-radius: 16px; overflow: hidden; border: 1px solid var(--border-color); transition: transform 0.3s; cursor: pointer; display: block; text-decoration: none; color: inherit; }
         .article-card:hover { transform: translateY(-5px); box-shadow: 0 10px 20px rgba(0,0,0,0.05); }
         .article-img { width: 100%; height: 160px; object-fit: cover; }
         .article-content { padding: 20px; }
@@ -403,7 +403,7 @@
             </div>
             <div class="footer-links">
                 * This analysis is for wellness purposes only and is not intended to diagnose, treat, or cure any medical condition. <br><br>
-                <a href="privacy.html">Privacy Policy</a> | <a href="terms.html">Terms of Service</a>
+                <a href="about.html">About</a> | <a href="how-score-works.html">How Your Score Works</a> | <a href="privacy.html">Privacy Policy</a> | <a href="terms.html">Terms of Service</a>
             </div>
         </div>
         
@@ -460,72 +460,72 @@
             <h2 class="insights-title">The Ancient Art of Reading the Body</h2>
             <p class="insights-subtitle">Why your body's signals are the ultimate mirrors of your internal health.</p>
             <div class="articles-grid">
-                <div class="article-card">
+                <a class="article-card" href="blog/face-reading-inflammation-map.html">
                     <img src="https://images.unsplash.com/photo-1544367567-0f2fcb009e0b?auto=format&fit=crop&q=80&w=600" class="article-img" alt="Face Reading">
                     <div class="article-content">
                         <span class="article-tag">Face Reading</span>
                         <h3>Why We Scan Your Face: The Inflammation Map</h3>
                         <p>In TCM, your face is a map of your internal organs. Modern research points to links between skin issues, cortisol, and gut inflammation.</p>
                     </div>
-                </div>
-                <div class="article-card">
+                </a>
+                <a class="article-card" href="blog/tongue-coating-microbiome.html">
                     <img src="https://images.unsplash.com/photo-1515023115689-589c33041d3c?auto=format&fit=crop&q=80&w=600" class="article-img" alt="Tongue Mapping">
                     <div class="article-content">
                         <span class="article-tag">Tongue Mapping</span>
                         <h3>Your Tongue: A Direct Window to Your Microbiome</h3>
                         <p>Why do TCM doctors look at your tongue coating? Because it reflects your gut microbiome and hydration levels.</p>
                     </div>
-                </div>
-                <div class="article-card">
+                </a>
+                <a class="article-card" href="blog/stress-liver-digestion-spleen.html">
                     <img src="https://images.unsplash.com/photo-1600334129128-685c5582fd35?auto=format&fit=crop&q=80&w=600" class="article-img" alt="Gut Brain Axis">
                     <div class="article-content">
                         <span class="article-tag">Gut-Brain Axis</span>
                         <h3>How Stress (Liver) Disturbs Your Digestion (Spleen)</h3>
                         <p>In TCM, 'Liver Qi Stagnation' attacks the 'Spleen'. Today, we call this the Gut-Brain Axis.</p>
                     </div>
-                </div>
-                <div class="article-card">
+                </a>
+                <a class="article-card" href="blog/qi-blood-ai-photoplethysmography.html">
                     <img src="https://images.unsplash.com/photo-1576091160399-112ba8d25d1d?auto=format&fit=crop&q=80&w=600" class="article-img" alt="Qi and Blood">
                     <div class="article-content">
                         <span class="article-tag">Qi &amp; Blood</span>
                         <h3>Photoplethysmography: Measuring 'Qi' with AI</h3>
                         <p>Ancient doctors felt the pulse to measure Qi. Our AI uses non-contact PPG technology to analyze micro-circulation.</p>
                     </div>
-                </div>
-                <div class="article-card">
+                </a>
+                <a class="article-card" href="blog/western-diet-internal-heat.html">
                     <img src="https://images.unsplash.com/photo-1579871494447-9811cf80d66c?auto=format&fit=crop&q=80&w=600" class="article-img" alt="Western Diet Heat">
                     <div class="article-content">
                         <span class="article-tag">Dietary Wisdom</span>
                         <h3>The Western Diet &amp; 'Internal Heat'</h3>
                         <p>Why your morning iced latte and evening cheese plate might be causing your 3 PM energy crash and skin breakouts.</p>
                     </div>
-                </div>
-                <div class="article-card">
+                </a>
+                <a class="article-card" href="blog/face-mapping-acne.html">
                     <img src="https://images.unsplash.com/photo-1616683693504-3ea7e9ad6fec?auto=format&fit=crop&q=80&w=600" class="article-img" alt="Face Mapping">
                     <div class="article-content">
                         <span class="article-tag">Face Mapping</span>
                         <h3>Face Mapping: What Your Acne Tells You</h3>
                         <p>TCM practitioners have read the face for thousands of years. Forehead = Heart/Stress, Cheeks = Liver, Chin = Hormones.</p>
                     </div>
-                </div>
+                </a>
                 <!-- 新增第7篇 -->
-                <div class="article-card">
+                <a class="article-card" href="blog/organ-clock-sleep-11pm.html">
                     <img src="https://images.unsplash.com/photo-1541781774459-bb2af2f05b55?auto=format&fit=crop&q=80&w=600" class="article-img" alt="Organ Clock">
                     <div class="article-content">
                         <span class="article-tag">Circadian Rhythm</span>
                         <h3>The Organ Clock: Why You Should Sleep by 11 PM</h3>
                         <p>In TCM, between 11 PM and 3 AM, the Liver and Gallbladder meridians reach their peak. Staying up late disturbs this rhythm, which is traditionally linked to dark circles and irritability.</p>
                     </div>
-                </div>
+                </a>
                 <!-- 新增第8篇 -->
-                <div class="article-card">
+                <a class="article-card" href="blog/acupressure-points-stress-relief.html">
                     <img src="https://images.unsplash.com/photo-1519823551278-64ac92734fb1?auto=format&fit=crop&q=80&w=600" class="article-img" alt="Acupressure">
                     <div class="article-content">
                         <span class="article-tag">Acupressure</span>
                         <h3>The Body's Hidden Switches: 3 Points to Relieve Stress</h3>
                         <p>No needles required. By pressing specific meridian points (like PC6 on your wrist), you may gently help settle your nervous system.</p>
                     </div>
-                </div>
+                </a>
             </div>
         </div>
     </div>
