@@ -71,7 +71,6 @@
         .result-section { padding: 24px; }
         .report-header { flex-direction: column; align-items: flex-start; gap: 12px; }
         .report-header h2 { font-size: 20px; }
-        .comparison-box { flex-direction: column; }
         .testimonials-grid { grid-template-columns: 1fr; }
         .articles-grid { grid-template-columns: 1fr; }
         .daily-tracker { padding: 22px; }
@@ -206,11 +205,6 @@
         .footer-links { font-size: 12px; color: var(--text-light); text-align: center; margin-top: 20px; }
         .footer-links a { color: var(--text-light); text-decoration: underline; cursor: pointer; }
         /* 降维对比区 */
-        .comparison-box { display: flex; gap: 20px; margin-top: 40px; }
-        .comp-col { flex: 1; padding: 20px; border-radius: 12px; font-size: 14px; line-height: 1.6; }
-        .comp-chatgpt { background: #F3F4F6; border: 1px solid #E5E7EB; color: #6B7280; }
-        .comp-gutmind { background: #FFFCF8; border: 2px solid var(--accent-gold); color: var(--text-dark); font-weight: 500;}
-        .comp-title { font-weight: bold; margin-bottom: 10px; font-size: 16px; display: block;}
         /* 用户评价区 */
         .testimonials-section { margin-top: 50px; }
         .testimonials-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px; }
@@ -316,6 +310,30 @@
                 <p class="photo-note">No photo? No problem — <span>photo reading gives a more personal, detailed report.</span></p>
             </div>
         </div>
+        <div class="daily-tracker">
+            <div class="streak-badge" id="streakBadge">🔥 0 Day Streak</div>
+            <h3 style="font-size: 20px; color: var(--text-dark); margin-bottom: 10px;">Daily Eastern Wellness Tracker</h3>
+            <p id="organClock" style="font-size: 14px; color: var(--accent-gold); font-weight: bold; margin-bottom: 10px;"></p>
+            <p id="microHabit" style="font-size: 14px; color: var(--text-light); margin-bottom: 20px;"></p>
+            
+            <div id="dailyScoreBoard" style="display: flex; justify-content: space-around; margin-bottom: 20px; opacity: 0.4;">
+                <div>
+                    <div style="font-size: 24px; font-weight: bold; color: #999;" id="scoreQi">--</div>
+                    <div style="font-size: 12px; color: var(--text-light);">Qi & Blood</div>
+                </div>
+                <div>
+                    <div style="font-size: 24px; font-weight: bold; color: #999;" id="scoreSpleen">--</div>
+                    <div style="font-size: 12px; color: var(--text-light);">Spleen Energy</div>
+                </div>
+                <div>
+                    <div style="font-size: 24px; font-weight: bold; color: #999;" id="scoreEmotion">--</div>
+                    <div style="font-size: 12px; color: var(--text-light);">Emotion</div>
+                </div>
+            </div>
+            
+            <div id="dailyAdvice" style="display: none; background: var(--bg-cream); padding: 15px; border-radius: 10px; font-size: 14px; color: var(--text-dark); margin-bottom: 20px; line-height: 1.5; text-align: left;"></div>
+            <button class="btn-analyze pulse-btn" style="max-width: 300px; margin: 0 auto;" onclick="dailyCheckIn()">Start Daily Check-in</button>
+        </div>
         <div class="result-section" id="resultSection">
             <div class="report-header">
                 <div>
@@ -400,20 +418,6 @@
                 <a href="privacy.html">Privacy Policy</a> | <a href="terms.html">Terms of Service</a>
             </div>
         </div>
-        <!-- 降维对比框 -->
-        <div class="comparison-box">
-            <div class="comp-col comp-chatgpt">
-                <span class="comp-title">Ask General AI:</span>
-                <p>"I feel bloated and tired."</p>
-                <p style="margin-top:10px; font-size:12px;">❌ "Eat more fiber, drink water, and consult a doctor."</p>
-            </div>
-            <div class="comp-col comp-gutmind">
-                <span class="comp-title">Ask GutMind AI:</span>
-                <p>"I feel bloated and tired."</p>
-                <p style="margin-top:10px; font-size:12px;">✅ "Your facial scan shows dark circles and a thick white tongue coating, indicating <b>Spleen Qi Deficiency with Dampness (脾虚湿盛)</b>. Avoid cold water today. Try Ginger Tea and press <b>Zusanli (ST36)</b>."</p>
-            </div>
-        </div>
-        <!-- 真实感用户评价区 -->
         <div class="testimonials-section">
             <h2 class="insights-title" style="font-size: 24px;">Loved by Biohackers & Wellness Seekers</h2>
             <p class="insights-subtitle">Real results from real people.</p>
@@ -455,30 +459,7 @@
             </div>
         </div>
         <!-- 升级版打卡区 -->
-        <div class="daily-tracker">
-            <div class="streak-badge" id="streakBadge">🔥 0 Day Streak</div>
-            <h3 style="font-size: 20px; color: var(--text-dark); margin-bottom: 10px;">Daily Eastern Wellness Tracker</h3>
-            <p id="organClock" style="font-size: 14px; color: var(--accent-gold); font-weight: bold; margin-bottom: 10px;"></p>
-            <p id="microHabit" style="font-size: 14px; color: var(--text-light); margin-bottom: 20px;"></p>
-            
-            <div id="dailyScoreBoard" style="display: flex; justify-content: space-around; margin-bottom: 20px; opacity: 0.4;">
-                <div>
-                    <div style="font-size: 24px; font-weight: bold; color: #999;" id="scoreQi">--</div>
-                    <div style="font-size: 12px; color: var(--text-light);">Qi & Blood</div>
-                </div>
-                <div>
-                    <div style="font-size: 24px; font-weight: bold; color: #999;" id="scoreSpleen">--</div>
-                    <div style="font-size: 12px; color: var(--text-light);">Spleen Energy</div>
-                </div>
-                <div>
-                    <div style="font-size: 24px; font-weight: bold; color: #999;" id="scoreEmotion">--</div>
-                    <div style="font-size: 12px; color: var(--text-light);">Emotion</div>
-                </div>
-            </div>
-            
-            <div id="dailyAdvice" style="display: none; background: var(--bg-cream); padding: 15px; border-radius: 10px; font-size: 14px; color: var(--text-dark); margin-bottom: 20px; line-height: 1.5; text-align: left;"></div>
-            <button class="btn-analyze pulse-btn" style="max-width: 300px; margin: 0 auto;" onclick="dailyCheckIn()">Start Daily Check-in</button>
-        </div>
+        
         <!-- 科普文章区 (8篇) -->
         <div class="insights-section">
             <h2 class="insights-title">The Ancient Art of Reading the Body</h2>
