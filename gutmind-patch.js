@@ -109,6 +109,22 @@
     '.gm-score-track{flex:1;height:9px;background:#E9E5D9;border-radius:6px;overflow:hidden}',
     '.gm-score-fill{height:100%;border-radius:6px;transition:width .6s ease}',
     '.gm-score-bar-val{font-size:12px;font-weight:700;color:#003F3C;width:26px;text-align:right;flex:0 0 auto}',
+    '.gm-reporting > *:not(.result-section){display:none !important}',
+    '.gm-reporting .result-section{display:block !important}',
+    '.gm-section{background:#fff;border:1px solid #E9E5D9;border-radius:14px;padding:18px 20px;margin-bottom:16px;text-align:left}',
+    '.gm-section-title{font-size:12px;font-weight:700;color:#B45309;letter-spacing:.6px;text-transform:uppercase;margin-bottom:8px}',
+    '.gm-pattern-name{font-size:18px;color:#003F3C;margin:0 0 6px}',
+    '.gm-section p{font-size:14px;color:#374151;line-height:1.7;margin:0}',
+    '.gm-section h4{font-size:15px;color:#003F3C;margin:0 0 6px}',
+    '.gm-diet{display:flex;flex-direction:column;gap:10px}',
+    '.gm-diet-col{border-radius:10px;padding:12px 14px}',
+    '.gm-diet-enjoy{background:#F0F7EA;border:1px solid #D7E8C8}',
+    '.gm-diet-avoid{background:#FEF2F2;border:1px solid #F5CFCF}',
+    '.gm-diet-label{font-size:11px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;margin-bottom:6px;display:block}',
+    '.gm-diet-enjoy .gm-diet-label{color:#166534}',
+    '.gm-diet-avoid .gm-diet-label{color:#C62828}',
+    '.gm-diet p{font-size:13.5px;color:#374151;line-height:1.6;margin:0}',
+    '.gm-closing{background:linear-gradient(135deg,#FFFCF8,#F5EEDC);border:1px solid #E9E5D9;border-radius:14px;padding:16px 20px;font-size:14px;color:#003F3C;line-height:1.7;font-style:italic;margin-bottom:16px;text-align:left}',
     '.gm-ask{margin-top:28px;padding:22px;border:1px solid #E9E5D9;border-radius:14px;background:#FFFCF8}',
     '.gm-ask h4{font-size:15px;color:#003F3C;margin-bottom:12px}',
     '.gm-ask-row{display:flex;gap:8px}',
@@ -511,6 +527,11 @@
       teaWhy: pick(tea, 'why', 'description', 'desc') || 'A warm cup may help you slow down and settle after meals.',
       moveName: pick(mv, 'name', 'title', 'movement') || 'Gentle After-Meal Walk',
       moveHow: pick(mv, 'how', 'description', 'text') || 'Ten unhurried minutes outside, breathing through your nose.',
+      acuName: pick(r.acupoint, 'name', 'title', 'point') || '',
+      acuHow: pick(r.acupoint, 'how', 'description', 'method') || '',
+      dietEnjoy: pick(r.diet, 'enjoy', 'eat_well', 'eat') || '',
+      dietAvoid: pick(r.diet, 'avoid', 'skip', 'reduce') || '',
+      closing: r.closing || r.ending || '',
       score: r.score || null
     };
   }
@@ -566,14 +587,18 @@
     txt('badgeStatus', 'Pattern Identified');
     renderScore(r.score);
     txt('visualText', r.observation);
-    txt('diagnosisTitle', 'Your Pattern: ' + r.pattern_name);
+    txt('diagnosisTitle', r.pattern_name);
     txt('diagnosisText', r.summary || 'This is a starting point for self-observation, not a medical result.');
     txt('diagnosisLogic', r.tcm_logic);
     txt('teaName', r.teaName);
     txt('teaDesc', r.teaWhy);
+    txt('moveName', r.moveName);
     txt('moveText', r.moveHow);
-    var plan = qs('.action-plan h3');
-    if (plan) { plan.textContent = 'Your Suggested Rituals'; }
+    txt('acuPointName', r.acuName);
+    txt('acuPointHow', r.acuHow);
+    txt('dietEnjoy', r.dietEnjoy);
+    txt('dietAvoid', r.dietAvoid);
+    txt('gmClosing', r.closing);
     applyPaywall();
     updateAskCounter();
     finalizeSkippedPhoto();
@@ -587,18 +612,31 @@
     if (box && box.scrollIntoView) { box.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
   }
 
+  function enterReportView() {
+    var container = qs('.container');
+    if (container) { container.classList.add('gm-reporting'); }
+  }
+
+  function exitReportView() {
+    var container = qs('.container');
+    if (container) { container.classList.remove('gm-reporting'); }
+    var rs = $('resultSection');
+    if (rs) { rs.style.display = 'none'; }
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
   function markReportView() {
     if (window.__GM_VIEW === 'report') { return; }
     window.__GM_VIEW = 'report';
+    enterReportView();
     try { window.history.pushState({ gmView: 'report' }, ''); } catch (e) {}
   }
 
   function backToCheckin() {
-    try { window.history.back(); }
-    catch (e) {
-      if (typeof window.showQuestionsView === 'function') { window.showQuestionsView(); }
-      else if (typeof window.showInitialView === 'function') { window.showInitialView(); }
-    }
+    window.__GM_VIEW = window.__GM_SKIPPED_PHOTO ? 'questions' : 'initial';
+    exitReportView();
+    if (window.__GM_SKIPPED_PHOTO && typeof window.showQuestionsView === 'function') { window.showQuestionsView(); }
+    else if (typeof window.showInitialView === 'function') { window.showInitialView(); }
   }
 
   function ensureBackButton() {
@@ -1115,6 +1153,7 @@
 
     window.addEventListener('popstate', function (e) {
       var st = (e && e.state && e.state.gmView) || 'initial';
+      exitReportView();
       if (st === 'questions') {
         if (typeof window.showQuestionsView === 'function') { window.showQuestionsView(); }
       } else {

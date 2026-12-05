@@ -45,6 +45,9 @@ var SYSTEM_PROMPT = [
   '  "tcm_logic": "2-3 sentences explaining the traditional reasoning in everyday language.",',
   '  "tea": { "name": "One herbal tea or warm drink", "why": "1-2 sentences on how it may support this pattern." },',
   '  "movement": { "name": "One gentle movement practice", "how": "1-2 sentences, concrete, under 10 minutes." },',
+  '  "acupoint": { "name": "One acupressure point, with its meridian name", "how": "how to press it, plainly" },',
+  '  "diet": { "enjoy": "foods that gently support this pattern", "avoid": "foods to ease off for now" },',
+  '  "closing": "One warm, reassuring closing sentence"',
   '  "score": { "overall": 78, "vitality": 82, "digestion": 70, "mood": 65 }',
   '}',
   '',
@@ -138,6 +141,15 @@ function sanitizeReport(raw, body) {
       name: pick(raw.movement, ['name', 'title']),
       how: pick(raw.movement, ['how', 'description', 'text'])
     },
+    acupoint: {
+      name: pick(raw.acupoint, ['name', 'title', 'point']),
+      how: pick(raw.acupoint, ['how', 'description', 'method'])
+    },
+    diet: {
+      enjoy: pick(raw.diet, ['enjoy', 'eat_well', 'eat']),
+      avoid: pick(raw.diet, ['avoid', 'skip', 'reduce'])
+    },
+    closing: sanitizeText(raw.closing || raw.ending || ''),
     score: scoreFrom(raw.score, body)
   };
 }
