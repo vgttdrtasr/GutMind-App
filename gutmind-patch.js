@@ -677,12 +677,18 @@
   }
 
   function applyPaywall() {
-    var gate = $('gmPremium');
-    if (!gate) { return; }
-    if (gate.classList.contains('gm-unlocked')) { return; }
-    gate.classList.add('gm-blurred');
+    var section = qs('.paywall-section');
+    if (!section) { return; }
+    if (section.classList.contains('gm-unlocked')) { return; }
     var ov = $('gmPaywallOverlay');
-    if (ov) { ov.style.display = 'flex'; }
+    if (!ov) {
+      ov = document.createElement('div');
+      ov.id = 'gmPaywallOverlay';
+      ov.className = 'paywall-overlay gm-overlay';
+      ov.innerHTML = overlayHTML();
+      section.appendChild(ov);
+    }
+    ov.style.display = 'flex';
   }
 
   function unlockPremium(plan) {
