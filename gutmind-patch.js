@@ -132,6 +132,8 @@
     '.gm-diet-enjoy .gm-diet-label{color:#166534}',
     '.gm-diet-avoid .gm-diet-label{color:#C62828}',
     '.gm-diet p{font-size:13.5px;color:#374151;line-height:1.6;margin:0}',
+    '.gm-view-quiz .daily-tracker,.gm-view-quiz .testimonials-section,.gm-view-quiz .insights-section,.gm-view-quiz .result-section{display:none !important}',
+    '.gm-view-report .daily-tracker,.gm-view-report .testimonials-section,.gm-view-report .insights-section{display:none !important}',
     '.gm-quiz{max-width:520px;margin:0 auto;text-align:left}',
     '.gm-quiz-progress{height:6px;background:#E9E5D9;border-radius:6px;overflow:hidden;margin-bottom:22px}',
     '.gm-quiz-bar{height:100%;background:linear-gradient(90deg,#D4A373,#003F3C);border-radius:6px;transition:width .3s ease}',
@@ -659,7 +661,9 @@
           softCleanCopy();
           finalizeSkippedPhoto();
           applyPaywall();
-          markReportView();
+          document.body.classList.remove('gm-view-quiz');
+    document.body.classList.add('gm-view-report');
+    markReportView();
           ensureBackButton();
           scrollReport();
         });
@@ -1442,6 +1446,7 @@
   /* ================= 8. 初始化 ================= */
   function init() {
     injectStyles();
+    document.body.classList.add('gm-view-quiz');
     buildPanda();
     buildQuiz();
     buildGate();
