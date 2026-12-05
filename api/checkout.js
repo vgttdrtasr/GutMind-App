@@ -14,9 +14,16 @@ function provider() {
   return String(process.env.PAYMENT_PROVIDER || 'paypal').toLowerCase();
 }
 
+// 兜底 plan_id（环境变量没配时用它，保证收款不断线；配了环境变量则优先用环境变量）
+var PLAN_FALLBACK = {
+  annual: 'P-1KY60987PN998254TNMJR02I',
+  monthly: 'P-1YJ931972E9361330NMJRV7I'
+};
+
 function paypalUrl(plan) {
   var id = plan === 'annual' ? process.env.PAYPAL_PLAN_ANNUAL : process.env.PAYPAL_PLAN_MONTHLY;
-  return (typeof id === 'string' && id.trim()) ? PAYPAL_BASE + id.trim() : '';
+  id = (typeof id === 'string' && id.trim()) ? id.trim() : PLAN_FALLBACK[plan];
+  return id ? PAYPAL_BASE + id : '';
 }
 
 async function stripeUrl(plan) {
