@@ -237,8 +237,8 @@
       .then(function (r) { return r.json(); })
       .then(function (cfg) {
         if (cfg && cfg.configured && cfg.supabaseUrl && cfg.supabaseAnonKey) {
-          URL = cfg.supabaseUrl.replace(/\/$/, '');
-          ANON = cfg.supabaseAnonKey;
+          URL = String(cfg.supabaseUrl).trim().replace(/\/$/, '');
+          ANON = String(cfg.supabaseAnonKey).trim();
           CONFIGURED = true;
           return validateAndRestore();
         }
