@@ -82,8 +82,8 @@
     '.gm-plan{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;padding:14px 16px;border-radius:12px;cursor:pointer;font-family:inherit;transition:transform .2s,box-shadow .2s,border-color .2s}',
     '.gm-plan--annual{background:#003F3C;color:#fff;border:2px solid #D4A373;box-shadow:0 8px 22px rgba(0,63,60,.28);padding-top:18px}',
     '.gm-plan--annual:hover{transform:translateY(-2px);box-shadow:0 12px 26px rgba(0,63,60,.36)}',
-    '.gm-plan--monthly{background:transparent;color:#9CA3AF;border:1px solid #E5E7EB;padding:9px 16px;font-size:12px}',
-    '.gm-plan--monthly:hover{border-color:#D1D5DB;color:#6B7280}',
+    '.gm-plan--monthly{background:#fff;color:#003F3C;border:1.5px solid #D4A373;padding:13px 16px;font-size:13px;font-weight:700}',
+    '.gm-plan--monthly:hover{border-color:#003F3C;transform:translateY(-2px);box-shadow:0 8px 18px rgba(0,63,60,.15)}',
     '.gm-ribbon{position:absolute;top:-11px;left:50%;transform:translateX(-50%);background:#D4A373;color:#fff;font-size:10.5px;font-weight:700;letter-spacing:.4px;padding:3px 12px;border-radius:20px;white-space:nowrap;text-transform:uppercase}',
     '.gm-plan-price{font-size:19px;font-weight:700;letter-spacing:-.3px}',
     '.gm-plan--monthly .gm-plan-price{font-size:14px;font-weight:600}',
@@ -671,8 +671,8 @@
 
   function overlayHTML() {
     return '<div class="gm-lock">\u{1F512}</div>' +
-      '<h3 class="gm-overlay-title">Unlock your full protocol</h3>' +
-      '<p class="gm-overlay-sub">Herbal tea, movement rituals and unlimited AI guidance.</p>' +
+      '<h3 class="gm-overlay-title">Unlock your full wellness plan</h3>' +
+      '<p class="gm-overlay-sub">Track your scores over time, get unlimited AI guidance, and keep every check-in you make.</p>' +
       planHTML();
   }
 
@@ -700,8 +700,8 @@
   }
 
   var PAYPAL_PLANS = {
-    annual: 'https://www.paypal.com/subscribe/plan/P-1KY60987PN998254TNMJR02I',
-    monthly: 'https://www.paypal.com/subscribe/plan/P-1YJ931972E9361330NMJRV7I'
+    annual: 'https://www.paypal.com/webapps/billing/subscriptions?plan_id=P-1KY60987PN998254TNMJR02I',
+    monthly: 'https://www.paypal.com/webapps/billing/subscriptions?plan_id=P-1YJ931972E9361330NMJRV7I'
   };
 
   function startCheckout(plan) {
