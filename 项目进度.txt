@@ -77,12 +77,20 @@ git push 命令被墙(时通时断), 用 GitHub API 推送成功:
 
 上线前要做的两件事:
 1. [已完成] Vercel 配环境变量 → 已配好并实测生效(见上)
-2. [待用户操作] Supabase 后台 → Authentication → Providers → Email → 关掉 "Confirm email"
-   (否则注册后收不到确认邮件; 关掉即可直接注册登录)
+2. [已在代码层面解决] Confirm email 问题 → 新增 /api/auth-signup 用服务密钥
+   自动确认邮箱(admin.createUser + email_confirm:true), 无需再进 Supabase 后台关开关
 
 第三轮修复(2026-12-05 深夜三轮):
 - 环境变量 URL 带换行符 → lib/supabase.js + gutmind-auth.js 加 trim 兜底
 - 用 GitHub API 推送(commit a8da8079), git push 被墙时用 API 推
+
+第四轮修复(2026-12-05 深夜四轮):
+- Supabase Confirm email 开关用户进不去后台关 → 改代码方案解决
+- 新增 api/auth-signup.js: 服务端用 service role 创建用户 + email_confirm:true 自动确认
+- gutmind-auth.js signUp 改为先走 /api/auth-signup 再 signIn 拿 session
+- 线上实测全链路通: 注册→自动确认→登录拿token→/api/ask 返回 remaining=2
+- 结论: 用户无需再登录 Supabase 后台, Confirm email 开不开都无所谓
+- commit c788e227
 
 =============================================================
  恢复进度的动作: 读本文件 + .env.local + git log
