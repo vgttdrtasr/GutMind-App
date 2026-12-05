@@ -27,14 +27,14 @@
     '.gm-toast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,16px);background:#003F3C;color:#fff;padding:14px 22px;border-radius:14px;font-size:14px;line-height:1.5;max-width:min(90vw,460px);text-align:center;box-shadow:0 14px 34px rgba(0,63,60,.28);opacity:0;pointer-events:none;transition:all .32s ease;z-index:9999}',
     '.gm-toast.gm-toast--show{opacity:1;transform:translate(-50%,0)}',
     '.gm-panda{display:flex;flex-direction:column;align-items:center;gap:8px;margin:0 0 14px}',
-    '.gm-panda svg{width:158px;height:158px;display:block;overflow:visible}',
+    '.gm-panda img{width:172px;height:auto;display:block;border-radius:26px;object-fit:cover;box-shadow:0 14px 34px rgba(0,63,60,.16);animation:gmBreathe 3.2s ease-in-out infinite}',
     '.gm-panda .gm-panda-body{animation:gmBreathe 3.2s ease-in-out infinite}',
     '.gm-panda .gm-panda-blink{animation:gmBlink 4.4s infinite;transform-box:fill-box;transform-origin:center}',
     '.gm-panda .gm-panda-label{font-size:13.5px;color:#003F3C;font-weight:600;letter-spacing:.2px;text-align:center;line-height:1.45}',
     '.gm-panda[data-state="hungry"] .gm-panda-label{color:#B45309}',
     '.gm-panda[data-state="full"] .gm-panda-label{color:#6B7280;font-weight:500}',
-    '.gm-panda--eating .gm-panda-body{animation:gmNom .4s ease-in-out infinite}',
-    '.gm-panda--excited .gm-panda-body{animation:gmHop .55s ease-in-out infinite}',
+    '.gm-panda--eating img{animation:gmNom .4s ease-in-out infinite}',
+    '.gm-panda--excited img{animation:gmHop .55s ease-in-out infinite}',
     '@keyframes gmBreathe{0%,100%{transform:translateY(0)}50%{transform:translateY(-2.5px)}}',
     '@keyframes gmBlink{0%,90%,100%{transform:scaleY(1)}94%{transform:scaleY(.08)}}',
     '@keyframes gmNom{0%,100%{transform:translateY(0)}50%{transform:translateY(2px)}}',
@@ -42,7 +42,7 @@
     '.gm-panda-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px;margin:8px 0 2px}',
     '.gm-panda-stage{font-size:12px;color:#B45309;font-weight:700;letter-spacing:.3px}',
     '.gm-panda-leaves{font-size:12px;color:#166534;font-weight:700}',
-    '.gm-shop-open{padding:8px 16px;background:#003F3C;color:#fff;border:none;border-radius:20px;font-size:13px;font-weight:600;cursor:pointer;transition:all .2s}',
+    '.gm-shop-open{display:none}',
     '.gm-shop-open:hover{background:#005a56}',
     '.gm-shop{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:center;justify-content:center;padding:20px;z-index:10000}',
     '.gm-shop-card{position:relative;background:#fff;border-radius:18px;padding:22px 18px;max-width:560px;width:100%;max-height:84vh;overflow:auto;box-shadow:0 24px 60px rgba(0,0,0,.25)}',
@@ -295,12 +295,24 @@
     "</svg>";
   }
 
+  var PANDA_IMGS = {
+    new: 'panda-baby.png',
+    healthy: 'panda-normal.png',
+    hungry: 'panda-hungry.png',
+    full: 'panda-full.png'
+  };
+
+  function pandaIMG(state) {
+    var src = PANDA_IMGS[state] || PANDA_IMGS.new;
+    return '<img class="gm-panda-img" src="' + src + '" alt="Panda">';
+  }
+
   function pandaRender() {
     var st = pandaStatus();
     var look = PANDA_LOOK[st.key];
     var mood = $("pandaMood");
     if (mood) {
-      mood.innerHTML = pandaSVG(st.key, st.state.total, (equipLoad() || {}).equipped) + "<span class=\"gm-panda-label\">" + pickLine(st.key) + "</span>";
+      mood.innerHTML = pandaIMG(st.key) + "<span class=\"gm-panda-label\">" + pickLine(st.key) + "</span>";
       mood.setAttribute("data-state", st.key);
     }
     var stageEl = $("gmPandaStage");
@@ -804,7 +816,7 @@
       else if (canAfford) { btn = '<button type="button" class="gm-shop-btn gm-shop-btn--buy" data-k="' + k + '">Buy · 🍃' + a.price + '</button>'; }
       else { btn = '<button type="button" class="gm-shop-btn gm-shop-btn--locked" data-k="' + k + '">🍃 ' + a.price + '</button>'; }
       html += '<div class="gm-shop-item" data-k="' + k + '">' +
-        '<div class="gm-shop-preview">' + pandaSVG('healthy', 200, k) + '</div>' +
+        '<div class="gm-shop-preview">' + pandaIMG('healthy') + '</div>' +
         '<div class="gm-shop-name">' + a.name + '</div>' +
         btn +
         '</div>';
