@@ -27,15 +27,15 @@
     '.gm-toast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,16px);background:#003F3C;color:#fff;padding:14px 22px;border-radius:14px;font-size:14px;line-height:1.5;max-width:min(90vw,460px);text-align:center;box-shadow:0 14px 34px rgba(0,63,60,.28);opacity:0;pointer-events:none;transition:all .32s ease;z-index:9999}',
     '.gm-toast.gm-toast--show{opacity:1;transform:translate(-50%,0)}',
     '.gm-panda{display:flex;flex-direction:column;align-items:center;gap:8px;margin:0 0 14px}',
-    '.gm-panda img{width:128px;height:auto;display:block;border-radius:16px;object-fit:cover;box-shadow:0 8px 20px rgba(0,63,60,.14);animation:gmLive 7s ease-in-out infinite;transform-origin:50% 100%}',
-    '.gm-panda:hover img{animation:gmPerk .5s ease-in-out}',
+    '.gm-panda svg{width:158px;height:158px;display:block;overflow:visible}',
+    '.gm-panda:hover svg{animation:gmPerk .5s ease-in-out}',
     '.gm-panda .gm-panda-body{animation:gmBreathe 3.2s ease-in-out infinite}',
     '.gm-panda .gm-panda-blink{animation:gmBlink 4.4s infinite;transform-box:fill-box;transform-origin:center}',
     '.gm-panda .gm-panda-label{font-size:13.5px;color:#003F3C;font-weight:600;letter-spacing:.2px;text-align:center;line-height:1.45}',
     '.gm-panda[data-state="hungry"] .gm-panda-label{color:#B45309}',
     '.gm-panda[data-state="full"] .gm-panda-label{color:#6B7280;font-weight:500}',
-    '.gm-panda--eating img{animation:gmNom .4s ease-in-out infinite}',
-    '.gm-panda--excited img{animation:gmHop .55s ease-in-out infinite}',
+    '.gm-panda--eating .gm-panda-body{animation:gmNom .4s ease-in-out infinite}',
+    '.gm-panda--excited .gm-panda-body{animation:gmHop .55s ease-in-out infinite}',
     '@keyframes gmBreathe{0%,100%{transform:translateY(0)}50%{transform:translateY(-2.5px)}}',
     '@keyframes gmBlink{0%,90%,100%{transform:scaleY(1)}94%{transform:scaleY(.08)}}',
     '@keyframes gmNom{0%,100%{transform:translateY(0)}50%{transform:translateY(2px)}}',
@@ -320,7 +320,7 @@
     var look = PANDA_LOOK[st.key];
     var mood = $("pandaMood");
     if (mood) {
-      mood.innerHTML = pandaIMG(st.key) + "<span class=\"gm-panda-label\">" + pickLine(st.key) + "</span>";
+      mood.innerHTML = pandaSVG(st.key, st.state.total) + "<span class=\"gm-panda-label\">" + pickLine(st.key) + "</span>";
       mood.setAttribute("data-state", st.key);
     }
     txt("streakBadge", "\u{1F525} " + st.state.streak + " Day Streak");
