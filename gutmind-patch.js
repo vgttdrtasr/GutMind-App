@@ -78,7 +78,9 @@
     '.gm-modal-close{position:absolute;top:8px;right:12px;background:none;border:none;font-size:22px;color:#9CA3AF;cursor:pointer;line-height:1}',
     '@keyframes gmPop{from{opacity:0;transform:scale(.96)}to{opacity:1;transform:scale(1)}}',
     '@media(max-width:768px){.gm-compare{flex-direction:column}.gm-compare-arrow{transform:rotate(90deg);align-self:center}}',
-    '.photo-hint{display:block;margin-top:10px;font-size:11.5px;color:#9CA3AF;line-height:1.5}'
+    '.photo-hint{display:block;margin-top:10px;font-size:11.5px;color:#9CA3AF;line-height:1.5}',
+    '.gm-back-top{display:inline-block;margin:0 0 18px;padding:10px 20px;background:#FFFCF8;color:#003F3C;border:1px solid #E9E5D9;border-radius:22px;font-size:13.5px;font-weight:600;cursor:pointer;transition:all .2s}',
+    '.gm-back-top:hover{border-color:#003F3C;background:#003F3C;color:#fff}'
   ].join('');
 
   function injectStyles() {
@@ -202,7 +204,10 @@
     if (mw) { mw.style.display = 'none'; }
     ['loadText1', 'loadText2', 'loadText3', 'loadText4'].forEach(function (id) { var el = $(id); if (el) { el.style.opacity = '0'; } });
   }
-  function hideLoading() { var ls = $('loadingScreen'); if (ls) { ls.style.display = 'none'; } }
+  function hideLoading() {
+    var ls = $('loadingScreen'); if (ls) { ls.style.display = 'none'; }
+    var mw = $('mainWorkspace'); if (mw) { mw.style.display = ''; }
+  }
 
   function handleAnalyze() {
     var consent = $('wellnessConsent');
@@ -319,12 +324,30 @@
     applyPaywall();
     updateAskCounter();
     finalizeSkippedPhoto();
+    ensureBackButton();
     scrollReport();
   }
 
   function scrollReport() {
     var box = $('resultSection');
     if (box && box.scrollIntoView) { box.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+  }
+
+  function ensureBackButton() {
+    if ($('gmBackTop')) { return; }
+    var box = $('resultSection');
+    if (!box) { return; }
+    var btn = document.createElement('button');
+    btn.type = 'button';
+    btn.id = 'gmBackTop';
+    btn.className = 'gm-back-top';
+    btn.textContent = '\u2190 Back to check-in';
+    btn.addEventListener('click', function () {
+      var mw = $('mainWorkspace');
+      if (mw) { mw.style.display = ''; mw.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+      else { window.scrollTo({ top: 0, behavior: 'smooth' }); }
+    });
+    box.insertBefore(btn, box.firstChild);
   }
 
   /* ================= 5. 模块三：付费墙 ================= */
