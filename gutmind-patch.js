@@ -905,8 +905,9 @@
   }
 
   function scrollReport() {
-    var box = $('resultSection');
-    if (box && box.scrollIntoView) { box.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+    var dt = qs('.daily-tracker');
+    if (dt && dt.scrollIntoView) { dt.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+    else { window.scrollTo({ top: 0, behavior: 'smooth' }); }
   }
 
   function exitReportView() {
