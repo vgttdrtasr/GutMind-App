@@ -296,10 +296,10 @@
   }
 
   var PANDA_IMGS = {
-    new: 'panda-baby.png',
-    healthy: 'panda-normal.png',
-    hungry: 'panda-hungry.png',
-    full: 'panda-full.png'
+    new: 'panda-baby.jpg',
+    healthy: 'panda-normal.jpg',
+    hungry: 'panda-hungry.jpg',
+    full: 'panda-full.jpg'
   };
 
   function pandaIMG(state) {
