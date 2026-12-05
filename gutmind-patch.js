@@ -337,18 +337,17 @@
   }
 
   function markReportView() {
-    if (IN_REPORT) { return; }
-    IN_REPORT = true;
+    if (window.__GM_VIEW === 'report') { return; }
+    window.__GM_VIEW = 'report';
     try { window.history.pushState({ gmView: 'report' }, ''); } catch (e) {}
   }
 
   function backToCheckin() {
-    IN_REPORT = false;
-    var mw = $('mainWorkspace');
-    if (mw) { mw.style.display = ''; }
-    var rs = $('resultSection');
-    if (rs) { rs.style.display = 'none'; }
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    try { window.history.back(); }
+    catch (e) {
+      if (typeof window.showQuestionsView === 'function') { window.showQuestionsView(); }
+      else if (typeof window.showInitialView === 'function') { window.showInitialView(); }
+    }
   }
 
   function ensureBackButton() {
@@ -732,8 +731,13 @@
       pandaRender();
     });
 
-    window.addEventListener('popstate', function () {
-      if (IN_REPORT) { backToCheckin(); }
+    window.addEventListener('popstate', function (e) {
+      var st = (e && e.state && e.state.gmView) || 'initial';
+      if (st === 'questions') {
+        if (typeof window.showQuestionsView === 'function') { window.showQuestionsView(); }
+      } else {
+        if (typeof window.showInitialView === 'function') { window.showInitialView(); }
+      }
     });
 
     fetchAskQuota();

@@ -570,7 +570,42 @@
             if (eye) { eye.style.display = 'block'; }
             if (tongue) { tongue.style.display = 'block'; }
             window.__GM_SKIPPED_PHOTO = true;
+            window.__GM_VIEW = 'questions';
             try { localStorage.setItem('gutmind_skipped_photo', '1'); } catch (e) {}
+            try { window.history.pushState({ gmView: 'questions' }, ''); } catch (e) {}
+        }
+
+        function showInitialView() {
+            const scan = document.querySelector('.scan-section');
+            const ws = document.getElementById('mainWorkspace');
+            if (scan) { scan.style.display = ''; }
+            if (ws) { ws.classList.remove('workspace-single'); ws.style.display = ''; }
+            const eye = document.getElementById('underEyeGroup');
+            const tongue = document.getElementById('tongueGroup');
+            if (eye) { eye.style.display = 'none'; }
+            if (tongue) { tongue.style.display = 'none'; }
+            const rs = document.getElementById('resultSection');
+            if (rs) { rs.style.display = 'none'; }
+            window.__GM_SKIPPED_PHOTO = false;
+            window.__GM_VIEW = 'initial';
+            try { localStorage.removeItem('gutmind_skipped_photo'); } catch (e) {}
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function showQuestionsView() {
+            const scan = document.querySelector('.scan-section');
+            const ws = document.getElementById('mainWorkspace');
+            if (scan) { scan.style.display = 'none'; }
+            if (ws) { ws.classList.add('workspace-single'); ws.style.display = ''; }
+            const eye = document.getElementById('underEyeGroup');
+            const tongue = document.getElementById('tongueGroup');
+            if (eye) { eye.style.display = 'block'; }
+            if (tongue) { tongue.style.display = 'block'; }
+            const rs = document.getElementById('resultSection');
+            if (rs) { rs.style.display = 'none'; }
+            window.__GM_SKIPPED_PHOTO = true;
+            window.__GM_VIEW = 'questions';
+            window.scrollTo({ top: 0, behavior: 'smooth' });
         }
 
         function skipPhoto() { enterQuestionMode(); }
@@ -578,8 +613,7 @@
         // ---- 摄像头：本地处理，绝不上传 ----
         async function openCamera() {
             if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-                enterQuestionMode();
-                toast('Camera not available — no problem, answer a few questions instead.');
+                showCameraFallback('Your browser does not support camera access.');
                 return;
             }
             try {
@@ -592,8 +626,7 @@
                 document.getElementById('cameraHint').textContent = 'Center your face, then stick out your tongue. Tap capture.';
                 document.getElementById('captureBtn').textContent = 'Capture';
             } catch (e) {
-                enterQuestionMode();
-                toast('Camera access denied — no problem, answer a few questions instead.');
+                showCameraFallback('Camera access was denied or unavailable. Skip the photo or try again.');
             }
         }
 
@@ -640,6 +673,29 @@
             if (cameraStream) { cameraStream.getTracks().forEach(function (t) { t.stop(); }); cameraStream = null; }
             const modal = document.getElementById('cameraModal');
             if (modal) { modal.style.display = 'none'; }
+        }
+
+        function showCameraFallback(msg) {
+            var m = document.getElementById('cameraFailModal');
+            if (!m) {
+                m = document.createElement('div');
+                m.id = 'cameraFailModal';
+                m.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:10003;display:none;align-items:center;justify-content:center;padding:20px;';
+                m.innerHTML = '<div style="background:#fff;border-radius:16px;padding:26px 24px;max-width:340px;width:100%;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.25);">' +
+                    '<div style="font-size:32px;margin-bottom:10px;">📷</div>' +
+                    '<p id="cameraFailMsg" style="font-size:14px;color:#003F3C;line-height:1.6;margin-bottom:18px;"></p>' +
+                    '<button onclick="closeCameraFail(); enterQuestionMode();" style="width:100%;padding:12px;background:#003F3C;color:#fff;border:none;border-radius:10px;font-weight:700;font-size:14px;cursor:pointer;margin-bottom:8px;">Skip photo &amp; answer questions</button>' +
+                    '<button onclick="closeCameraFail(); openCamera();" style="width:100%;padding:10px;background:transparent;color:#6B7280;border:1px solid #E9E5D9;border-radius:10px;font-size:13.5px;cursor:pointer;">Try again</button>' +
+                    '</div>';
+                document.body.appendChild(m);
+            }
+            document.getElementById('cameraFailMsg').textContent = msg;
+            m.style.display = 'flex';
+        }
+
+        function closeCameraFail() {
+            var m = document.getElementById('cameraFailModal');
+            if (m) { m.style.display = 'none'; }
         }
         // 动态获取十二时辰
         function updateOrganClock() {
