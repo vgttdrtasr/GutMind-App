@@ -323,10 +323,6 @@
       mood.innerHTML = pandaIMG(st.key) + "<span class=\"gm-panda-label\">" + pickLine(st.key) + "</span>";
       mood.setAttribute("data-state", st.key);
     }
-    var stageEl = $("gmPandaStage");
-    if (stageEl) { stageEl.textContent = STAGE_NAME[pandaStage(st.state.total)] + " Panda · Day " + (st.state.total || 0); }
-    var leavesEl = $("gmPandaLeaves");
-    if (leavesEl) { leavesEl.textContent = "🍃 " + (st.state.leaves || 0); }
     txt("streakBadge", "\u{1F525} " + st.state.streak + " Day Streak");
     var btn = $("checkInBtn");
     if (btn && btn.dataset.busy !== "1") {
@@ -353,7 +349,6 @@
             s.streak = d.streak;
             s.lastDate = todayKey();
             pandaSave(s);
-            buildBambooScene();
     pandaRender();
             if (d.already) { showToast('Panda already fed today - streak synced across your devices. ' + d.streak + ' day streak.'); }
           }
@@ -378,12 +373,10 @@
       pandaSave(next);
       if (btn) { btn.dataset.busy = "0"; }
       if (mood) { mood.classList.remove("gm-panda--eating"); mood.classList.add("gm-panda--excited"); }
-      buildBambooScene();
-    pandaRender();
+      pandaRender();
       if (typeof window.dailyCheckIn === "function") { window.dailyCheckIn(); }
-      buildBambooScene();
-    pandaRender();
-      renderBamboo();
+      pandaRender();
+      syncCheckInCloud(next);
       syncCheckInCloud(next);
       showToast("Your Panda says: Great job! Qi is balanced. " + next.streak + " day streak.");
       setTimeout(function () { if (mood) { mood.classList.remove("gm-panda--excited"); } }, 1400);
@@ -770,7 +763,6 @@
     scene.innerHTML = '<div class="gm-bamboo-side gm-bamboo-side--left"></div><div class="gm-panda-center" id="gmPandaCenter"></div><div class="gm-bamboo-side gm-bamboo-side--right"></div>';
     tracker.insertBefore(scene, mood);
     scene.querySelector('#gmPandaCenter').appendChild(mood);
-    renderBamboo();
   }
   function renderBamboo() {
     var scene = $('gmBambooScene');
@@ -805,19 +797,6 @@
       var badge = $('streakBadge');
       tracker.insertBefore(mood, badge || tracker.firstChild);
     }
-    if (!$('gmPandaBar')) {
-      var bar = document.createElement('div');
-      bar.id = 'gmPandaBar';
-      bar.className = 'gm-panda-bar';
-      bar.innerHTML = '<span class="gm-panda-stage" id="gmPandaStage"></span>' +
-        '<span class="gm-panda-leaves" id="gmPandaLeaves"></span>' +
-        '<button type="button" class="gm-shop-open" id="gmShopOpen">🎁 Dress Panda</button>';
-      var moodEl = $('pandaMood');
-      if (moodEl && moodEl.parentNode) { moodEl.parentNode.insertBefore(bar, moodEl.nextSibling); }
-      var shopBtn = $('gmShopOpen');
-      if (shopBtn) { shopBtn.addEventListener('click', openShop); }
-    }
-    buildBambooScene();
     pandaRender();
   }
 
@@ -887,7 +866,6 @@
     eq.owned.push(k);
     eq.equipped = k;
     equipSave(eq);
-    buildBambooScene();
     pandaRender();
     renderShop();
     showToast(a.name + ' unlocked and worn!');
@@ -898,7 +876,6 @@
     if (eq.owned.indexOf(k) < 0) { return; }
     eq.equipped = k;
     equipSave(eq);
-    buildBambooScene();
     pandaRender();
     renderShop();
     showToast('Panda is wearing the ' + ACCESSORIES[k].name + '!');
@@ -1077,7 +1054,6 @@
 
     document.addEventListener('gm:auth', function () {
       fetchAskQuota();
-      buildBambooScene();
     pandaRender();
     });
 
