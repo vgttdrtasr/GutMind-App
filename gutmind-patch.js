@@ -141,6 +141,30 @@
     }
   }
 
+  function syncCheckInCloud(localState) {
+    var auth = window.GutMindAuth;
+    if (!auth || !auth.isLoggedIn || !auth.isLoggedIn()) { return; }
+    auth.getToken().then(function (t) {
+      if (!t) { return; }
+      fetch('/api/checkin', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + t },
+        body: '{}'
+      }).then(function (r) { return r.json(); })
+        .then(function (d) {
+          if (d && d.configured && typeof d.streak === 'number') {
+            var s = pandaLoad();
+            s.streak = d.streak;
+            s.lastDate = todayKey();
+            pandaSave(s);
+            pandaRender();
+            if (d.already) { showToast('Panda already fed today - streak synced across your devices. ' + d.streak + ' day streak.'); }
+          }
+        })
+        .catch(function () {});
+    });
+  }
+
   function checkInWithPanda() {
     var btn = $('checkInBtn');
     var st = pandaStatus();
@@ -157,6 +181,7 @@
       pandaRender();
       if (typeof window.dailyCheckIn === 'function') { window.dailyCheckIn(); }
       pandaRender();
+      syncCheckInCloud(next);
       showToast('Your Panda says: Great job! Qi is balanced. \u{1F525} ' + next.streak + ' day streak.');
     }, 900);
   }
@@ -353,6 +378,7 @@
   /* ================= 6. 模块三：AI 追问（每天 2 次） ================= */
   var ASK_KEY = 'gutmind_ask_v1';
   var ASK_LIMIT = 2;
+  var ASK_CLOUD_REMAINING = null;
   var CANNED = [
     'Think of it as a nudge rather than a rule: warm, cooked food and a five-minute walk after meals tend to sit easier than cold drinks and long sitting.',
     'Your report hints at a busy mind and a slow gut. Try two minutes of slow breathing (in for four, out for six) right before lunch \u2014 smallest useful experiment.',
@@ -367,8 +393,15 @@
   function askSave(s) { store.set(ASK_KEY, s); }
 
   function updateAskCounter() {
-    var s = askState();
-    var left = Math.max(0, ASK_LIMIT - s.used);
+    var auth = window.GutMindAuth;
+    var loggedIn = !!(auth && auth.isLoggedIn && auth.isLoggedIn());
+    var left;
+    if (loggedIn && ASK_CLOUD_REMAINING !== null) {
+      left = ASK_CLOUD_REMAINING;
+    } else {
+      var s = askState();
+      left = Math.max(0, ASK_LIMIT - s.used);
+    }
     txt('askCounter', left + ' of ' + ASK_LIMIT + ' free questions left today');
     var btn = $('askSend');
     if (btn) { btn.classList.toggle('is-disabled', left === 0); }
@@ -385,10 +418,60 @@
     return d;
   }
 
+  function askCloud(q, input) {
+    var auth = window.GutMindAuth;
+    if (!auth || !auth.getToken) { return; }
+    auth.getToken().then(function (t) {
+      if (!t) { updateAskCounter(); return; }
+      input.value = '';
+      bubble('me', q);
+      var pending = bubble('ai', 'GutMind AI is thinking...');
+      fetch('/api/ask', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + t },
+        body: JSON.stringify({ question: q })
+      }).then(function (r) { return r.json().then(function (d) { return { ok: r.ok, d: d }; }); })
+        .then(function (res) {
+          var d = res.d;
+          if (res.ok && d && d.answer) {
+            if (pending) { pending.textContent = d.answer; }
+            if (typeof d.remaining === 'number') { ASK_CLOUD_REMAINING = d.remaining; }
+            updateAskCounter();
+            if (d.remaining === 0) { showToast('That was your last free question today. Upgrade for unlimited.'); }
+          } else if (d && d.error === 'limit') {
+            if (pending) { pending.remove(); }
+            openPaywallModal();
+          } else if (d && d.error === 'Not authenticated') {
+            if (pending) { pending.textContent = 'Please sign in again to continue.'; }
+            ASK_CLOUD_REMAINING = null; updateAskCounter();
+          } else {
+            if (pending) { pending.textContent = 'Something went wrong. Please try again in a moment.'; }
+          }
+        })
+        .catch(function () {
+          if (pending) { pending.textContent = 'Network hiccup - please try again.'; }
+        });
+    });
+  }
+
+  function fetchAskQuota() {
+    var auth = window.GutMindAuth;
+    if (!auth || !auth.isLoggedIn || !auth.isLoggedIn()) { ASK_CLOUD_REMAINING = null; updateAskCounter(); return; }
+    auth.getToken().then(function (t) {
+      if (!t) { return; }
+      fetch('/api/ask', { headers: { 'Authorization': 'Bearer ' + t } })
+        .then(function (r) { if (!r.ok) { throw new Error('http'); } return r.json(); })
+        .then(function (d) { if (d && typeof d.remaining === 'number') { ASK_CLOUD_REMAINING = d.remaining; updateAskCounter(); } })
+        .catch(function () {});
+    });
+  }
+
   function askAI() {
     var input = $('askInput');
     var q = input ? input.value.trim() : '';
     if (!q) { showToast('Type a question first.'); return; }
+    var auth = window.GutMindAuth;
+    if (auth && auth.isLoggedIn && auth.isLoggedIn()) { askCloud(q, input); return; }
     var s = askState();
     if (s.used >= ASK_LIMIT) { openPaywallModal(); return; }
     s.used += 1; askSave(s); updateAskCounter();
@@ -600,6 +683,13 @@
     document.addEventListener('visibilitychange', function () {
       if (!document.hidden) { pandaRender(); updateAskCounter(); }
     });
+
+    document.addEventListener('gm:auth', function () {
+      fetchAskQuota();
+      pandaRender();
+    });
+
+    fetchAskQuota();
   }
 
   window.checkInWithPanda = checkInWithPanda;

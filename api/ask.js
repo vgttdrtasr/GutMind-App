@@ -1,0 +1,129 @@
+/*
+ * /api/ask.js — AI 追问（每天免费 2 次，服务端强制额度）
+ * GET  → 返回今日剩余额度（需登录）
+ * POST → { question } 返回 { answer, remaining }（需登录）
+ * 未配 Supabase/DeepSeek 时返回 demo 占位，不落库、不扣额度。
+ */
+'use strict';
+var supabase = require('../lib/supabase.js');
+
+var OPENAI_URL = process.env.OPENAI_BASE_URL || 'https://api.deepseek.com/v1/chat/completions';
+var MODEL = process.env.OPENAI_MODEL || 'deepseek-chat';
+var API_KEY = process.env.OPENAI_API_KEY;
+var LIMIT = 2;
+
+var BANNED = ['diagnose', 'diagnosis', 'cure', 'treat', 'treatment', 'disease', 'illness', 'patient', 'prescription'];
+var SAFE = { diagnose: 'suggests', diagnosis: 'pattern', cure: 'support', treat: 'support', treatment: 'ritual', disease: 'imbalance', illness: 'imbalance', patient: 'reader', prescription: 'protocol' };
+
+var SYSTEM = [
+  'You are GutMind, a calm wellness guide drawing on traditional Chinese medicine food and lifestyle wisdom.',
+  'You are not a healthcare provider and you do not practice medicine.',
+  'NEVER use these words: diagnose, diagnosis, cure, treat, treatment, disease, illness, patient, prescription.',
+  'Use only soft language: suggests, may support, helps you notice, consider, you might try.',
+  'No promises, no percentages, no guarantees. Plain, warm, conversational English.',
+  'Answer their single follow-up question in 2-4 sentences. Never name a clinical condition.',
+  'If the question sounds urgent or alarming, gently suggest speaking with a qualified healthcare professional and keep the rest general.'
+].join('\n');
+
+function sanitize(text) {
+  if (typeof text !== 'string') { return ''; }
+  var out = text;
+  BANNED.forEach(function (w) {
+    out = out.replace(new RegExp('\\b' + w + '(s|es|ed|ing)?\\b', 'gi'), SAFE[w] || 'pattern');
+  });
+  out = out.replace(/\b\d{1,3}\s?%/g, '');
+  out = out.replace(/\s{2,}/g, ' ');
+  return out.trim();
+}
+
+async function callAI(question) {
+  if (!API_KEY) { return ''; }
+  var resp = await fetch(OPENAI_URL, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + API_KEY },
+    body: JSON.stringify({
+      model: MODEL,
+      temperature: 0.7,
+      messages: [
+        { role: 'system', content: SYSTEM },
+        { role: 'user', content: String(question).slice(0, 500) }
+      ]
+    })
+  });
+  if (!resp.ok) { throw new Error('AI upstream ' + resp.status); }
+  var data = await resp.json();
+  var text = data && data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content;
+  if (!text) { throw new Error('AI empty response'); }
+  return sanitize(text);
+}
+
+function todayKey() {
+  var d = new Date();
+  function p(n) { return n < 10 ? '0' + n : '' + n; }
+  return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate());
+}
+
+async function readUsed(db, userId) {
+  var r = await db.from('ask_usage').select('used').eq('user_id', userId).eq('ask_date', todayKey()).maybeSingle();
+  return (r && r.data && typeof r.data.used === 'number') ? r.data.used : 0;
+}
+
+async function writeUsed(db, userId, newUsed) {
+  var r = await db.from('ask_usage').select('used').eq('user_id', userId).eq('ask_date', todayKey()).maybeSingle();
+  if (r && r.data) {
+    await db.from('ask_usage').update({ used: newUsed }).eq('user_id', userId).eq('ask_date', todayKey());
+  } else {
+    await db.from('ask_usage').insert({ user_id: userId, ask_date: todayKey(), used: newUsed });
+  }
+}
+
+async function authUser(db, req) {
+  var token = (req.headers && req.headers.authorization ? req.headers.authorization : '').replace(/^Bearer\s+/i, '');
+  if (!token) { return null; }
+  try {
+    var d = await db.auth.getUser(token);
+    return (d && d.data && d.data.user) ? d.data.user : null;
+  } catch (e) { return null; }
+}
+
+module.exports = async function handler(req, res) {
+  if (req.method === 'GET') {
+    var db0 = supabase.getClient();
+    if (!db0) { return res.status(200).json({ configured: false, limit: LIMIT, remaining: LIMIT, demo: true }); }
+    var user0 = await authUser(db0, req);
+    if (!user0) { return res.status(401).json({ error: 'Not authenticated' }); }
+    var used0 = await readUsed(db0, user0.id);
+    return res.status(200).json({ configured: true, limit: LIMIT, remaining: Math.max(0, LIMIT - used0) });
+  }
+
+  if (req.method !== 'POST') { return res.status(405).json({ error: 'Method not allowed' }); }
+
+  var body = req.body || {};
+  var q = String(body.question || '').trim();
+  if (!q) { return res.status(400).json({ error: 'Question required' }); }
+
+  var db = supabase.getClient();
+  if (!db) {
+    return res.status(200).json({
+      configured: false, demo: true, limit: LIMIT, remaining: LIMIT,
+      answer: 'Sign in and connect the AI key to get a personalized answer. For now: a warm drink and a short walk after meals are two of the gentlest places to start.'
+    });
+  }
+
+  var user = await authUser(db, req);
+  if (!user) { return res.status(401).json({ error: 'Not authenticated' }); }
+
+  var used = await readUsed(db, user.id);
+  if (used >= LIMIT) { return res.status(429).json({ error: 'limit', limit: LIMIT, remaining: 0 }); }
+
+  var answer;
+  try { answer = await callAI(q); } catch (e) { console.error('[ask]', e.message); }
+  if (!answer) {
+    return res.status(200).json({ configured: true, limit: LIMIT, remaining: Math.max(0, LIMIT - used), answer: 'I could not reach the AI right now. Please try again in a moment.' });
+  }
+
+  var newUsed = used + 1;
+  try { await writeUsed(db, user.id, newUsed); } catch (e) { console.error('[ask][write]', e.message); }
+
+  return res.status(200).json({ configured: true, limit: LIMIT, remaining: Math.max(0, LIMIT - newUsed), answer: answer });
+};
