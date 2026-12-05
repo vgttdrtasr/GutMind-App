@@ -68,10 +68,10 @@ function describe(key) {
 }
 
 var EYE_MAP = {
-  light: 'light bluish under-eye circles',
-  purple: 'purple-blue, more noticeable under-eye circles',
-  dark: 'dark brown, pronounced under-eye circles',
-  not_sure: 'not reported'
+  normal: 'no noticeable dark circles under the eyes',
+  light: 'light, slight dark circles under the eyes',
+  dark: 'noticeable dark circles under the eyes',
+  very_dark: 'deep, very dark circles under the eyes'
 };
 var TONGUE_MAP = {
   pink: 'a pale pink tongue with a thin white coat',
