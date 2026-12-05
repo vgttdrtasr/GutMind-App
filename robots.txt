@@ -1,0 +1,9 @@
+# GutMind robots.txt
+User-agent: *
+Allow: /
+
+# 阻止抓取 API 和无意义路径
+Disallow: /api/
+
+# Sitemap 位置
+Sitemap: https://www.getgutmind.com/sitemap.xml

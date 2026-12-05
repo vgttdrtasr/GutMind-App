@@ -235,6 +235,67 @@
         .article-content h3 { font-size: 17px; margin-bottom: 10px; color: var(--text-dark); line-height: 1.4; }
         .article-content p { font-size: 13px; color: var(--text-light); line-height: 1.6; margin-bottom: 15px; }
     </style>
+    <!-- 结构化数据：组织 + 网站 + FAQ（富摘要） -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "Organization",
+          "@id": "https://www.getgutmind.com/#org",
+          "name": "GutMind",
+          "url": "https://www.getgutmind.com/",
+          "logo": "https://www.getgutmind.com/favicon.ico",
+          "description": "Traditional Chinese medicine wisdom, translated into simple daily wellness rituals by modern AI."
+        },
+        {
+          "@type": "WebSite",
+          "@id": "https://www.getgutmind.com/#website",
+          "url": "https://www.getgutmind.com/",
+          "name": "GutMind",
+          "publisher": { "@id": "https://www.getgutmind.com/#org" }
+        },
+        {
+          "@type": "FAQPage",
+          "@id": "https://www.getgutmind.com/#faq",
+          "mainEntity": [
+            {
+              "@type": "Question",
+              "name": "What does GutMind tell me about my health?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "GutMind blends traditional Chinese medicine with AI to give you a personal wellness picture: your body pattern, a wellness score, and gentle tea, movement, acupressure, and food suggestions."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "Is GutMind a medical diagnosis?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "No. GutMind provides wellness insights for education and self-reflection only. It is not a medical device and does not diagnose, treat, or cure any condition. Always consult a qualified healthcare provider about concerns."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "How much does GutMind cost?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Your wellness score and body pattern are free. The full plan — tea, movement, acupressure, and food suggestions — is available with a subscription of $59.90 per year or $9.90 per month."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "How long does it take?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "About two minutes. Answer a few gentle questions about sleep, digestion, energy, mood, and tongue — and get your personal wellness picture right away."
+              }
+            }
+          ]
+        }
+      ]
+    }
+    </script>
 </head>
 <body>
     <div id="loadingScreen">
@@ -246,9 +307,9 @@
     </div>
     <div class="container">
         <div class="header">
-            <h1>GutMind AI <span class="beta-badge">Beta</span></h1>
-            <p>Ancient Eastern Wisdom. Modern AI Analysis.</p>
-            <p class="header-sub">Answer a few gentle questions — get your personal wellness picture.</p>
+            <h1>Discover What Your Face &amp; Tongue Reveal About Your Health</h1>
+            <p>Ancient Eastern wisdom, translated by modern AI into a 2-minute personal wellness picture.</p>
+            <p class="header-sub"><strong>GutMind AI</strong> <span class="beta-badge">Beta</span> — answer a few gentle questions to get your personal report.</p>
         </div>
         
         <div class="main-workspace" id="mainWorkspace" style="justify-content:center;">
