@@ -46,12 +46,10 @@ create table if not exists public.subscription (
   plan text not null,
   status text not null default 'pending',
   stripe_customer text,
-  stripe_sub text,
-  paypal_subscription_id text,
+  stripe_sub text,  -- 复用：也存 PayPal 订阅 ID（避免老库 ALTER）
   trial_ends_at timestamptz,
   current_period_end timestamptz,
-  created_at timestamptz not null default now(),
-  updated_at timestamptz not null default now()
+  created_at timestamptz not null default now()
 );
 
 -- 5) referral
@@ -142,10 +140,3 @@ create policy "own ask usage" on public.ask_usage for all using (auth.uid() = us
 create policy "own wallet" on public.wallet for all using (auth.uid() = user_id);
 create policy "own wallet txn" on public.wallet_txn for all using (auth.uid() = user_id);
 
--- =============================================================
--- 付费墙做真：老库升级脚本
--- 如果 subscription 表已经建过，单独在 Supabase SQL Editor 执行下面这两行：
--- =============================================================
-alter table public.subscription
-  add column if not exists paypal_subscription_id text,
-  add column if not exists updated_at timestamptz not null default now();

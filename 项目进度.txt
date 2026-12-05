@@ -141,10 +141,10 @@ git push 命令被墙(时通时断), 用 GitHub API 推送成功:
    - 新增 api/paypal-webhook.js: 接收 PayPal 订阅事件(ACTIVATED→active, CANCELLED→cancelled)
    - checkout.js: 登录用户发起付费时记录 pending 订阅
    - 前端: unlockPremium 改为调服务端确认; startCheckout 需登录; init 时拉订阅状态
-   - schema.sql: subscription 表加 paypal_subscription_id + updated_at
-   - ⚠️ 用户待办(两件): (1) Supabase SQL Editor 执行 schema.sql 末尾的 ALTER 语句
-                      (2) PayPal 开发者后台配 Webhook 指向 https://www.getgutmind.com/api/paypal-webhook
-   - 说明: 不配 webhook 也能跑(付费墙服务端解锁已生效), 配了 webhook 付款后自动激活更可靠
+   - 字段兼容: PayPal 订阅 ID 复用 stripe_sub 字段存储(用户用 GitHub 登录 Supabase 被墙进不去后台,
+     故不做 ALTER, 代码层兼容老库, 用户零操作)
+   - ⚠️ 用户待办(可选): PayPal 开发者后台配 Webhook 指向 https://www.getgutmind.com/api/paypal-webhook
+     不配也能用(subscription.js 的 activate 接口可手动激活), 配了付款后自动激活更可靠
 
 2. 8 篇中医科普 SEO 页面(blog/ 目录)
    - 面诊/舌苔/脑肠轴/气血PPG/西式饮食内热/面部分区/子午流注/穴位

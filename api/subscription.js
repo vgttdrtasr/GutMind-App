@@ -4,6 +4,8 @@
  *   { premium, plan, status, trialEndsAt }
  * POST（需登录）{ action: 'activate', paypal_subscription_id } → 手动登记激活（webhook 兜底）
  * 逻辑：status='active' 或 trial_ends_at 在未来 → premium=true
+ * 注意：PayPal 订阅 ID 复用 stripe_sub 字段存储（老库无 paypal_subscription_id/updated_at 字段，
+ *      用户用 GitHub 登录 Supabase 被墙进不去后台，故不做 ALTER，代码层兼容老库）
  */
 'use strict';
 var supabase = require('../lib/supabase.js');
@@ -58,11 +60,11 @@ module.exports = async function handler(req, res) {
         var { data: existing } = await db.from('subscription').select('id').eq('user_id', userId).maybeSingle();
         if (existing) {
           await db.from('subscription').update({
-            status: 'active', paypal_subscription_id: paypalSubId, updated_at: new Date().toISOString()
+            status: 'active', stripe_sub: paypalSubId
           }).eq('user_id', userId);
         } else {
           await db.from('subscription').insert({
-            user_id: userId, plan: 'annual', status: 'active', paypal_subscription_id: paypalSubId
+            user_id: userId, plan: 'annual', status: 'active', stripe_sub: paypalSubId
           });
         }
         return res.status(200).json({ configured: true, premium: true, status: 'active' });

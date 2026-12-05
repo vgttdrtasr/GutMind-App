@@ -2,8 +2,8 @@
  * /api/paypal-webhook.js — 接收 PayPal 订阅事件，更新订阅状态
  * 事件：BILLING.SUBSCRIPTION.ACTIVATED → status='active'
  *      BILLING.SUBSCRIPTION.CANCELLED / EXPIRED / SUSPENDED → status='cancelled'
- * 关联用户：先用 paypal_subscription_id 匹配，再用 subscriber.email 匹配（邮箱大小写不敏感）。
- * 注意：生产环境应验证 PayPal 签名（PAYPAL-TRANSMISSION-* 头 + 证书），此处为 MVP 基础版。
+ * 关联用户：先用 PayPal 订阅 ID（存于 stripe_sub 字段）匹配，再用 subscriber.email 匹配。
+ * 注意：PayPal 订阅 ID 复用 stripe_sub 字段存储（老库无 paypal_subscription_id/updated_at，避免 ALTER）。
  * 配置：PayPal 开发者后台 → Webhooks → 指向 https://www.getgutmind.com/api/paypal-webhook
  */
 'use strict';
@@ -34,10 +34,10 @@ module.exports = async function handler(req, res) {
       return res.status(200).json({ received: true, skipped: eventType });
     }
 
-    // 1) 用 paypal_subscription_id 匹配
+    // 1) 用 PayPal 订阅 ID（存 stripe_sub）匹配
     var matchedUserId = null;
     if (subId) {
-      var { data: bySub } = await db.from('subscription').select('user_id').eq('paypal_subscription_id', subId).maybeSingle();
+      var { data: bySub } = await db.from('subscription').select('user_id').eq('stripe_sub', subId).maybeSingle();
       if (bySub && bySub.user_id) { matchedUserId = bySub.user_id; }
     }
 
@@ -57,12 +57,11 @@ module.exports = async function handler(req, res) {
         user_id: matchedUserId,
         plan: 'annual',
         status: 'active',
-        paypal_subscription_id: subId || null,
-        updated_at: new Date().toISOString()
+        stripe_sub: subId || null
       }, { onConflict: 'user_id' });
     } else if (isCancel) {
       await db.from('subscription').update({
-        status: 'cancelled', paypal_subscription_id: subId || null, updated_at: new Date().toISOString()
+        status: 'cancelled', stripe_sub: subId || null
       }).eq('user_id', matchedUserId);
     }
 
