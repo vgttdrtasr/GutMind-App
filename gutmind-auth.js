@@ -196,7 +196,10 @@
       if (passEl) { passEl.value = ''; }
     }).catch(function (e) {
       var msg = e && e.message ? e.message : 'Something went wrong.';
-      if (/not confirmed|confirm your email|email not confirmed/i.test(msg)) {
+      if (e && e.code === 'exists') {
+        setErr('This email is already registered. Sign in instead.');
+        setMode('in');
+      } else if (/not confirmed|confirm your email|email not confirmed/i.test(msg)) {
         setErr('Please confirm your email first (check your inbox).');
       } else {
         setErr(msg);
@@ -207,14 +210,22 @@
   }
 
   function signUp(email, pass) {
-    return gotrue('/signup', { method: 'POST', body: { email: email, password: pass } })
-      .then(function (d) {
-        if (d.access_token && d.user) {
-          saveSession({ access_token: d.access_token, refresh_token: d.refresh_token, user: d.user, at: Date.now() });
-          return d;
-        }
-        throw new Error('Please confirm your email first (check your inbox).');
-      });
+    // 走服务端注册(用 service role 自动确认邮箱)，成功后直接登录拿 session
+    return fetch('/api/auth-signup', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email: email, password: pass })
+    }).then(function (r) {
+      return r.json().then(function (d) { return { ok: r.ok, d: d }; });
+    }).then(function (res) {
+      if (res.ok && res.d && res.d.ok) {
+        return signIn(email, pass);
+      }
+      var msg = (res.d && res.d.error) || 'Signup failed. Please try again.';
+      var e = new Error(msg);
+      if (res.d && res.d.code === 'exists') { e.code = 'exists'; }
+      throw e;
+    });
   }
   function signIn(email, pass) {
     return gotrue('/token?grant_type=password', { method: 'POST', body: { email: email, password: pass } })
