@@ -235,35 +235,26 @@
 <body>
     <div id="loadingScreen">
         <div class="spinner"></div>
-        <div class="loading-text" id="loadText1" style="animation-delay: 0.1s;">Connecting to TCM Neural Network...</div>
-        <div class="loading-text" id="loadText2" style="animation-delay: 1s;">Analyzing facial micro-circulation (PPG)...</div>
-        <div class="loading-text" id="loadText3" style="animation-delay: 2s;">Cross-referencing Gut-Brain Axis...</div>
-        <div class="loading-text" id="loadText4" style="animation-delay: 3s;">Generating personalized protocol...</div>
+        <div class="loading-text" id="loadText1" style="animation-delay: 0.1s;">Reading your five-element signals...</div>
+        <div class="loading-text" id="loadText2" style="animation-delay: 1s;">Balancing Qi and Blood...</div>
+        <div class="loading-text" id="loadText3" style="animation-delay: 2s;">Tracing the meridians...</div>
+        <div class="loading-text" id="loadText4" style="animation-delay: 3s;">Preparing your personal wellness plan...</div>
     </div>
     <div class="container">
         <div class="header">
             <h1>GutMind AI <span class="beta-badge">Beta</span></h1>
             <p>Ancient Eastern Wisdom. Modern AI Analysis.</p>
         </div>
-        <div class="main-workspace" id="mainWorkspace">
-            <div class="scan-section">
-                <div class="camera-placeholder" id="cameraPlaceholder" onclick="openCamera()" style="cursor:pointer;">
-                    <svg viewBox="0 0 24 24"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path><circle cx="12" cy="13" r="4"></circle></svg>
-                    <span>Tap to enable camera.<br>Center face & tongue.</span>
-                </div>
-                <p style="font-size: 13px; color: var(--text-light); text-align: center;">
-                    🛡️ 100% On-Device Processing. We never store your face or tongue photos.
-                </p>
-                <button class="skip-photo-btn" onclick="skipPhoto()">Skip photo · Answer questions instead →</button>
-            </div>
-            <div class="form-section">
+        <div class="main-workspace" id="mainWorkspace" style="justify-content:center;">
+            <div class="form-section" style="max-width:560px;width:100%;margin:0 auto;">
                 <div class="form-title">Holistic Health Check</div>
+                <p style="font-size:13px;color:var(--text-light);margin:-12px 0 18px;">Answer a few questions — GutMind reads the signals and gives you a personal wellness picture.</p>
                 <div class="question-group">
                     <label>How would you rate your stress level this week?</label>
                     <select id="stressLevel">
-                        <option value="high">High - Burnout & Irritable</option>
-                        <option value="medium">Medium - Exhausted & Brain Fog</option>
-                        <option value="low">Low - Calm & Balanced</option>
+                        <option value="high">High - Burnout &amp; Irritable</option>
+                        <option value="medium">Medium - Exhausted &amp; Brain Fog</option>
+                        <option value="low">Low - Calm &amp; Balanced</option>
                     </select>
                 </div>
                 <div class="question-group">
@@ -278,12 +269,37 @@
                 <div class="question-group">
                     <label>Primary health goal?</label>
                     <select id="healthGoal">
-                        <option value="skin">Clear Skin & Glow</option>
-                        <option value="sleep">Deep Sleep & Calm Mind</option>
+                        <option value="skin">Clear Skin &amp; Glow</option>
+                        <option value="sleep">Deep Sleep &amp; Calm Mind</option>
                         <option value="energy">Boost Daily Energy</option>
                     </select>
                 </div>
-                <div class="question-group" id="underEyeGroup" style="display:none;">
+                <div class="question-group">
+                    <label>How many hours did you sleep last night?</label>
+                    <select id="sleepHours">
+                        <option value="under6">Less than 6 hours</option>
+                        <option value="s6_7">6 - 7 hours</option>
+                        <option value="s7_8">7 - 8 hours</option>
+                        <option value="over8">More than 8 hours</option>
+                    </select>
+                </div>
+                <div class="question-group">
+                    <label>How is your energy during the day?</label>
+                    <select id="energyLevel">
+                        <option value="sluggish">Sluggish / foggy</option>
+                        <option value="ok">Okay, some dips</option>
+                        <option value="good">Steady and clear</option>
+                    </select>
+                </div>
+                <div class="question-group">
+                    <label>Do you tend to run thirsty or cold?</label>
+                    <select id="hotCold">
+                        <option value="neither">Neither really</option>
+                        <option value="thirsty">Often thirsty / dry mouth</option>
+                        <option value="cold">Often feel cold / chilly</option>
+                    </select>
+                </div>
+                <div class="question-group">
                     <label>Under your eyes — any dark circles today?</label>
                     <select id="underEye">
                         <option value="normal">Normal — barely visible</option>
@@ -292,7 +308,7 @@
                         <option value="very_dark">Very dark — deep dark circles</option>
                     </select>
                 </div>
-                <div class="question-group" id="tongueGroup" style="display:none;">
+                <div class="question-group">
                     <label>And your tongue coating — what do you see?</label>
                     <select id="tongue">
                         <option value="not_sure">Not sure</option>
@@ -307,10 +323,9 @@
                     </select>
                 </div>
                 <button class="btn-analyze pulse-btn" onclick="startAnalysis()">Analyze with AI</button>
-                <p class="photo-note">No photo? No problem — <span>photo reading gives a more personal, detailed report.</span></p>
             </div>
         </div>
-        <div class="daily-tracker">
+<div class="daily-tracker">
             <div class="streak-badge" id="streakBadge">🔥 0 Day Streak</div>
             <h3 style="font-size: 20px; color: var(--text-dark); margin-bottom: 10px;">Daily Eastern Wellness Tracker</h3>            <button class="btn-analyze pulse-btn" style="max-width: 300px; margin: 0 auto;" onclick="dailyCheckIn()">Start Daily Check-in</button>
         </div>

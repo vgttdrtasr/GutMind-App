@@ -424,7 +424,14 @@
     if (ls) { ls.style.display = 'flex'; }
     var mw = $('mainWorkspace');
     if (mw) { mw.style.display = 'none'; }
-    ['loadText1', 'loadText2', 'loadText3', 'loadText4'].forEach(function (id) { var el = $(id); if (el) { el.style.opacity = '0'; } });
+    // 逐屏点亮 4 行文字，制造"AI 正在逐步分析"的过程感
+    ['loadText1', 'loadText2', 'loadText3', 'loadText4'].forEach(function (id, i) {
+      var el = $(id);
+      if (el) {
+        el.style.opacity = '0';
+        setTimeout(function () { el.style.opacity = '1'; }, 200 + i * 550);
+      }
+    });
   }
   function hideLoading() {
     var ls = $('loadingScreen'); if (ls) { ls.style.display = 'none'; }
@@ -444,6 +451,9 @@
       stress_level: fieldValue('stress-level', 'stressLevel'),
       gut_condition: fieldValue('gut-condition', 'gutCondition'),
       health_goal: fieldValue('health-goal', 'healthGoal'),
+      sleep_hours: fieldValue('sleep-hours', 'sleepHours'),
+      energy_level: fieldValue('energy-level', 'energyLevel'),
+      hot_cold: fieldValue('hot-cold', 'hotCold'),
       under_eye: fieldValue('under-eye', 'underEye'),
       tongue: fieldValue('tongue', 'tongue')
     };

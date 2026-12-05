@@ -89,12 +89,31 @@ var TONGUE_MAP = {
   black_dry: 'a dry black tongue coat',
   black_moist: 'a moist black tongue coat'
 };
+var SLEEP_MAP = {
+  under6: 'under 6 hours of sleep',
+  s6_7: '6 to 7 hours of sleep',
+  s7_8: '7 to 8 hours of sleep',
+  over8: 'over 8 hours of sleep'
+};
+var ENERGY_MAP = {
+  sluggish: 'sluggish and foggy during the day',
+  ok: 'okay energy with some dips',
+  good: 'steady, clear energy'
+};
+var HOTCOLD_MAP = {
+  neither: 'no strong hot or cold tendency',
+  thirsty: 'often thirsty or dry-mouthed',
+  cold: 'often feels cold or chilly'
+};
 
 function buildUserMessage(body) {
   return [
     'Stress level: ' + describe(body.stress_level),
     'Gut comfort: ' + describe(body.gut_condition),
     'Primary wellness goal: ' + describe(body.health_goal),
+    'Sleep last night: ' + (SLEEP_MAP[String(body.sleep_hours || '').toLowerCase()] || 'not reported'),
+    'Daytime energy: ' + (ENERGY_MAP[String(body.energy_level || '').toLowerCase()] || 'not reported'),
+    'Hot/cold tendency: ' + (HOTCOLD_MAP[String(body.hot_cold || '').toLowerCase()] || 'not reported'),
     'Under-eye circles: ' + (EYE_MAP[String(body.under_eye || '').toLowerCase()] || 'not reported'),
     'Tongue color & coating: ' + (TONGUE_MAP[String(body.tongue || '').toLowerCase()] || 'not reported'),
     '',
@@ -164,11 +183,19 @@ function ruleScore(body) {
   var eye = String(body.under_eye || '').toLowerCase();
   var tongue = String(body.tongue || '').toLowerCase();
 
+  var sleep = String(body.sleep_hours || '').toLowerCase();
+  var energy = String(body.energy_level || '').toLowerCase();
+  var hotcold = String(body.hot_cold || '').toLowerCase();
+
   var moodPen = stress === 'high' ? 18 : stress === 'medium' ? 8 : 0;
+  moodPen += sleep === 'under6' ? 6 : sleep === 's6_7' ? 2 : 0;
   var vitalityPen = (stress === 'high' ? 10 : stress === 'medium' ? 5 : 0) +
     (eye === 'light' ? 3 : eye === 'dark' ? 6 : eye === 'very_dark' ? 9 : 0);
+  vitalityPen += sleep === 'under6' ? 6 : sleep === 's6_7' ? 2 : 0;
+  vitalityPen += energy === 'sluggish' ? 8 : energy === 'ok' ? 3 : 0;
   var digPen = (gut === 'dry' ? 8 : gut === 'bloating' ? 10 : gut === 'loose' ? 12 : 0) +
     (tongue === 'white_thick_dry' ? 5 : tongue === 'yellow_thin_dry' ? 6 : tongue === 'yellow_thick_greasy' ? 8 : tongue === 'gray_thin_moist' ? 8 : tongue === 'gray_dry' ? 10 : (tongue === 'black_dry' || tongue === 'black_moist') ? 12 : 0);
+  digPen += hotcold === 'thirsty' ? 4 : hotcold === 'cold' ? 4 : 0;
 
   return {
     overall: clamp100((100 - moodPen + 100 - vitalityPen + 100 - digPen) / 3),
