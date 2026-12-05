@@ -132,6 +132,26 @@
     '.gm-diet-enjoy .gm-diet-label{color:#166534}',
     '.gm-diet-avoid .gm-diet-label{color:#C62828}',
     '.gm-diet p{font-size:13.5px;color:#374151;line-height:1.6;margin:0}',
+    '.gm-quiz{max-width:520px;margin:0 auto;text-align:left}',
+    '.gm-quiz-progress{height:6px;background:#E9E5D9;border-radius:6px;overflow:hidden;margin-bottom:22px}',
+    '.gm-quiz-bar{height:100%;background:linear-gradient(90deg,#D4A373,#003F3C);border-radius:6px;transition:width .3s ease}',
+    '.gm-quiz-q{font-size:21px;color:#003F3C;font-weight:700;margin:0 0 6px}',
+    '.gm-quiz-sub{font-size:13px;color:#6B7280;margin:0 0 20px}',
+    '.gm-quiz-opts{display:flex;flex-direction:column;gap:10px}',
+    '.gm-quiz-opt{display:flex;align-items:center;gap:12px;padding:15px 16px;background:#fff;border:1.5px solid #E9E5D9;border-radius:12px;cursor:pointer;font-family:inherit;font-size:15px;color:#003F3C;text-align:left;transition:all .2s}',
+    '.gm-quiz-opt:hover{border-color:#D4A373;background:#FFFCF8;transform:translateY(-1px)}',
+    '.gm-quiz-emoji{font-size:20px}',
+    '.gm-quiz-tongues{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}',
+    '.gm-quiz-tongue{display:flex;flex-direction:column;align-items:center;gap:8px;padding:14px 8px;background:#fff;border:1.5px solid #E9E5D9;border-radius:12px;cursor:pointer;font-family:inherit;transition:all .2s}',
+    '.gm-quiz-tongue:hover{border-color:#D4A373;background:#FFFCF8}',
+    '.gm-quiz-tongue svg{width:48px;height:64px}',
+    '.gm-quiz-tongue span{font-size:12px;color:#374151;text-align:center;line-height:1.35}',
+    '.gm-quiz-consent{display:flex;gap:10px;align-items:flex-start;font-size:13px;color:#6B7280;line-height:1.5;margin:18px 0 14px;cursor:pointer}',
+    '.gm-quiz-consent input{margin-top:2px;width:16px;height:16px;accent-color:#003F3C;flex:0 0 auto;cursor:pointer}',
+    '.gm-quiz-submit{width:100%;padding:15px;background:#003F3C;color:#fff;border:none;border-radius:12px;font-size:15px;font-weight:700;cursor:pointer;transition:opacity .2s}',
+    '.gm-quiz-submit:disabled{opacity:.45;cursor:not-allowed}',
+    '.gm-premium-content{transition:filter .4s ease,opacity .4s ease}',
+    '.gm-premium-locked{filter:blur(7px);pointer-events:none;user-select:none;opacity:.45}',
     '.gm-closing{background:linear-gradient(135deg,#FFFCF8,#F5EEDC);border:1px solid #E9E5D9;border-radius:14px;padding:16px 20px;font-size:14px;color:#003F3C;line-height:1.7;font-style:italic;margin-bottom:16px;text-align:left}',
     '.gm-ask{margin-top:28px;padding:22px;border:1px solid #E9E5D9;border-radius:14px;background:#FFFCF8}',
     '.gm-ask h4{font-size:15px;color:#003F3C;margin-bottom:12px}',
@@ -446,24 +466,177 @@
     var mw = $('mainWorkspace'); if (mw) { mw.style.display = ''; }
   }
 
-  function handleAnalyze() {
-    var consent = $('wellnessConsent');
-    if (!consent || !consent.checked) {
-      var wrap = qs('.gm-consent');
-      if (wrap) { wrap.classList.add('gm-shake'); setTimeout(function () { wrap.classList.remove('gm-shake'); }, 450); }
-      if (consent) { consent.focus(); }
-      showToast('Please confirm this is wellness tracking, not a medical diagnosis.');
-      return;
+  /* ================= 分步问卷引擎 ================= */
+  var GM_QUIZ_QUESTIONS = [
+    { key: 'gender', q: 'First — a little about you', sub: 'This helps GutMind personalize your report.', opts: [
+      { v: 'female', label: 'Female', emoji: '\uD83D\uDC69' },
+      { v: 'male', label: 'Male', emoji: '\uD83D\uDC68' },
+      { v: 'other', label: 'Prefer not to say', emoji: '\uD83C\uDF3F' }
+    ]},
+    { key: 'sleep', q: 'How did you sleep last night?', opts: [
+      { v: 'under6', label: 'Less than 6 hours' },
+      { v: 's6_7', label: '6–7 hours' },
+      { v: 's7_8', label: '7–8 hours' },
+      { v: 'over8', label: 'More than 8 hours' }
+    ]},
+    { key: 'hotcold', q: 'Do you tend to run cold or hot?', opts: [
+      { v: 'cold_hands', label: 'Cold hands & feet' },
+      { v: 'hot_sweat', label: 'Hot & sweaty' },
+      { v: 'hot_palms', label: 'Warm palms at night' },
+      { v: 'normal', label: 'Comfortable / neither' }
+    ]},
+    { key: 'digestion', q: 'How does your stomach feel after eating?', opts: [
+      { v: 'bloated', label: 'Bloated & full' },
+      { v: 'acid', label: 'Acid & heartburn' },
+      { v: 'loose', label: 'Loose & urgent' },
+      { v: 'normal', label: 'Comfortable' }
+    ]},
+    { key: 'energy', q: 'When do you usually hit the wall?', opts: [
+      { v: 'morning', label: 'Tired right away' },
+      { v: 'afternoon', label: '2–4 pm slump' },
+      { v: 'night_owl', label: 'Wired at night' },
+      { v: 'steady', label: 'Steady all day' }
+    ]},
+    { key: 'mood', q: 'Which sounds most like you this week?', opts: [
+      { v: 'irritable', label: 'Irritable, quick to snap' },
+      { v: 'low', label: 'Low, no drive' },
+      { v: 'racing', label: 'Mind won\u2019t switch off' },
+      { v: 'calm', label: 'Mostly calm' }
+    ]},
+    { key: 'thirst', q: 'How thirsty are you — and what do you reach for?', opts: [
+      { v: 'cold_drink', label: 'Thirsty, crave cold drinks' },
+      { v: 'warm_drink', label: 'Thirsty, prefer warm' },
+      { v: 'no_thirst', label: 'Rarely thirsty' },
+      { v: 'normal', label: 'Normal' }
+    ]},
+    { key: 'tongue', q: 'Quick look in the mirror — which tongue is closest?', tongue: true, opts: [
+      { v: 'pink_thin', label: 'Pale pink, thin white coat', base: '#f2a9a0', coat: '#f5ede0' },
+      { v: 'red_no_coat', label: 'Red, little coating', base: '#e26565', coat: null },
+      { v: 'pale_swollen', label: 'Pale & puffy, teeth marks', base: '#f0d5cc', coat: null },
+      { v: 'thick_greasy', label: 'Thick, greasy coat', base: '#e8c8a8', coat: '#e0c066' }
+    ]}
+  ];
+  var GM_QUIZ_FEMALE = [
+    { key: 'period', q: 'How is your menstrual cycle?', opts: [
+      { v: 'regular', label: 'Regular' },
+      { v: 'early', label: 'Often early' },
+      { v: 'late', label: 'Often late' },
+      { v: 'irregular', label: 'Irregular' }
+    ]},
+    { key: 'period_discomfort', q: 'Any discomfort around your period?', opts: [
+      { v: 'cramps', label: 'Cramps' },
+      { v: 'pms', label: 'Mood swings before' },
+      { v: 'light', label: 'Very light flow' },
+      { v: 'none', label: 'Nothing notable' }
+    ]}
+  ];
+  var GM_QUIZ_MALE = [
+    { key: 'lower_back', q: 'Do you get lower-back or knee weakness?', opts: [
+      { v: 'often', label: 'Often' },
+      { v: 'sometimes', label: 'Sometimes' },
+      { v: 'never', label: 'Rarely / never' }
+    ]}
+  ];
+
+  var __gmAnswers = {};
+  var __gmStep = 0;
+  var __gmFlow = [];
+
+  function tongueSVG(base, coat, label) {
+    var c = coat ? '<ellipse cx="30" cy="44" rx="18" ry="26" fill="' + coat + '" opacity="0.6"/>' : '';
+    return '<svg viewBox="0 0 60 80" role="img" aria-label="' + label + '"><path d="M30 6 Q46 6 50 24 Q53 42 47 58 Q43 72 30 72 Q17 72 13 58 Q7 42 10 24 Q14 6 30 6 Z" fill="' + base + '"/>' + c + '</svg>';
+  }
+
+  function buildQuiz() {
+    var form = qs('.form-section');
+    if (!form || $('gmQuizRoot')) { return; }
+    form.innerHTML = '<div class="gm-quiz" id="gmQuizRoot">' +
+      '<div class="gm-quiz-progress"><div class="gm-quiz-bar" id="gmQuizBar"></div></div>' +
+      '<div class="gm-quiz-body" id="gmQuizBody"></div>' +
+      '</div>';
+    resetQuiz();
+  }
+
+  function resetQuiz() {
+    __gmAnswers = {};
+    __gmStep = 0;
+    __gmFlow = GM_QUIZ_QUESTIONS.slice();
+    renderQuizStep();
+  }
+
+  function renderQuizStep() {
+    var body = $('gmQuizBody');
+    var bar = $('gmQuizBar');
+    if (!body) { return; }
+    if (__gmStep >= __gmFlow.length) { renderConsent(); return; }
+    var item = __gmFlow[__gmStep];
+    if (bar) { bar.style.width = Math.round((__gmStep / (__gmFlow.length + 1)) * 100) + '%'; }
+    var html = '<h3 class="gm-quiz-q">' + item.q + '</h3>';
+    if (item.sub) { html += '<p class="gm-quiz-sub">' + item.sub + '</p>'; }
+    if (item.tongue) {
+      html += '<div class="gm-quiz-tongues">';
+      item.opts.forEach(function (o) {
+        html += '<button type="button" class="gm-quiz-tongue" data-v="' + o.v + '">' + tongueSVG(o.base, o.coat, o.label) + '<span>' + o.label + '</span></button>';
+      });
+      html += '</div>';
+    } else {
+      html += '<div class="gm-quiz-opts">';
+      item.opts.forEach(function (o) {
+        html += '<button type="button" class="gm-quiz-opt" data-v="' + o.v + '">' + (o.emoji ? '<span class="gm-quiz-emoji">' + o.emoji + '</span>' : '') + '<span>' + o.label + '</span></button>';
+      });
+      html += '</div>';
     }
+    body.innerHTML = html;
+    qsa('button[data-v]', body).forEach(function (b) {
+      b.addEventListener('click', function () {
+        __gmAnswers[item.key] = b.getAttribute('data-v');
+        if (item.key === 'gender') {
+          var g = b.getAttribute('data-v');
+          var flow = GM_QUIZ_QUESTIONS.slice();
+          if (g === 'female') { flow = flow.concat(GM_QUIZ_FEMALE); }
+          else if (g === 'male') { flow = flow.concat(GM_QUIZ_MALE); }
+          __gmFlow = flow;
+        }
+        __gmStep++;
+        renderQuizStep();
+      });
+    });
+  }
+
+  function renderConsent() {
+    var body = $('gmQuizBody');
+    var bar = $('gmQuizBar');
+    if (!body) { return; }
+    if (bar) { bar.style.width = '100%'; }
+    body.innerHTML = '<h3 class="gm-quiz-q">One last thing</h3>' +
+      '<label class="gm-quiz-consent"><input type="checkbox" id="gmQuizConsent"><span>I understand this is for wellness tracking, not medical diagnosis.</span></label>' +
+      '<button type="button" class="gm-quiz-submit" id="gmQuizSubmit" disabled>Generate my report</button>';
+    var cb = $('gmQuizConsent');
+    var btn = $('gmQuizSubmit');
+    if (cb) { cb.addEventListener('change', function () { btn.disabled = !cb.checked; }); }
+    if (btn) {
+      btn.addEventListener('click', function () {
+        if (!cb.checked) { showToast('Please confirm this is for wellness tracking.'); return; }
+        window.__GM_ANSWERS = __gmAnswers;
+        handleAnalyze();
+      });
+    }
+  }
+
+  function handleAnalyze() {
+    var ans = window.__GM_ANSWERS || {};
     var payload = {
-      stress_level: fieldValue('stress-level', 'stressLevel'),
-      gut_condition: fieldValue('gut-condition', 'gutCondition'),
-      health_goal: fieldValue('health-goal', 'healthGoal'),
-      sleep_hours: fieldValue('sleep-hours', 'sleepHours'),
-      energy_level: fieldValue('energy-level', 'energyLevel'),
-      hot_cold: fieldValue('hot-cold', 'hotCold'),
-      under_eye: fieldValue('under-eye', 'underEye'),
-      tongue: fieldValue('tongue', 'tongue')
+      gender: ans.gender || '',
+      sleep_hours: ans.sleep || '',
+      hot_cold: ans.hotcold || '',
+      gut_condition: ans.digestion || '',
+      energy_level: ans.energy || '',
+      mood: ans.mood || '',
+      thirst: ans.thirst || '',
+      tongue: ans.tongue || '',
+      period: ans.period || '',
+      period_discomfort: ans.period_discomfort || '',
+      lower_back: ans.lower_back || ''
     };
     LAST_REPORT = { stress: payload.stress_level || '', gut: payload.gut_condition || '', goal: payload.health_goal || '', pattern: '', summary: '' };
     showLoading();
@@ -832,25 +1005,21 @@
   }
 
   function applyPaywall() {
-    var section = qs('.paywall-section');
-    if (!section) { return; }
-    if (section.classList.contains('gm-unlocked')) { return; }
-    var ov = $('gmPaywallOverlay');
-    if (!ov) {
-      ov = document.createElement('div');
-      ov.id = 'gmPaywallOverlay';
-      ov.className = 'paywall-overlay gm-overlay';
-      ov.innerHTML = overlayHTML();
-      section.appendChild(ov);
+    var content = $('gmPremiumContent');
+    if (!content) { return; }
+    if (content.classList.contains('gm-unlocked')) { return; }
+    content.classList.add('gm-premium-locked');
+    var plans = $('gmPaywallPlans');
+    if (plans && !plans.children.length) {
+      plans.innerHTML = planHTML();
     }
-    ov.style.display = 'flex';
   }
 
   function unlockPremium(plan) {
-    var gate = $('gmPremium');
-    if (gate) { gate.classList.remove('gm-blurred'); gate.classList.add('gm-unlocked'); }
-    var ov = $('gmPaywallOverlay');
-    if (ov) { ov.style.display = 'none'; }
+    var content = $('gmPremiumContent');
+    if (content) { content.classList.remove('gm-premium-locked'); content.classList.add('gm-unlocked'); }
+    var pw = $('gmPaywallSection');
+    if (pw) { pw.style.display = 'none'; }
     store.set('gutmind_premium', { plan: plan || 'annual', at: Date.now() });
   }
 
@@ -1274,7 +1443,7 @@
   function init() {
     injectStyles();
     buildPanda();
-    buildConsent();
+    buildQuiz();
     buildGate();
     buildCompare();
     buildAsk();

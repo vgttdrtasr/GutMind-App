@@ -80,14 +80,45 @@ var EYE_MAP = {
   very_dark: 'deep, very dark circles under the eyes'
 };
 var TONGUE_MAP = {
-  white_thin_moist: 'a thin, moist white tongue coat',
-  white_thick_dry: 'a thick, dry white tongue coat',
-  yellow_thin_dry: 'a thin, dry yellow tongue coat',
-  yellow_thick_greasy: 'a thick, greasy yellow tongue coat',
-  gray_thin_moist: 'a thin, moist gray tongue coat',
-  gray_dry: 'a dry gray tongue coat',
-  black_dry: 'a dry black tongue coat',
-  black_moist: 'a moist black tongue coat'
+  pink_thin: 'a pale pink tongue with a thin white coat (healthy)',
+  red_no_coat: 'a red tongue with little coating (suggests heat)',
+  pale_swollen: 'a pale, puffy tongue with teeth marks (suggests damp)',
+  thick_greasy: 'a thick, greasy tongue coat (suggests damp-heat)'
+};
+var GUT_MAP = {
+  bloated: 'bloated and full after eating',
+  acid: 'acid reflux or heartburn after eating',
+  loose: 'loose or urgent stools',
+  normal: 'comfortable digestion'
+};
+var MOOD_MAP = {
+  irritable: 'irritable and quick to snap',
+  low: 'low, heavy and lacking drive',
+  racing: 'mind will not switch off',
+  calm: 'mostly calm'
+};
+var THIRST_MAP = {
+  cold_drink: 'thirsty and craves cold drinks',
+  warm_drink: 'thirsty and prefers warm drinks',
+  no_thirst: 'rarely thirsty',
+  normal: 'normal thirst'
+};
+var PERIOD_MAP = {
+  regular: 'a regular cycle',
+  early: 'a cycle that often comes early',
+  late: 'a cycle that often comes late',
+  irregular: 'an irregular cycle'
+};
+var PDIS_MAP = {
+  cramps: 'cramps around the period',
+  pms: 'mood swings before the period',
+  light: 'a very light flow',
+  none: 'nothing notable around the period'
+};
+var BACK_MAP = {
+  often: 'often has lower-back or knee weakness',
+  sometimes: 'sometimes has lower-back or knee weakness',
+  never: 'rarely has lower-back or knee weakness'
 };
 var SLEEP_MAP = {
   under6: 'under 6 hours of sleep',
@@ -96,29 +127,40 @@ var SLEEP_MAP = {
   over8: 'over 8 hours of sleep'
 };
 var ENERGY_MAP = {
-  sluggish: 'sluggish and foggy during the day',
-  ok: 'okay energy with some dips',
-  good: 'steady, clear energy'
+  morning: 'tired right away in the morning',
+  afternoon: 'hits a 2-4pm slump',
+  night_owl: 'wired and awake at night',
+  steady: 'steady energy all day'
 };
 var HOTCOLD_MAP = {
-  neither: 'no strong hot or cold tendency',
-  thirsty: 'often thirsty or dry-mouthed',
-  cold: 'often feels cold or chilly'
+  cold_hands: 'tends to have cold hands and feet',
+  hot_sweat: 'tends to feel hot and sweaty',
+  hot_palms: 'warm palms at night',
+  normal: 'comfortable, neither cold nor hot'
 };
 
 function buildUserMessage(body) {
-  return [
-    'Stress level: ' + describe(body.stress_level),
-    'Gut comfort: ' + describe(body.gut_condition),
-    'Primary wellness goal: ' + describe(body.health_goal),
-    'Sleep last night: ' + (SLEEP_MAP[String(body.sleep_hours || '').toLowerCase()] || 'not reported'),
-    'Daytime energy: ' + (ENERGY_MAP[String(body.energy_level || '').toLowerCase()] || 'not reported'),
-    'Hot/cold tendency: ' + (HOTCOLD_MAP[String(body.hot_cold || '').toLowerCase()] || 'not reported'),
-    'Under-eye circles: ' + (EYE_MAP[String(body.under_eye || '').toLowerCase()] || 'not reported'),
-    'Tongue color & coating: ' + (TONGUE_MAP[String(body.tongue || '').toLowerCase()] || 'not reported'),
-    '',
-    'Write the JSON now.'
-  ].join('\n');
+  var lines = [];
+  var gender = String(body.gender || '').toLowerCase();
+  if (gender === 'female') { lines.push('Gender: female'); }
+  else if (gender === 'male') { lines.push('Gender: male'); }
+  lines.push('Sleep last night: ' + (SLEEP_MAP[String(body.sleep_hours || '').toLowerCase()] || 'not reported'));
+  lines.push('Cold/hot tendency: ' + (HOTCOLD_MAP[String(body.hot_cold || '').toLowerCase()] || 'not reported'));
+  lines.push('Digestion after eating: ' + (GUT_MAP[String(body.gut_condition || '').toLowerCase()] || 'not reported'));
+  lines.push('Energy pattern: ' + (ENERGY_MAP[String(body.energy_level || '').toLowerCase()] || 'not reported'));
+  lines.push('Mood this week: ' + (MOOD_MAP[String(body.mood || '').toLowerCase()] || 'not reported'));
+  lines.push('Thirst: ' + (THIRST_MAP[String(body.thirst || '').toLowerCase()] || 'not reported'));
+  lines.push('Tongue: ' + (TONGUE_MAP[String(body.tongue || '').toLowerCase()] || 'not reported'));
+  if (gender === 'female') {
+    lines.push('Menstrual cycle: ' + (PERIOD_MAP[String(body.period || '').toLowerCase()] || 'not reported'));
+    lines.push('Period discomfort: ' + (PDIS_MAP[String(body.period_discomfort || '').toLowerCase()] || 'not reported'));
+  }
+  if (gender === 'male') {
+    lines.push('Lower back / knees: ' + (BACK_MAP[String(body.lower_back || '').toLowerCase()] || 'not reported'));
+  }
+  lines.push('');
+  lines.push('Write the JSON now.');
+  return lines.join('\n');
 }
 
 /* ---------- 4. 输出净化（服务端兜底，不依赖模型自觉） ---------- */
@@ -178,27 +220,25 @@ function clamp100(n) { n = Math.round(n); return n < 0 ? 0 : (n > 100 ? 100 : n)
 
 function ruleScore(body) {
   body = body || {};
-  var stress = String(body.stress_level || '').toLowerCase();
-  var gut = String(body.gut_condition || '').toLowerCase();
-  var eye = String(body.under_eye || '').toLowerCase();
-  var tongue = String(body.tongue || '').toLowerCase();
-
   var sleep = String(body.sleep_hours || '').toLowerCase();
+  var gut = String(body.gut_condition || '').toLowerCase();
+  var tongue = String(body.tongue || '').toLowerCase();
   var energy = String(body.energy_level || '').toLowerCase();
   var hotcold = String(body.hot_cold || '').toLowerCase();
+  var mood = String(body.mood || '').toLowerCase();
+  var thirst = String(body.thirst || '').toLowerCase();
 
-  var moodPen = stress === 'high' ? 18 : stress === 'medium' ? 8 : 0;
+  var moodPen = (mood === 'irritable' || mood === 'racing') ? 16 : mood === 'low' ? 12 : 0;
   moodPen += sleep === 'under6' ? 6 : sleep === 's6_7' ? 2 : 0;
-  var vitalityPen = (stress === 'high' ? 10 : stress === 'medium' ? 5 : 0) +
-    (eye === 'light' ? 3 : eye === 'dark' ? 6 : eye === 'very_dark' ? 9 : 0);
-  vitalityPen += sleep === 'under6' ? 6 : sleep === 's6_7' ? 2 : 0;
-  vitalityPen += energy === 'sluggish' ? 8 : energy === 'ok' ? 3 : 0;
-  var digPen = (gut === 'dry' ? 8 : gut === 'bloating' ? 10 : gut === 'loose' ? 12 : 0) +
-    (tongue === 'white_thick_dry' ? 5 : tongue === 'yellow_thin_dry' ? 6 : tongue === 'yellow_thick_greasy' ? 8 : tongue === 'gray_thin_moist' ? 8 : tongue === 'gray_dry' ? 10 : (tongue === 'black_dry' || tongue === 'black_moist') ? 12 : 0);
-  digPen += hotcold === 'thirsty' ? 4 : hotcold === 'cold' ? 4 : 0;
+  var vitalityPen = (sleep === 'under6' ? 6 : sleep === 's6_7' ? 2 : 0);
+  vitalityPen += energy === 'morning' ? 10 : energy === 'afternoon' ? 6 : energy === 'night_owl' ? 4 : 0;
+  vitalityPen += hotcold === 'cold_hands' ? 4 : hotcold === 'hot_palms' ? 3 : 0;
+  var digPen = (gut === 'bloated' ? 9 : gut === 'acid' ? 7 : gut === 'loose' ? 11 : 0);
+  digPen += (tongue === 'thick_greasy' ? 8 : tongue === 'red_no_coat' ? 6 : tongue === 'pale_swollen' ? 7 : 0);
+  digPen += thirst === 'no_thirst' ? 3 : thirst === 'cold_drink' ? 3 : 0;
 
   return {
-    overall: clamp100((100 - moodPen + 100 - vitalityPen + 100 - digPen) / 3),
+    overall: clamp100(Math.round((100 - moodPen + 100 - vitalityPen + 100 - digPen) / 3)),
     vitality: clamp100(100 - vitalityPen),
     digestion: clamp100(100 - digPen),
     mood: clamp100(100 - moodPen)
