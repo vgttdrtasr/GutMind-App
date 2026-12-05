@@ -72,7 +72,7 @@
     '.gm-score-grade{font-size:13px;font-weight:700;margin-left:auto}',
     '.gm-score-bars{display:flex;flex-direction:column;gap:9px}',
     '.gm-score-bar-row{display:flex;align-items:center;gap:8px}',
-    '.gm-score-bar-name{font-size:11.5px;color:#6B7280;width:66px;flex:0 0 auto}',
+    '.gm-score-bar-name{font-size:11.5px;color:#6B7280;width:110px;flex:0 0 auto;white-space:nowrap}',
     '.gm-score-track{flex:1;height:6px;background:#F0EFEA;border-radius:4px;overflow:hidden}',
     '.gm-score-fill{height:100%;border-radius:6px;transition:width .6s ease}',
     '.gm-score-bar-val{font-size:12px;font-weight:700;color:#003F3C;width:26px;text-align:right;flex:0 0 auto}',
@@ -704,10 +704,10 @@
   }
 
   function scoreGrade(n) {
-    if (n >= 85) { return { text: 'Looking great', emoji: '🌿', color: '#166534' }; }
-    if (n >= 70) { return { text: 'Doing well', emoji: '🙂', color: '#2E7D32' }; }
-    if (n >= 55) { return { text: 'A little tired', emoji: '🍃', color: '#B45309' }; }
-    return { text: 'Rest up', emoji: '💧', color: '#C62828' };
+    if (n >= 85) { return { text: 'Qi flows freely', emoji: '🌿', color: '#166534' }; }
+    if (n >= 70) { return { text: 'Qi is steady', emoji: '🙂', color: '#2E7D32' }; }
+    if (n >= 55) { return { text: 'Qi feels stuck', emoji: '🍃', color: '#B45309' }; }
+    return { text: 'Qi is low — rest & restore', emoji: '💧', color: '#C62828' };
   }
 
   function scoreRing(score) {
@@ -821,15 +821,15 @@
       var header = qs('#resultSection .report-header');
       if (header && header.parentNode) { header.parentNode.insertBefore(box, header); }
     }
-    box.textContent = 'Hey ' + greetingName() + ', here is how your body is doing today.';
+    box.textContent = 'Hey ' + greetingName() + ', here is what your body\u2019s signals say today.';
   }
 
   function lowestBar(score) {
     var v = score.vitality || 0, d = score.digestion || 0, m = score.mood || 0;
     var min = Math.min(v, d, m);
-    if (d === min) { return 'Digestion'; }
-    if (m === min) { return 'Mood'; }
-    return 'Vitality';
+    if (d === min) { return 'Spleen-Stomach'; }
+    if (m === min) { return 'Shen · Mind'; }
+    return 'QI & Blood';
   }
 
   var SCORE_HISTORY_KEY = 'gutmind_score_history_v1';
@@ -885,9 +885,9 @@
         '<div class="gm-score-side">' +
           '<span class="gm-score-grade" style="color:' + g.color + '">' + g.emoji + ' ' + g.text + '</span>' +
           '<div class="gm-score-bars">' +
-            scoreBar('Vitality', score.vitality) +
-            scoreBar('Digestion', score.digestion) +
-            scoreBar('Mood', score.mood) +
+            scoreBar('\u{1FA78} QI & Blood', score.vitality) +
+            scoreBar('\u{1F33E} Spleen-Stomach', score.digestion) +
+            scoreBar('\u{1F4AB} Shen · Mind', score.mood) +
           '</div>' +
         '</div>' +
       '</div>' +
@@ -900,7 +900,6 @@
     if (LAST_REPORT) { LAST_REPORT.pattern = r.pattern_name || ''; LAST_REPORT.summary = r.summary || r.tcm_logic || ''; }
     var box = $('resultSection');
     if (box) { box.style.display = 'block'; }
-    txt('badgeStatus', 'Pattern Identified');
     renderGreeting();
     renderScore(r.score);
     txt('visualText', r.observation);
