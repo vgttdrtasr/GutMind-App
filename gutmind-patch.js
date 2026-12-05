@@ -39,6 +39,26 @@
     '@keyframes gmBlink{0%,90%,100%{transform:scaleY(1)}94%{transform:scaleY(.08)}}',
     '@keyframes gmNom{0%,100%{transform:translateY(0)}50%{transform:translateY(2px)}}',
     '@keyframes gmHop{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}',
+    '.gm-panda-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px;margin:8px 0 2px}',
+    '.gm-panda-stage{font-size:12px;color:#B45309;font-weight:700;letter-spacing:.3px}',
+    '.gm-panda-leaves{font-size:12px;color:#166534;font-weight:700}',
+    '.gm-shop-open{padding:8px 16px;background:#003F3C;color:#fff;border:none;border-radius:20px;font-size:13px;font-weight:600;cursor:pointer;transition:all .2s}',
+    '.gm-shop-open:hover{background:#005a56}',
+    '.gm-shop{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:center;justify-content:center;padding:20px;z-index:10000}',
+    '.gm-shop-card{position:relative;background:#fff;border-radius:18px;padding:22px 18px;max-width:560px;width:100%;max-height:84vh;overflow:auto;box-shadow:0 24px 60px rgba(0,0,0,.25)}',
+    '.gm-shop-card h3{font-size:18px;color:#003F3C;margin:0 0 4px;text-align:center}',
+    '.gm-shop-sub{font-size:12.5px;color:#6B7280;text-align:center;margin:0 0 12px;line-height:1.5}',
+    '.gm-shop-balance{text-align:center;font-size:13px;font-weight:700;color:#166534;margin-bottom:14px}',
+    '.gm-shop-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}',
+    '.gm-shop-item{border:1px solid #E9E5D9;border-radius:14px;padding:12px 8px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:8px;background:#FFFCF8}',
+    '.gm-shop-preview{width:66px;height:66px}',
+    '.gm-shop-preview svg{width:100%;height:100%}',
+    '.gm-shop-name{font-size:12.5px;color:#003F3C;font-weight:600}',
+    '.gm-shop-btn{width:100%;padding:8px;border-radius:10px;border:none;background:#003F3C;color:#fff;font-size:12px;font-weight:600;cursor:pointer}',
+    '.gm-shop-btn--buy{background:#D4A373}',
+    '.gm-shop-btn--on{background:#166534}',
+    '.gm-shop-btn--locked{background:#F3F4F6;color:#9CA3AF;cursor:not-allowed}',
+    '@media(max-width:520px){.gm-shop-grid{grid-template-columns:repeat(2,1fr)}}',
     '.gm-consent{display:flex;gap:10px;align-items:flex-start;margin:14px 0 4px;font-size:12.5px;line-height:1.5;color:#6B7280;cursor:pointer}',
     '.gm-consent input{margin-top:2px;width:16px;height:16px;accent-color:#003F3C;flex:0 0 auto;cursor:pointer}',
     '.gm-consent.gm-shake{animation:gmShake .4s}',
@@ -117,8 +137,8 @@
 
   function pandaLoad() {
     var s = store.get(PANDA_KEY, null);
-    if (s && typeof s.streak === 'number') { return { lastDate: s.lastDate || null, streak: s.streak }; }
-    return { lastDate: null, streak: 0 };
+    if (s && typeof s.streak === 'number') { return { lastDate: s.lastDate || null, streak: s.streak, total: (typeof s.total === 'number' ? s.total : 0), leaves: (typeof s.leaves === 'number' ? s.leaves : 0) }; }
+    return { lastDate: null, streak: 0, total: 0, leaves: 0 };
   }
   function pandaSave(s) { store.set(PANDA_KEY, s); }
 
@@ -175,7 +195,44 @@
       "<ellipse cx=\"135\" cy=\"92\" rx=\"7\" ry=\"4\" fill=\"#ffb3c1\" opacity=\"0.6\"/>"
   };
 
-  function pandaSVG(state) {
+  var STAGE_SCALE = { infant: 0.72, teen: 0.86, adolescent: 0.95, adult: 1.0 };
+  var STAGE_NAME = { infant: 'Baby', teen: 'Young', adolescent: 'Growing up', adult: 'Grown-up' };
+
+  function pandaStage(total) {
+    total = total || 0;
+    if (total < 16) { return 'infant'; }
+    if (total < 61) { return 'teen'; }
+    if (total < 151) { return 'adolescent'; }
+    return 'adult';
+  }
+
+  var EQUIP_KEY = 'gutmind_panda_equip_v1';
+  function equipLoad() {
+    var s = store.get(EQUIP_KEY, null);
+    if (s && s.owned && s.owned.length) { return { owned: s.owned, equipped: s.equipped || null }; }
+    return { owned: [], equipped: null };
+  }
+  function equipSave(e) { store.set(EQUIP_KEY, e); }
+
+  var ACCESSORIES = {
+    bow:    { name: 'Bow', price: 10, svg: "<g class='gm-acc'><path d='M84 30 Q70 14 84 22 Z' fill='#e2607a'/><path d='M116 30 Q130 14 116 22 Z' fill='#e2607a'/><circle cx='100' cy='26' r='5' fill='#c94b63'/></g>" },
+    scarf:  { name: 'Scarf', price: 12, svg: "<g class='gm-acc'><path d='M70 118 Q100 134 130 118 L132 134 Q100 150 68 134 Z' fill='#d9a441'/><path d='M72 120 L66 156 L80 156 L82 134 Z' fill='#d9a441'/><rect x='66' y='156' width='14' height='5' rx='2' fill='#c08a2c'/></g>" },
+    beanie: { name: 'Beanie', price: 15, svg: "<g class='gm-acc'><path d='M50 52 Q50 16 100 16 Q150 16 150 52 Z' fill='#8aa87b'/><rect x='44' y='48' width='112' height='15' rx='7' fill='#6f8f63'/><circle cx='100' cy='14' r='6' fill='#8aa87b'/></g>" },
+    cap:    { name: 'Baseball Cap', price: 15, svg: "<g class='gm-acc'><path d='M52 46 Q50 20 100 20 Q150 20 148 46 Z' fill='#3a5a78'/><path d='M146 46 Q162 44 170 50 Q150 54 144 50 Z' fill='#3a5a78'/><circle cx='100' cy='22' r='3' fill='#3a5a78'/></g>" },
+    shades: { name: 'Sunglasses', price: 15, svg: "<g class='gm-acc'><rect x='58' y='72' width='30' height='20' rx='7' fill='#141416'/><rect x='112' y='72' width='30' height='20' rx='7' fill='#141416'/><path d='M88 80 Q100 74 112 80' stroke='#141416' stroke-width='4' fill='none'/><path d='M58 80 L50 75 M142 80 L150 75' stroke='#141416' stroke-width='3' fill='none'/></g>" },
+    bunny:  { name: 'Bunny Ears', price: 15, svg: "<g class='gm-acc'><ellipse cx='82' cy='16' rx='10' ry='24' fill='#f7f0e6' transform='rotate(-8 82 16)'/><ellipse cx='82' cy='16' rx='5' ry='16' fill='#ffb3c1' transform='rotate(-8 82 16)'/><ellipse cx='118' cy='16' rx='10' ry='24' fill='#f7f0e6' transform='rotate(8 118 16)'/><ellipse cx='118' cy='16' rx='5' ry='16' fill='#ffb3c1' transform='rotate(8 118 16)'/></g>" },
+    flower: { name: 'Flower Crown', price: 20, svg: "<g class='gm-acc'><circle cx='70' cy='38' r='7' fill='#f2a7b9'/><circle cx='70' cy='38' r='3' fill='#f7d06b'/><circle cx='94' cy='30' r='7' fill='#f7d06b'/><circle cx='94' cy='30' r='3' fill='#f2a7b9'/><circle cx='118' cy='30' r='7' fill='#a7c4f2'/><circle cx='118' cy='30' r='3' fill='#f7d06b'/><circle cx='138' cy='38' r='7' fill='#f2a7b9'/><circle cx='138' cy='38' r='3' fill='#f7d06b'/></g>" },
+    party:  { name: 'Party Hat', price: 10, svg: "<g class='gm-acc'><path d='M60 46 L100 2 L140 46 Z' fill='#5aa0c4'/><path d='M60 46 L100 2 L100 46 Z' fill='#f2a7b9'/><circle cx='100' cy='4' r='6' fill='#f7d06b'/><ellipse cx='100' cy='46' rx='40' ry='5' fill='#f2a7b9'/></g>" },
+    top:    { name: 'Top Hat', price: 25, svg: "<g class='gm-acc'><rect x='78' y='4' width='44' height='36' rx='3' fill='#26262a'/><ellipse cx='100' cy='40' rx='46' ry='9' fill='#26262a'/><rect x='78' y='20' width='44' height='6' fill='#d9a441'/></g>" },
+    crown:  { name: 'Crown', price: 30, svg: "<g class='gm-acc'><path d='M70 40 L76 20 L92 36 L100 14 L108 36 L124 20 L130 40 Z' fill='#e6b84c'/><rect x='68' y='40' width='64' height='8' rx='2' fill='#e6b84c'/><circle cx='100' cy='14' r='3' fill='#e6b84c'/></g>" },
+    halo:   { name: 'Halo', price: 25, svg: "<g class='gm-acc'><ellipse cx='100' cy='14' rx='28' ry='6' fill='none' stroke='#e6b84c' stroke-width='5'/></g>" },
+    santa:  { name: 'Santa Hat', price: 30, svg: "<g class='gm-acc'><path d='M52 50 L100 4 L148 50 Q148 58 100 58 Q52 58 52 50 Z' fill='#d8483f'/><rect x='46' y='50' width='108' height='13' rx='6' fill='#f7f0e6'/><circle cx='100' cy='6' r='8' fill='#f7f0e6'/></g>" },
+    witch:  { name: 'Witch Hat', price: 30, svg: "<g class='gm-acc'><ellipse cx='100' cy='52' rx='60' ry='10' fill='#26262a'/><path d='M60 50 Q66 4 100 4 Q134 4 140 50 Z' fill='#26262a'/><rect x='94' y='18' width='12' height='20' rx='2' fill='#d9a441'/></g>" },
+    cloak:  { name: 'Halloween Cloak', price: 30, svg: "<g class='gm-acc'><path d='M62 118 Q60 192 100 196 Q140 192 138 118 Q120 116 100 116 Q80 116 62 118 Z' fill='#5b3a8a'/><path d='M92 118 Q100 128 108 118 L108 132 Q100 140 92 132 Z' fill='#46306b'/></g>" },
+    horns:  { name: 'Devil Horns', price: 30, svg: "<g class='gm-acc'><path d='M74 34 Q66 10 82 8 Q76 24 84 30 Z' fill='#d8483f'/><path d='M126 34 Q134 10 118 8 Q124 24 116 30 Z' fill='#d8483f'/></g>" }
+  };
+
+  function pandaSVG(state, total, accKey) {
     var base = "" +
       "<ellipse cx=\"100\" cy=\"165\" rx=\"55\" ry=\"32\" fill=\"#1c1c1e\"/>" +
       "<ellipse cx=\"55\" cy=\"150\" rx=\"16\" ry=\"20\" fill=\"#1c1c1e\" transform=\"rotate(20 55 150)\"/>" +
@@ -192,8 +249,13 @@
       "<ellipse cx=\"120\" cy=\"82\" rx=\"14\" ry=\"17\" fill=\"#1c1c1e\" transform=\"rotate(12 120 82)\"/>" +
       "<ellipse cx=\"100\" cy=\"95\" rx=\"6.5\" ry=\"4.5\" fill=\"#1c1c1e\"/>";
     var face = PANDA_FACES[state] || PANDA_FACES.new;
+    var acc = (accKey && ACCESSORIES[accKey]) ? ACCESSORIES[accKey].svg : "";
+    var sc = STAGE_SCALE[pandaStage(total)] || 1;
     return "<svg viewBox=\"0 0 200 200\" role=\"img\" aria-label=\"Panda\">" +
-      "<g class=\"gm-panda-body\">" + base + face + "</g>" +
+      "<g transform=\"translate(100 100) scale(" + sc + ") translate(-100 -100)\">" +
+        "<g class=\"gm-panda-body\">" + base + face + "</g>" +
+        acc +
+      "</g>" +
     "</svg>";
   }
 
@@ -202,9 +264,13 @@
     var look = PANDA_LOOK[st.key];
     var mood = $("pandaMood");
     if (mood) {
-      mood.innerHTML = pandaSVG(st.key) + "<span class=\"gm-panda-label\">" + look.label + "</span>";
+      mood.innerHTML = pandaSVG(st.key, st.state.total, (equipLoad() || {}).equipped) + "<span class=\"gm-panda-label\">" + look.label + "</span>";
       mood.setAttribute("data-state", st.key);
     }
+    var stageEl = $("gmPandaStage");
+    if (stageEl) { stageEl.textContent = STAGE_NAME[pandaStage(st.state.total)] + " Panda · Day " + (st.state.total || 0); }
+    var leavesEl = $("gmPandaLeaves");
+    if (leavesEl) { leavesEl.textContent = "🍃 " + (st.state.leaves || 0); }
     txt("streakBadge", "\u{1F525} " + st.state.streak + " Day Streak");
     var btn = $("checkInBtn");
     if (btn && btn.dataset.busy !== "1") {
@@ -251,7 +317,7 @@
       var prev = pandaLoad();
       var today = todayKey();
       var gap = prev.lastDate ? gapDays(prev.lastDate, today) : null;
-      var next = { lastDate: today, streak: gap === 1 ? prev.streak + 1 : 1 };
+      var next = { lastDate: today, streak: gap === 1 ? prev.streak + 1 : 1, total: (prev.total || 0) + 1, leaves: (prev.leaves || 0) + 5 };
       pandaSave(next);
       if (btn) { btn.dataset.busy = "0"; }
       if (mood) { mood.classList.remove("gm-panda--eating"); mood.classList.add("gm-panda--excited"); }
@@ -641,7 +707,100 @@
       var badge = $('streakBadge');
       tracker.insertBefore(mood, badge || tracker.firstChild);
     }
+    if (!$('gmPandaBar')) {
+      var bar = document.createElement('div');
+      bar.id = 'gmPandaBar';
+      bar.className = 'gm-panda-bar';
+      bar.innerHTML = '<span class="gm-panda-stage" id="gmPandaStage"></span>' +
+        '<span class="gm-panda-leaves" id="gmPandaLeaves"></span>' +
+        '<button type="button" class="gm-shop-open" id="gmShopOpen">🎁 Dress Panda</button>';
+      var moodEl = $('pandaMood');
+      if (moodEl && moodEl.parentNode) { moodEl.parentNode.insertBefore(bar, moodEl.nextSibling); }
+      var shopBtn = $('gmShopOpen');
+      if (shopBtn) { shopBtn.addEventListener('click', openShop); }
+    }
     pandaRender();
+  }
+
+  function leafBalance() { return pandaLoad().leaves || 0; }
+
+  function openShop() {
+    buildShop();
+    renderShop();
+    var m = $('gmShopModal');
+    if (m) { m.style.display = 'flex'; }
+  }
+
+  function buildShop() {
+    if ($('gmShopModal')) { return; }
+    var m = document.createElement('div');
+    m.id = 'gmShopModal';
+    m.className = 'gm-shop';
+    m.innerHTML = '<div class="gm-shop-card">' +
+      '<button type="button" class="gm-modal-close" id="gmShopClose" aria-label="Close">&times;</button>' +
+      '<h3>Panda Shop</h3>' +
+      '<p class="gm-shop-sub">Dress Panda in something cute. Spend the bamboo leaves you earn from daily check-ins.</p>' +
+      '<div class="gm-shop-balance" id="gmShopBalance"></div>' +
+      '<div class="gm-shop-grid" id="gmShopGrid"></div>' +
+      '</div>';
+    document.body.appendChild(m);
+    m.addEventListener('click', function (e) { if (e.target === m) { m.style.display = 'none'; } });
+    var c = $('gmShopClose');
+    if (c) { c.addEventListener('click', function () { m.style.display = 'none'; }); }
+  }
+
+  function renderShop() {
+    var eq = equipLoad();
+    var bal = leafBalance();
+    var balEl = $('gmShopBalance');
+    if (balEl) { balEl.textContent = '🍃 ' + bal + ' bamboo leaves'; }
+    var grid = $('gmShopGrid');
+    if (!grid) { return; }
+    var html = '';
+    Object.keys(ACCESSORIES).forEach(function (k) {
+      var a = ACCESSORIES[k];
+      var owned = eq.owned.indexOf(k) >= 0;
+      var equipped = eq.equipped === k;
+      var canAfford = bal >= a.price;
+      var btn;
+      if (equipped) { btn = '<button type="button" class="gm-shop-btn gm-shop-btn--on" data-k="' + k + '">Wearing</button>'; }
+      else if (owned) { btn = '<button type="button" class="gm-shop-btn" data-k="' + k + '">Wear</button>'; }
+      else if (canAfford) { btn = '<button type="button" class="gm-shop-btn gm-shop-btn--buy" data-k="' + k + '">Buy · 🍃' + a.price + '</button>'; }
+      else { btn = '<button type="button" class="gm-shop-btn gm-shop-btn--locked" data-k="' + k + '">🍃 ' + a.price + '</button>'; }
+      html += '<div class="gm-shop-item" data-k="' + k + '">' +
+        '<div class="gm-shop-preview">' + pandaSVG('healthy', 200, k) + '</div>' +
+        '<div class="gm-shop-name">' + a.name + '</div>' +
+        btn +
+        '</div>';
+    });
+    grid.innerHTML = html;
+  }
+
+  function buyAccessory(k) {
+    var a = ACCESSORIES[k];
+    if (!a) { return; }
+    var eq = equipLoad();
+    if (eq.owned.indexOf(k) >= 0) { return; }
+    var p = pandaLoad();
+    if ((p.leaves || 0) < a.price) { showToast('Not enough bamboo leaves yet. Keep checking in!'); return; }
+    p.leaves = (p.leaves || 0) - a.price;
+    pandaSave(p);
+    eq.owned.push(k);
+    eq.equipped = k;
+    equipSave(eq);
+    pandaRender();
+    renderShop();
+    showToast(a.name + ' unlocked and worn!');
+  }
+
+  function wearAccessory(k) {
+    var eq = equipLoad();
+    if (eq.owned.indexOf(k) < 0) { return; }
+    eq.equipped = k;
+    equipSave(eq);
+    pandaRender();
+    renderShop();
+    showToast('Panda is wearing the ' + ACCESSORIES[k].name + '!');
   }
 
   function buildConsent() {
@@ -794,6 +953,19 @@
       var t = e.target;
       while (t && t !== document) {
         if (t.classList && t.classList.contains('gm-plan')) { startCheckout(t.getAttribute('data-plan')); return; }
+        t = t.parentNode;
+      }
+    });
+
+    document.addEventListener('click', function (e) {
+      var t = e.target;
+      while (t && t !== document) {
+        if (t.classList && t.classList.contains('gm-shop-btn')) {
+          var k = t.getAttribute('data-k');
+          var eq = equipLoad();
+          if (eq.owned.indexOf(k) >= 0) { wearAccessory(k); } else { buyAccessory(k); }
+          return;
+        }
         t = t.parentNode;
       }
     });
