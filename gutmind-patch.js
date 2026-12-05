@@ -246,6 +246,8 @@
           softCleanCopy();
           finalizeSkippedPhoto();
           applyPaywall();
+          markReportView();
+          ensureBackButton();
           scrollReport();
         });
       });
@@ -324,6 +326,7 @@
     applyPaywall();
     updateAskCounter();
     finalizeSkippedPhoto();
+    markReportView();
     ensureBackButton();
     scrollReport();
   }
@@ -331,6 +334,21 @@
   function scrollReport() {
     var box = $('resultSection');
     if (box && box.scrollIntoView) { box.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+  }
+
+  function markReportView() {
+    if (IN_REPORT) { return; }
+    IN_REPORT = true;
+    try { window.history.pushState({ gmView: 'report' }, ''); } catch (e) {}
+  }
+
+  function backToCheckin() {
+    IN_REPORT = false;
+    var mw = $('mainWorkspace');
+    if (mw) { mw.style.display = ''; }
+    var rs = $('resultSection');
+    if (rs) { rs.style.display = 'none'; }
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
   function ensureBackButton() {
@@ -342,11 +360,7 @@
     btn.id = 'gmBackTop';
     btn.className = 'gm-back-top';
     btn.textContent = '\u2190 Back to check-in';
-    btn.addEventListener('click', function () {
-      var mw = $('mainWorkspace');
-      if (mw) { mw.style.display = ''; mw.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
-      else { window.scrollTo({ top: 0, behavior: 'smooth' }); }
-    });
+    btn.addEventListener('click', backToCheckin);
     box.insertBefore(btn, box.firstChild);
   }
 
@@ -407,6 +421,7 @@
   var ASK_LIMIT = 2;
   var ASK_CLOUD_REMAINING = null;
   var LAST_REPORT = null; // { stress, gut, goal, pattern, summary }
+  var IN_REPORT = false;
   var CANNED = [
     'Think of it as a nudge rather than a rule: warm, cooked food and a five-minute walk after meals tend to sit easier than cold drinks and long sitting.',
     'Your report hints at a busy mind and a slow gut. Try two minutes of slow breathing (in for four, out for six) right before lunch \u2014 smallest useful experiment.',
@@ -715,6 +730,10 @@
     document.addEventListener('gm:auth', function () {
       fetchAskQuota();
       pandaRender();
+    });
+
+    window.addEventListener('popstate', function () {
+      if (IN_REPORT) { backToCheckin(); }
     });
 
     fetchAskQuota();
