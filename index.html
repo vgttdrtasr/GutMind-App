@@ -216,8 +216,8 @@
         .user-details h4 { font-size: 14px; margin-bottom: 2px; }
         .user-details p { font-size: 12px; color: var(--text-light); }
         /* 每日打卡 */
-        .daily-tracker { background: var(--card-bg); padding: 14px 12px; border-radius: 18px; border: 1px solid var(--border-color); box-shadow: 0 10px 30px rgba(0,0,0,0.02); text-align: center; margin-top: 24px; }
-        .streak-badge { display: inline-block; background: #FFF3E0; color: #E65100; padding: 4px 12px; border-radius: 20px; font-weight: bold; font-size: 13px; margin-bottom: 8px;}
+        .daily-tracker { background: var(--card-bg); padding: 10px 14px; border-radius: 14px; border: 1px solid var(--border-color); box-shadow: 0 6px 18px rgba(0,0,0,0.03); display: flex; align-items: center; justify-content: center; gap: 12px; flex-wrap: wrap; margin-top: 20px; }
+        .streak-badge { display: inline-block; background: #FFF3E0; color: #E65100; padding: 3px 10px; border-radius: 20px; font-weight: bold; font-size: 12px; margin: 0; }
         /* 科普区 */
         .insights-section { margin-top: 30px; padding-top: 40px; border-top: 1px solid var(--border-color); }
         .insights-title { text-align: center; font-size: 28px; font-weight: 700; margin-bottom: 10px; }
@@ -245,11 +245,7 @@
             <h1>GutMind AI <span class="beta-badge">Beta</span></h1>
             <p>Ancient Eastern Wisdom. Modern AI Analysis.</p>
         </div>
-        <div class="daily-tracker">
-            <div class="streak-badge" id="streakBadge">🔥 0 Day Streak</div>
-            <h3 style="font-size: 18px; color: var(--text-dark); margin-bottom: 10px;">Daily Wellness Check-in</h3>
-            <button class="btn-analyze pulse-btn" style="max-width: 300px; margin: 0 auto;" onclick="dailyCheckIn()">Start Daily Check-in</button>
-        </div>
+        
         <div class="main-workspace" id="mainWorkspace" style="justify-content:center;">
             <div class="form-section" style="max-width:560px;width:100%;margin:0 auto;">
                 <div class="form-title">Holistic Health Check</div>
@@ -329,6 +325,11 @@
                 </div>
                 <button class="btn-analyze pulse-btn" onclick="startAnalysis()">Analyze with AI</button>
             </div>
+        </div>
+        <div class="daily-tracker">
+            <div class="streak-badge" id="streakBadge">🔥 0 Day Streak</div>
+            <h3 style="display:none;">Daily Wellness Check-in</h3>
+            <button class="btn-analyze pulse-btn" style="max-width: 300px; margin: 0 auto;" onclick="dailyCheckIn()">Start Daily Check-in</button>
         </div>
 <div class="result-section" id="resultSection">
             <div class="report-header">
