@@ -84,7 +84,7 @@
     '.gm-share-modal{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;align-items:center;justify-content:center;padding:20px;z-index:10000}',
     '.gm-share-modal img{max-width:90vw;max-height:64vh;border-radius:14px;box-shadow:0 20px 50px rgba(0,0,0,.35)}',
     '.gm-share-actions{display:flex;gap:10px;justify-content:center;margin-top:14px}',
-    '.gm-view-report .main-workspace,.gm-view-report .daily-tracker,.gm-view-report .testimonials-section,.gm-view-report .insights-section{display:none !important}',
+    '.gm-view-report .main-workspace{display:none !important}',
     '.gm-section{background:#fff;border:1px solid #E9E5D9;border-radius:12px;padding:12px 14px;margin-bottom:10px;text-align:left}',
     '.gm-section-title{display:flex;align-items:center;gap:7px;font-size:10.5px;font-weight:700;color:#B45309;letter-spacing:.8px;text-transform:uppercase;margin-bottom:8px}',
     '.gm-section-icon{font-size:15px;line-height:1}',
