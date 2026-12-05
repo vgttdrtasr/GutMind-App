@@ -659,16 +659,7 @@
             if (m) { m.style.display = 'none'; }
         }
         // 动态获取十二时辰
-        function updateOrganClock() {
-            const hour = new Date().getHours();
-            let clockText = "";
-            if (hour >= 7 && hour < 9) clockText = "辰时 (7-9 AM): Stomach meridian is active. Eat a warm breakfast.";
-            else if (hour >= 11 && hour < 13) clockText = "午时 (11 AM-1 PM): Heart meridian is active. Take a 15-min power nap.";
-            else if (hour >= 23 || hour < 1) clockText = "子时 (11 PM-1 AM): Liver is detoxing. Put down your phone and sleep.";
-            else clockText = "Maintain your flow. Balance your Yin and Yang today.";
-            document.getElementById('organClock').innerText = "⏱️ " + clockText;
-        }
-        updateOrganClock();
+
 
         // ---- 轻量 toast（复用补丁的 gmToast 元素与样式）----
         function toast(msg) {
@@ -824,45 +815,7 @@
             document.getElementById('swapText').innerText = data.swap;
         }
         function dailyCheckIn() {
-            const qi = Math.floor(Math.random() * 36) + 60;
-            const spleen = Math.floor(Math.random() * 36) + 60;
-            const emotion = Math.floor(Math.random() * 36) + 60;
-            const board = document.getElementById('dailyScoreBoard');
-            board.style.opacity = '1';
-            document.getElementById('scoreQi').style.color = '#2E7D32';
-            document.getElementById('scoreSpleen').style.color = 'var(--accent-gold)';
-            document.getElementById('scoreEmotion').style.color = 'var(--warning-red)';
-            document.getElementById('scoreQi').innerText = qi;
-            document.getElementById('scoreSpleen').innerText = spleen;
-            document.getElementById('scoreEmotion').innerText = emotion;
-            currentStreak++;
-            document.getElementById('streakBadge').innerText = `🔥 ${currentStreak} Day Streak`;
-            const habits = [
-                "Drink a cup of warm water before coffee.",
-                "Take a 5-minute walk after lunch.",
-                "Do 3 minutes of deep abdominal breathing.",
-                "Eat a warm, cooked breakfast (like oatmeal)."
-            ];
-            document.getElementById('microHabit').innerText = "Tomorrow's Micro-habit: " + randomPick(habits);
-            const adviceBox = document.getElementById('dailyAdvice');
-            adviceBox.style.display = 'block';
-            const lowEmotion = ["⚠️ <b>Notice:</b> Liver Qi Stagnation. Chronic stress tangles the smooth flow of Qi. Breathe deeply.", "⚠️ <b>Alert:</b> Overthinking detected. Stand up and massage the 'Tai Chong' point."];
-            const lowSpleen = ["⚠️ <b>Attention:</b> Spleen energy sluggish. Avoid cold drinks. Eat something warm.", "⚠️ <b>Warning:</b> Dampness accumulating. Avoid dairy and sugar today. Walk after meals."];
-            const highScore = ["🌿 <b>Excellent!</b> Qi is flowing smoothly. Keep up the good habits!", "✨ <b>Great job!</b> Yin and Yang are balanced. Perfect time for deep work."];
-            const midScore = ["🍃 <b>Stable:</b> Maintaining balance. Remember to take breaks.", "💧 <b>Maintaining:</b> Add Goji berries to your tea today for a Qi boost."];
-            if (emotion < 70) {
-                adviceBox.innerHTML = randomPick(lowEmotion);
-                adviceBox.style.borderLeft = "4px solid #E57373";
-            } else if (spleen < 70) {
-                adviceBox.innerHTML = randomPick(lowSpleen);
-                adviceBox.style.borderLeft = "4px solid var(--accent-gold)";
-            } else if (qi > 85 && spleen > 80 && emotion > 80) {
-                adviceBox.innerHTML = randomPick(highScore);
-                adviceBox.style.borderLeft = "4px solid #2E7D32";
-            } else {
-                adviceBox.innerHTML = randomPick(midScore);
-                adviceBox.style.borderLeft = "4px solid var(--text-dark)";
-            }
+            // 旧的每日评分系统已移除，签到由熊猫系统负责
         }
     </script>
     <script src="gutmind-auth.js"></script>
