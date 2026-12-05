@@ -26,9 +26,19 @@
   var CSS = [
     '.gm-toast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,16px);background:#003F3C;color:#fff;padding:14px 22px;border-radius:14px;font-size:14px;line-height:1.5;max-width:min(90vw,460px);text-align:center;box-shadow:0 14px 34px rgba(0,63,60,.28);opacity:0;pointer-events:none;transition:all .32s ease;z-index:9999}',
     '.gm-toast.gm-toast--show{opacity:1;transform:translate(-50%,0)}',
-    '.gm-panda{font-size:15px;margin:0 0 10px;color:#003F3C;font-weight:600;letter-spacing:.2px}',
-    '.gm-panda[data-state="hungry"]{color:#B45309}',
-    '.gm-panda[data-state="full"]{color:#6B7280;font-weight:500}',
+    '.gm-panda{display:flex;flex-direction:column;align-items:center;gap:8px;margin:0 0 14px}',
+    '.gm-panda svg{width:158px;height:158px;display:block;overflow:visible}',
+    '.gm-panda .gm-panda-body{animation:gmBreathe 3.2s ease-in-out infinite}',
+    '.gm-panda .gm-panda-blink{animation:gmBlink 4.4s infinite;transform-box:fill-box;transform-origin:center}',
+    '.gm-panda .gm-panda-label{font-size:13.5px;color:#003F3C;font-weight:600;letter-spacing:.2px;text-align:center;line-height:1.45}',
+    '.gm-panda[data-state="hungry"] .gm-panda-label{color:#B45309}',
+    '.gm-panda[data-state="full"] .gm-panda-label{color:#6B7280;font-weight:500}',
+    '.gm-panda--eating .gm-panda-body{animation:gmNom .4s ease-in-out infinite}',
+    '.gm-panda--excited .gm-panda-body{animation:gmHop .55s ease-in-out infinite}',
+    '@keyframes gmBreathe{0%,100%{transform:translateY(0)}50%{transform:translateY(-2.5px)}}',
+    '@keyframes gmBlink{0%,90%,100%{transform:scaleY(1)}94%{transform:scaleY(.08)}}',
+    '@keyframes gmNom{0%,100%{transform:translateY(0)}50%{transform:translateY(2px)}}',
+    '@keyframes gmHop{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}',
     '.gm-consent{display:flex;gap:10px;align-items:flex-start;margin:14px 0 4px;font-size:12.5px;line-height:1.5;color:#6B7280;cursor:pointer}',
     '.gm-consent input{margin-top:2px;width:16px;height:16px;accent-color:#003F3C;flex:0 0 auto;cursor:pointer}',
     '.gm-consent.gm-shake{animation:gmShake .4s}',
@@ -122,24 +132,86 @@
   }
 
   var PANDA_LOOK = {
-    new:     { emoji: '\u{1F43C}\u{1F38B}', label: 'A panda is waiting for its first bamboo.', btn: 'Feed the Panda \u{1F38B}', off: false },
-    healthy: { emoji: '\u{1F43C}\u{1F49A}', label: 'Your panda is fed and happy.', btn: 'Feed the Panda \u{1F38B}', off: false },
-    hungry:  { emoji: '\u{1F43C}\u{1F622}', label: 'Your panda is hungry \u2014 you skipped a day.', btn: 'Feed the Panda \u{1F38B}', off: false },
-    full:    { emoji: '\u{1F43C}\u{1F4A4}', label: 'Panda is full today! \u{1F43C}\u{1F38B}', btn: 'Panda is full today! \u{1F43C}\u{1F38B}', off: true }
+    new:     { label: "Hi, I\u2019m your Panda! Feed me my first bamboo and I\u2019ll keep you company every day.", btn: "Feed the Panda \u{1F38B}", off: false },
+    healthy: { label: "You came back! I missed you a little.", btn: "Feed the Panda \u{1F38B}", off: false },
+    hungry:  { label: "I got a little hungry waiting\u2026 come feed me?", btn: "Feed the Panda \u{1F38B}", off: false },
+    full:    { label: "I\u2019m full and cozy. See you tomorrow!", btn: "Panda is full today! \u{1F38B}", off: true }
   };
+
+  var PANDA_FACES = {
+    new: "" +
+      "<g class=\"gm-panda-blink\">" +
+        "<circle cx=\"80\" cy=\"82\" r=\"5.5\" fill=\"#fff\"/>" +
+        "<circle cx=\"80\" cy=\"82\" r=\"3.2\" fill=\"#1c1c1e\"/>" +
+        "<circle cx=\"81.5\" cy=\"80.5\" r=\"1.2\" fill=\"#fff\"/>" +
+        "<circle cx=\"120\" cy=\"82\" r=\"5.5\" fill=\"#fff\"/>" +
+        "<circle cx=\"120\" cy=\"82\" r=\"3.2\" fill=\"#1c1c1e\"/>" +
+        "<circle cx=\"121.5\" cy=\"80.5\" r=\"1.2\" fill=\"#fff\"/>" +
+      "</g>" +
+      "<ellipse cx=\"100\" cy=\"104\" rx=\"3.5\" ry=\"4\" fill=\"#1c1c1e\"/>",
+    healthy: "" +
+      "<g class=\"gm-panda-blink\" fill=\"none\" stroke=\"#1c1c1e\" stroke-width=\"2.5\" stroke-linecap=\"round\">" +
+        "<path d=\"M72 80 Q80 73 88 80\"/>" +
+        "<path d=\"M112 80 Q120 73 128 80\"/>" +
+      "</g>" +
+      "<path d=\"M90 102 Q100 110 110 102\" stroke=\"#1c1c1e\" stroke-width=\"2.5\" fill=\"none\" stroke-linecap=\"round\"/>" +
+      "<ellipse cx=\"65\" cy=\"92\" rx=\"7\" ry=\"4\" fill=\"#ffb3c1\" opacity=\"0.55\"/>" +
+      "<ellipse cx=\"135\" cy=\"92\" rx=\"7\" ry=\"4\" fill=\"#ffb3c1\" opacity=\"0.55\"/>",
+    hungry: "" +
+      "<g class=\"gm-panda-blink\" fill=\"none\" stroke=\"#1c1c1e\" stroke-width=\"2.5\" stroke-linecap=\"round\">" +
+        "<path d=\"M73 77 Q80 82 87 80\"/>" +
+        "<path d=\"M113 80 Q120 82 127 77\"/>" +
+      "</g>" +
+      "<path d=\"M90 85 Q92 91 90 93 Q88 91 90 85\" fill=\"#9ecbf0\"/>" +
+      "<path d=\"M91 108 Q100 100 109 108\" stroke=\"#1c1c1e\" stroke-width=\"2.5\" fill=\"none\" stroke-linecap=\"round\"/>",
+    full: "" +
+      "<g fill=\"none\" stroke=\"#1c1c1e\" stroke-width=\"2.5\" stroke-linecap=\"round\">" +
+        "<path d=\"M73 82 Q80 86 87 82\"/>" +
+        "<path d=\"M113 82 Q120 86 127 82\"/>" +
+      "</g>" +
+      "<path d=\"M90 102 Q100 110 110 102\" stroke=\"#1c1c1e\" stroke-width=\"2.5\" fill=\"none\" stroke-linecap=\"round\"/>" +
+      "<path d=\"M96 103 Q100 107 104 103\" fill=\"#ff8a9e\"/>" +
+      "<ellipse cx=\"65\" cy=\"92\" rx=\"7\" ry=\"4\" fill=\"#ffb3c1\" opacity=\"0.6\"/>" +
+      "<ellipse cx=\"135\" cy=\"92\" rx=\"7\" ry=\"4\" fill=\"#ffb3c1\" opacity=\"0.6\"/>"
+  };
+
+  function pandaSVG(state) {
+    var base = "" +
+      "<ellipse cx=\"100\" cy=\"165\" rx=\"55\" ry=\"32\" fill=\"#1c1c1e\"/>" +
+      "<ellipse cx=\"55\" cy=\"150\" rx=\"16\" ry=\"20\" fill=\"#1c1c1e\" transform=\"rotate(20 55 150)\"/>" +
+      "<ellipse cx=\"145\" cy=\"150\" rx=\"16\" ry=\"20\" fill=\"#1c1c1e\" transform=\"rotate(-20 145 150)\"/>" +
+      "<ellipse cx=\"72\" cy=\"189\" rx=\"18\" ry=\"10\" fill=\"#1c1c1e\"/>" +
+      "<ellipse cx=\"128\" cy=\"189\" rx=\"18\" ry=\"10\" fill=\"#1c1c1e\"/>" +
+      "<ellipse cx=\"100\" cy=\"158\" rx=\"40\" ry=\"25\" fill=\"#f7f7f7\"/>" +
+      "<circle cx=\"57\" cy=\"38\" r=\"17\" fill=\"#1c1c1e\"/>" +
+      "<circle cx=\"143\" cy=\"38\" r=\"17\" fill=\"#1c1c1e\"/>" +
+      "<circle cx=\"57\" cy=\"38\" r=\"9\" fill=\"#414146\"/>" +
+      "<circle cx=\"143\" cy=\"38\" r=\"9\" fill=\"#414146\"/>" +
+      "<circle cx=\"100\" cy=\"80\" r=\"50\" fill=\"#ffffff\"/>" +
+      "<ellipse cx=\"80\" cy=\"82\" rx=\"14\" ry=\"17\" fill=\"#1c1c1e\" transform=\"rotate(-12 80 82)\"/>" +
+      "<ellipse cx=\"120\" cy=\"82\" rx=\"14\" ry=\"17\" fill=\"#1c1c1e\" transform=\"rotate(12 120 82)\"/>" +
+      "<ellipse cx=\"100\" cy=\"95\" rx=\"6.5\" ry=\"4.5\" fill=\"#1c1c1e\"/>";
+    var face = PANDA_FACES[state] || PANDA_FACES.new;
+    return "<svg viewBox=\"0 0 200 200\" role=\"img\" aria-label=\"Panda\">" +
+      "<g class=\"gm-panda-body\">" + base + face + "</g>" +
+    "</svg>";
+  }
 
   function pandaRender() {
     var st = pandaStatus();
     var look = PANDA_LOOK[st.key];
-    var mood = $('pandaMood');
-    if (mood) { mood.textContent = look.emoji + ' ' + look.label; mood.setAttribute('data-state', st.key); }
-    txt('streakBadge', '\u{1F525} ' + st.state.streak + ' Day Streak');
-    var btn = $('checkInBtn');
-    if (btn && btn.dataset.busy !== '1') {
+    var mood = $("pandaMood");
+    if (mood) {
+      mood.innerHTML = pandaSVG(st.key) + "<span class=\"gm-panda-label\">" + look.label + "</span>";
+      mood.setAttribute("data-state", st.key);
+    }
+    txt("streakBadge", "\u{1F525} " + st.state.streak + " Day Streak");
+    var btn = $("checkInBtn");
+    if (btn && btn.dataset.busy !== "1") {
       btn.disabled = look.off;
       btn.textContent = look.btn;
-      btn.classList.toggle('is-disabled', look.off);
-      if (look.off) { btn.classList.remove('pulse-btn'); } else { btn.classList.add('pulse-btn'); }
+      btn.classList.toggle("is-disabled", look.off);
+      if (look.off) { btn.classList.remove("pulse-btn"); } else { btn.classList.add("pulse-btn"); }
     }
   }
 
@@ -168,23 +240,27 @@
   }
 
   function checkInWithPanda() {
-    var btn = $('checkInBtn');
+    var btn = $("checkInBtn");
+    var mood = $("pandaMood");
     var st = pandaStatus();
-    if (st.key === 'full') { pandaRender(); showToast('Panda is full today! \u{1F43C}\u{1F38B} Come back tomorrow.'); return; }
-    if (btn && btn.dataset.busy === '1') { return; }
-    if (btn) { btn.dataset.busy = '1'; btn.disabled = true; btn.textContent = 'Feeding Panda... \u{1F43C}'; }
+    if (st.key === "full") { pandaRender(); showToast("Panda is full today! Come back tomorrow."); return; }
+    if (btn && btn.dataset.busy === "1") { return; }
+    if (btn) { btn.dataset.busy = "1"; btn.disabled = true; btn.textContent = "Feeding Panda\u2026"; }
+    if (mood) { mood.classList.add("gm-panda--eating"); }
     setTimeout(function () {
       var prev = pandaLoad();
       var today = todayKey();
       var gap = prev.lastDate ? gapDays(prev.lastDate, today) : null;
       var next = { lastDate: today, streak: gap === 1 ? prev.streak + 1 : 1 };
       pandaSave(next);
-      if (btn) { btn.dataset.busy = '0'; }
+      if (btn) { btn.dataset.busy = "0"; }
+      if (mood) { mood.classList.remove("gm-panda--eating"); mood.classList.add("gm-panda--excited"); }
       pandaRender();
-      if (typeof window.dailyCheckIn === 'function') { window.dailyCheckIn(); }
+      if (typeof window.dailyCheckIn === "function") { window.dailyCheckIn(); }
       pandaRender();
       syncCheckInCloud(next);
-      showToast('Your Panda says: Great job! Qi is balanced. \u{1F525} ' + next.streak + ' day streak.');
+      showToast("Your Panda says: Great job! Qi is balanced. " + next.streak + " day streak.");
+      setTimeout(function () { if (mood) { mood.classList.remove("gm-panda--excited"); } }, 1400);
     }, 900);
   }
 
