@@ -216,7 +216,9 @@
     var payload = {
       stress_level: fieldValue('stress-level', 'stressLevel'),
       gut_condition: fieldValue('gut-condition', 'gutCondition'),
-      health_goal: fieldValue('health-goal', 'healthGoal')
+      health_goal: fieldValue('health-goal', 'healthGoal'),
+      under_eye: fieldValue('under-eye', 'underEye'),
+      tongue: fieldValue('tongue', 'tongue')
     };
     LAST_REPORT = { stress: payload.stress_level || '', gut: payload.gut_condition || '', goal: payload.health_goal || '', pattern: '', summary: '' };
     showLoading();

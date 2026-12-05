@@ -67,11 +67,27 @@ function describe(key) {
   return SIGNAL_MAP[String(key).toLowerCase()] || String(key).slice(0, 40);
 }
 
+var EYE_MAP = {
+  light: 'light bluish under-eye circles',
+  purple: 'purple-blue, more noticeable under-eye circles',
+  dark: 'dark brown, pronounced under-eye circles',
+  not_sure: 'not reported'
+};
+var TONGUE_MAP = {
+  pink: 'a pale pink tongue with a thin white coat',
+  pale: 'a pale, puffy tongue',
+  red: 'a red tongue tip or red body',
+  thick: 'a thick white or yellow tongue coat',
+  not_sure: 'not reported'
+};
+
 function buildUserMessage(body) {
   return [
     'Stress level: ' + describe(body.stress_level),
     'Gut comfort: ' + describe(body.gut_condition),
     'Primary wellness goal: ' + describe(body.health_goal),
+    'Under-eye circles: ' + (EYE_MAP[String(body.under_eye || '').toLowerCase()] || 'not reported'),
+    'Tongue color & coating: ' + (TONGUE_MAP[String(body.tongue || '').toLowerCase()] || 'not reported'),
     '',
     'Write the JSON now.'
   ].join('\n');

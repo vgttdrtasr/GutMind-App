@@ -253,7 +253,7 @@
         </div>
         <div class="main-workspace" id="mainWorkspace">
             <div class="scan-section">
-                <div class="camera-placeholder">
+                <div class="camera-placeholder" id="cameraPlaceholder" onclick="openCamera()" style="cursor:pointer;">
                     <svg viewBox="0 0 24 24"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path><circle cx="12" cy="13" r="4"></circle></svg>
                     <span>Tap to enable camera.<br>Center face & tongue.</span>
                 </div>
@@ -287,6 +287,25 @@
                         <option value="skin">Clear Skin & Glow</option>
                         <option value="sleep">Deep Sleep & Calm Mind</option>
                         <option value="energy">Boost Daily Energy</option>
+                    </select>
+                </div>
+                <div class="question-group" id="underEyeGroup" style="display:none;">
+                    <label>Under your eyes — what do you notice today?</label>
+                    <select id="underEye">
+                        <option value="not_sure">Not sure / barely visible</option>
+                        <option value="light">Light bluish — mild</option>
+                        <option value="purple">Purple-blue — noticeable</option>
+                        <option value="dark">Dark brown — pronounced</option>
+                    </select>
+                </div>
+                <div class="question-group" id="tongueGroup" style="display:none;">
+                    <label>And your tongue — quick look in a mirror?</label>
+                    <select id="tongue">
+                        <option value="not_sure">Not sure</option>
+                        <option value="pink">Pale pink, thin white coat</option>
+                        <option value="pale">Pale / puffy</option>
+                        <option value="red">Red tip or red body</option>
+                        <option value="thick">Thick white or yellow coat</option>
                     </select>
                 </div>
                 <button class="btn-analyze pulse-btn" onclick="startAnalysis()">Analyze with AI</button>
@@ -533,13 +552,90 @@
     <script>
         const randomPick = (arr) => arr[Math.floor(Math.random() * arr.length)];
         let currentStreak = 0;
-        function skipPhoto() {
+        let cameraStream = null;
+        let capturedPhoto = null;
+
+        // 进入"回答问题"模式：隐藏摄像头栏、居中问卷、显示两个自评细节
+        function enterQuestionMode() {
             const scan = document.querySelector('.scan-section');
             const ws = document.getElementById('mainWorkspace');
             if (scan) { scan.style.display = 'none'; }
             if (ws) { ws.classList.add('workspace-single'); }
+            const eye = document.getElementById('underEyeGroup');
+            const tongue = document.getElementById('tongueGroup');
+            if (eye) { eye.style.display = 'block'; }
+            if (tongue) { tongue.style.display = 'block'; }
             window.__GM_SKIPPED_PHOTO = true;
             try { localStorage.setItem('gutmind_skipped_photo', '1'); } catch (e) {}
+        }
+
+        function skipPhoto() { enterQuestionMode(); }
+
+        // ---- 摄像头：本地处理，绝不上传 ----
+        async function openCamera() {
+            if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+                enterQuestionMode();
+                toast('Camera not available — no problem, answer a few questions instead.');
+                return;
+            }
+            try {
+                cameraStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user', width: { ideal: 720 } }, audio: false });
+                buildCameraModal();
+                const modal = document.getElementById('cameraModal');
+                const video = document.getElementById('cameraVideo');
+                video.srcObject = cameraStream;
+                modal.style.display = 'flex';
+                document.getElementById('cameraHint').textContent = 'Center your face, then stick out your tongue. Tap capture.';
+                document.getElementById('captureBtn').textContent = 'Capture';
+            } catch (e) {
+                enterQuestionMode();
+                toast('Camera access denied — no problem, answer a few questions instead.');
+            }
+        }
+
+        function buildCameraModal() {
+            if (document.getElementById('cameraModal')) { return; }
+            var m = document.createElement('div');
+            m.id = 'cameraModal';
+            m.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.88);z-index:10002;display:none;flex-direction:column;align-items:center;justify-content:center;padding:20px;';
+            m.innerHTML =
+                '<div style="position:relative;max-width:520px;width:100%;text-align:center;">' +
+                '<button onclick="closeCamera()" aria-label="Close" style="position:absolute;top:-42px;right:0;background:none;border:none;color:#fff;font-size:30px;cursor:pointer;line-height:1;">&times;</button>' +
+                '<div style="position:relative;border-radius:18px;overflow:hidden;background:#000;">' +
+                '<video id="cameraVideo" autoplay playsinline muted style="width:100%;max-height:72vh;object-fit:cover;transform:scaleX(-1);display:block;"></video>' +
+                '<div style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:58%;aspect-ratio:1/1;border:2px solid rgba(212,163,115,.95);border-radius:50%;pointer-events:none;box-shadow:0 0 0 9999px rgba(0,0,0,.28);"></div>' +
+                '</div>' +
+                '<p id="cameraHint" style="color:#fff;font-size:13.5px;margin-top:14px;line-height:1.5;"></p>' +
+                '<div style="display:flex;gap:12px;justify-content:center;margin-top:14px;">' +
+                '<button onclick="capturePhoto()" id="captureBtn" style="padding:12px 26px;background:#D4A373;color:#fff;border:none;border-radius:24px;font-weight:700;font-size:14px;cursor:pointer;"></button>' +
+                '<button onclick="closeCamera()" style="padding:12px 20px;background:transparent;color:#fff;border:1px solid rgba(255,255,255,.4);border-radius:24px;cursor:pointer;font-size:14px;">Cancel</button>' +
+                '</div>' +
+                '<canvas id="cameraCanvas" style="display:none;"></canvas>' +
+                '</div>';
+            document.body.appendChild(m);
+        }
+
+        function capturePhoto() {
+            const video = document.getElementById('cameraVideo');
+            const canvas = document.getElementById('cameraCanvas');
+            canvas.width = video.videoWidth || 720;
+            canvas.height = video.videoHeight || 720;
+            const ctx = canvas.getContext('2d');
+            ctx.translate(canvas.width, 0);
+            ctx.scale(-1, 1);
+            ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+            capturedPhoto = canvas.toDataURL('image/jpeg', 0.8); // 本地仅预览，不上传
+            window.__GM_TOOK_PHOTO = true;
+            try { localStorage.setItem('gutmind_took_photo', '1'); } catch (e) {}
+            document.getElementById('cameraHint').textContent = 'Got it — this stays on your device. Finishing up...';
+            document.getElementById('captureBtn').textContent = 'Retake';
+            setTimeout(function () { closeCamera(); enterQuestionMode(); }, 900);
+        }
+
+        function closeCamera() {
+            if (cameraStream) { cameraStream.getTracks().forEach(function (t) { t.stop(); }); cameraStream = null; }
+            const modal = document.getElementById('cameraModal');
+            if (modal) { modal.style.display = 'none'; }
         }
         // 动态获取十二时辰
         function updateOrganClock() {
