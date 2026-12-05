@@ -133,6 +133,31 @@ git push 命令被墙(时通时断), 用 GitHub API 推送成功:
   3. 熊猫形象(用户不满意手画SVG, 想要专业素材)
   4. PayPal链接已改新格式, 用户在国内测404是墙的问题, 海外用户正常
 
+【第七轮大改: 三件大事 (2026-12-06)】
+把站从"能看"升级到"能赚"的三大件, 全部已上线:
+
+1. 付费墙做真(服务端权威)
+   - 新增 api/subscription.js: GET 查订阅状态(前端解锁只信这个, localStorage绕过失效)
+   - 新增 api/paypal-webhook.js: 接收 PayPal 订阅事件(ACTIVATED→active, CANCELLED→cancelled)
+   - checkout.js: 登录用户发起付费时记录 pending 订阅
+   - 前端: unlockPremium 改为调服务端确认; startCheckout 需登录; init 时拉订阅状态
+   - schema.sql: subscription 表加 paypal_subscription_id + updated_at
+   - ⚠️ 用户待办(两件): (1) Supabase SQL Editor 执行 schema.sql 末尾的 ALTER 语句
+                      (2) PayPal 开发者后台配 Webhook 指向 https://www.getgutmind.com/api/paypal-webhook
+   - 说明: 不配 webhook 也能跑(付费墙服务端解锁已生效), 配了 webhook 付款后自动激活更可靠
+
+2. 8 篇中医科普 SEO 页面(blog/ 目录)
+   - 面诊/舌苔/脑肠轴/气血PPG/西式饮食内热/面部分区/子午流注/穴位
+   - 每篇独立 URL + SEO meta + 内链 + CTA, 把中医特色变成自然流量入口
+   - index.html 8 张文章卡片改为链接
+
+3. 信任页
+   - about.html: 关于 GutMind(使命/方法/诚实声明)
+   - how-score-works.html: 评分原理(三维度/0-100含义/AI+规则兜底)
+   - footer 加 About + How Score Works 链接; 报告内加"评分原理"链接
+
+部署: GitHub API 推送(commit ca1fc322) + Vercel 自动部署, 已上线验证全绿
+
 =============================================================
  恢复进度的动作: 读本文件 + .env.local + git log
 =============================================================
