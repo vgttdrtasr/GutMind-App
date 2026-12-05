@@ -109,6 +109,14 @@
     '.gm-score-track{flex:1;height:9px;background:#E9E5D9;border-radius:6px;overflow:hidden}',
     '.gm-score-fill{height:100%;border-radius:6px;transition:width .6s ease}',
     '.gm-score-bar-val{font-size:12px;font-weight:700;color:#003F3C;width:26px;text-align:right;flex:0 0 auto}',
+    '.gm-greeting{font-size:15px;color:#003F3C;font-weight:600;margin:0 0 14px;text-align:left}',
+    '.gm-score-note{font-size:12.5px;color:#6B7280;margin:12px 0 0;text-align:left;line-height:1.5}',
+    '.gm-trend{width:100%;height:auto;margin-top:12px}',
+    '.gm-share-btn{display:block;width:100%;padding:13px;background:#D4A373;color:#fff;border:none;border-radius:12px;font-size:14px;font-weight:700;cursor:pointer;margin:0 0 16px;text-decoration:none;text-align:center}',
+    '.gm-share-btn:hover{background:#c08a2c}',
+    '.gm-share-modal{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;align-items:center;justify-content:center;padding:20px;z-index:10000}',
+    '.gm-share-modal img{max-width:90vw;max-height:64vh;border-radius:14px;box-shadow:0 20px 50px rgba(0,0,0,.35)}',
+    '.gm-share-actions{display:flex;gap:10px;justify-content:center;margin-top:14px}',
     '.gm-reporting > *:not(.result-section){display:none !important}',
     '.gm-reporting .result-section{display:block !important}',
     '.gm-section{background:#fff;border:1px solid #E9E5D9;border-radius:14px;padding:18px 20px;margin-bottom:16px;text-align:left}',
@@ -562,6 +570,138 @@
     '</div>';
   }
 
+  function ensureShareButton() {
+    if ($('gmShareBtn')) { return; }
+    var rs = $('resultSection');
+    if (!rs) { return; }
+    var btn = document.createElement('button');
+    btn.type = 'button';
+    btn.id = 'gmShareBtn';
+    btn.className = 'gm-share-btn';
+    btn.textContent = 'Share my wellness card';
+    btn.addEventListener('click', generateShareCard);
+    var closing = $('gmClosing');
+    if (closing && closing.parentNode) { closing.parentNode.insertBefore(btn, closing.nextSibling); }
+    else { rs.appendChild(btn); }
+  }
+
+  function generateShareCard() {
+    var overall = 78;
+    var hist = store.get(SCORE_HISTORY_KEY, []);
+    if (hist && hist.length) { overall = hist[hist.length - 1].score; }
+    var pattern = '';
+    var t = $('diagnosisTitle');
+    if (t) { pattern = t.textContent || ''; }
+    var g = scoreGrade(overall);
+
+    var c = document.createElement('canvas');
+    c.width = 600; c.height = 800;
+    var x = c.getContext('2d');
+    x.fillStyle = '#003F3C'; x.fillRect(0, 0, 600, 800);
+    x.fillStyle = '#D4A373'; x.fillRect(0, 0, 600, 6); x.fillRect(0, 794, 600, 6);
+    x.fillStyle = '#fff'; x.font = 'bold 44px sans-serif'; x.textAlign = 'center';
+    x.fillText('GutMind', 300, 90);
+    x.fillStyle = '#D4A373'; x.font = '20px sans-serif';
+    x.fillText('Wellness Score', 300, 130);
+    x.fillStyle = '#fff'; x.font = 'bold 160px sans-serif';
+    x.fillText(String(overall), 300, 320);
+    x.fillStyle = '#D4A373'; x.font = 'bold 40px sans-serif';
+    x.fillText(g.emoji + ' ' + g.text, 300, 390);
+    x.fillStyle = '#fff'; x.font = '28px sans-serif';
+    x.fillText(pattern || 'Balanced Flow', 300, 480);
+    x.strokeStyle = 'rgba(212,163,115,.5)'; x.lineWidth = 2;
+    x.beginPath(); x.moveTo(150, 540); x.lineTo(450, 540); x.stroke();
+    x.fillStyle = '#D4A373'; x.font = '26px sans-serif';
+    x.fillText('getgutmind.com', 300, 700);
+
+    var modal = $('gmShareModal');
+    if (!modal) {
+      modal = document.createElement('div');
+      modal.id = 'gmShareModal';
+      modal.className = 'gm-share-modal';
+      document.body.appendChild(modal);
+    }
+    var img = document.createElement('img');
+    img.src = c.toDataURL('image/png');
+    modal.innerHTML = '';
+    modal.appendChild(img);
+    var actions = document.createElement('div');
+    actions.className = 'gm-share-actions';
+    var dl = document.createElement('a');
+    dl.href = img.src; dl.download = 'gutmind-wellness.png'; dl.textContent = 'Download'; dl.className = 'gm-share-btn'; dl.style.width = 'auto'; dl.style.padding = '10px 24px'; dl.style.margin = '0';
+    actions.appendChild(dl);
+    var close = document.createElement('button');
+    close.textContent = 'Close'; close.className = 'gm-share-btn'; close.style.width = 'auto'; close.style.padding = '10px 24px'; close.style.background = '#6B7280'; close.style.margin = '0';
+    close.addEventListener('click', function () { modal.style.display = 'none'; });
+    actions.appendChild(close);
+    modal.appendChild(actions);
+    modal.style.display = 'flex';
+    modal.onclick = function (e) { if (e.target === modal) { modal.style.display = 'none'; } };
+  }
+
+  function greetingName() {
+    var auth = window.GutMindAuth;
+    if (auth && auth.getUser && auth.getUser()) {
+      var em = auth.getUser().email || '';
+      var name = em.split('@')[0];
+      if (name && name.length > 20) { name = name.slice(0, 20); }
+      return name || 'friend';
+    }
+    return 'friend';
+  }
+
+  function renderGreeting() {
+    var box = $('gmGreeting');
+    if (!box) {
+      box = document.createElement('div');
+      box.id = 'gmGreeting';
+      box.className = 'gm-greeting';
+      var header = qs('#resultSection .report-header');
+      if (header && header.parentNode) { header.parentNode.insertBefore(box, header); }
+    }
+    box.textContent = 'Hey ' + greetingName() + ', here is how your body is doing today.';
+  }
+
+  function lowestBar(score) {
+    var v = score.vitality || 0, d = score.digestion || 0, m = score.mood || 0;
+    var min = Math.min(v, d, m);
+    if (d === min) { return 'Digestion'; }
+    if (m === min) { return 'Mood'; }
+    return 'Vitality';
+  }
+
+  var SCORE_HISTORY_KEY = 'gutmind_score_history_v1';
+  function saveScoreHistory(overall) {
+    try {
+      var arr = store.get(SCORE_HISTORY_KEY, []);
+      var today = todayKey();
+      arr = arr.filter(function (x) { return x.date !== today; });
+      arr.push({ date: today, score: overall });
+      if (arr.length > 30) { arr = arr.slice(arr.length - 30); }
+      store.set(SCORE_HISTORY_KEY, arr);
+      return arr;
+    } catch (e) { return []; }
+  }
+
+  function scoreTrendSVG() {
+    var arr = store.get(SCORE_HISTORY_KEY, []);
+    if (!arr || arr.length < 2) { return ''; }
+    var w = 300, h = 56, pad = 10;
+    var lo = 40, hi = 100;
+    var pts = arr.map(function (x, i) {
+      var px = pad + (w - pad * 2) * (i / (arr.length - 1));
+      var sc = Math.max(lo, Math.min(hi, x.score));
+      var py = pad + (h - pad * 2) * (1 - (sc - lo) / (hi - lo));
+      return px.toFixed(1) + ',' + py.toFixed(1);
+    });
+    var line = pts.join(' ');
+    var last = pts[pts.length - 1];
+    return '<svg class="gm-trend" viewBox="0 0 ' + w + ' ' + h + '" preserveAspectRatio="none">' +
+      '<polyline points="' + line + '" fill="none" stroke="#2E7D32" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>' +
+      '<circle cx="' + last.split(',')[0] + '" cy="' + last.split(',')[1] + '" r="3" fill="#2E7D32"/>' +
+      '</svg>';
+  }
+
   function renderScore(score) {
     var box = $('gmScoreCard');
     if (!score) { if (box) { box.style.display = 'none'; } return; }
@@ -576,6 +716,7 @@
     box.style.display = 'block';
     var overall = typeof score.overall === 'number' ? score.overall : Math.round(((score.vitality || 0) + (score.digestion || 0) + (score.mood || 0)) / 3);
     var g = scoreGrade(overall);
+    saveScoreHistory(overall);
     box.innerHTML =
       '<div class="gm-score-head">' +
         '<span class="gm-score-overall">' + overall + '</span>' +
@@ -586,7 +727,9 @@
         scoreBar('Vitality', score.vitality) +
         scoreBar('Digestion', score.digestion) +
         scoreBar('Mood', score.mood) +
-      '</div>';
+      '</div>' +
+      '<p class="gm-score-note">' + lowestBar(score) + ' is your main focus today.</p>' +
+      scoreTrendSVG();
   }
 
   function renderReport(raw) {
@@ -595,6 +738,7 @@
     var box = $('resultSection');
     if (box) { box.style.display = 'block'; }
     txt('badgeStatus', 'Pattern Identified');
+    renderGreeting();
     renderScore(r.score);
     txt('visualText', r.observation);
     txt('diagnosisTitle', r.pattern_name);
@@ -609,6 +753,7 @@
     txt('dietEnjoy', r.dietEnjoy);
     txt('dietAvoid', r.dietAvoid);
     txt('gmClosing', r.closing);
+    ensureShareButton();
     applyPaywall();
     updateAskCounter();
     finalizeSkippedPhoto();
