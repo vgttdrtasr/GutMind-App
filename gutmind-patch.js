@@ -59,15 +59,21 @@
     '.gm-plan--monthly .gm-plan-price{font-size:14px;font-weight:600}',
     '.gm-plan-per{font-size:12px;font-weight:500;opacity:.8;margin-left:2px}',
     '.gm-plan-sub{font-size:11px;opacity:.75}',
-    '.gm-score-card{background:linear-gradient(135deg,#FFFCF8 0%,#F0F7EA 100%);border:1px solid #E9E5D9;border-radius:14px;padding:16px 18px;margin-bottom:20px}',
+    '.gm-score-card{background:#fff;border:1px solid #E9E5D9;border-radius:16px;padding:20px;margin-bottom:20px;box-shadow:0 2px 10px rgba(0,63,60,.04)}',
+    '.gm-score-layout{display:flex;align-items:center;gap:20px}',
+    '.gm-ring{width:110px;height:110px;flex:0 0 auto}',
+    '.gm-ring-num{font-size:30px;font-weight:800;fill:#003F3C}',
+    '.gm-ring-sub{font-size:9px;fill:#6B7280;font-weight:600;letter-spacing:.5px}',
+    '.gm-score-side{flex:1;min-width:0}',
+    '.gm-score-side .gm-score-grade{font-size:15px;font-weight:700;margin:0 0 10px;display:block}',
     '.gm-score-head{display:flex;align-items:center;gap:10px;margin-bottom:12px}',
     '.gm-score-overall{font-size:34px;font-weight:800;color:#003F3C;line-height:1}',
     '.gm-score-label{font-size:12px;color:#6B7280;font-weight:600}',
     '.gm-score-grade{font-size:13px;font-weight:700;margin-left:auto}',
     '.gm-score-bars{display:flex;flex-direction:column;gap:9px}',
     '.gm-score-bar-row{display:flex;align-items:center;gap:8px}',
-    '.gm-score-bar-name{font-size:12px;color:#6B7280;width:64px;flex:0 0 auto}',
-    '.gm-score-track{flex:1;height:9px;background:#E9E5D9;border-radius:6px;overflow:hidden}',
+    '.gm-score-bar-name{font-size:11.5px;color:#6B7280;width:66px;flex:0 0 auto}',
+    '.gm-score-track{flex:1;height:6px;background:#F0EFEA;border-radius:4px;overflow:hidden}',
     '.gm-score-fill{height:100%;border-radius:6px;transition:width .6s ease}',
     '.gm-score-bar-val{font-size:12px;font-weight:700;color:#003F3C;width:26px;text-align:right;flex:0 0 auto}',
     '.gm-greeting{font-size:15px;color:#003F3C;font-weight:600;margin:0 0 14px;text-align:left}',
@@ -80,7 +86,8 @@
     '.gm-share-actions{display:flex;gap:10px;justify-content:center;margin-top:14px}',
     '.gm-view-report .main-workspace{display:none !important}',
     '.gm-section{background:#fff;border:1px solid #E9E5D9;border-radius:14px;padding:18px 20px;margin-bottom:16px;text-align:left}',
-    '.gm-section-title{font-size:12px;font-weight:700;color:#B45309;letter-spacing:.6px;text-transform:uppercase;margin-bottom:8px}',
+    '.gm-section-title{display:flex;align-items:center;gap:7px;font-size:11px;font-weight:700;color:#B45309;letter-spacing:.8px;text-transform:uppercase;margin-bottom:10px}',
+    '.gm-section-icon{font-size:15px;line-height:1}',
     '.gm-pattern-name{font-size:18px;color:#003F3C;margin:0 0 6px}',
     '.gm-section p{font-size:14px;color:#374151;line-height:1.7;margin:0}',
     '.gm-section h4{font-size:15px;color:#003F3C;margin:0 0 6px}',
@@ -703,6 +710,19 @@
     return { text: 'Rest up', emoji: '💧', color: '#C62828' };
   }
 
+  function scoreRing(score) {
+    var g = scoreGrade(score);
+    var r = 52, c = 2 * Math.PI * r;
+    var frac = Math.max(0, Math.min(1, score / 100));
+    var off = c * (1 - frac);
+    return '<svg viewBox="0 0 120 120" class="gm-ring">' +
+      '<circle cx="60" cy="60" r="' + r + '" fill="none" stroke="#F0EFEA" stroke-width="10"/>' +
+      '<circle cx="60" cy="60" r="' + r + '" fill="none" stroke="' + g.color + '" stroke-width="10" stroke-linecap="round" stroke-dasharray="' + c.toFixed(1) + '" stroke-dashoffset="' + off.toFixed(1) + '" transform="rotate(-90 60 60)"/>' +
+      '<text x="60" y="56" text-anchor="middle" class="gm-ring-num">' + score + '</text>' +
+      '<text x="60" y="76" text-anchor="middle" class="gm-ring-sub">WELLNESS</text>' +
+    '</svg>';
+  }
+
   function scoreBar(name, val) {
     var g = scoreGrade(val);
     return '<div class="gm-score-bar-row">' +
@@ -860,15 +880,16 @@
     var g = scoreGrade(overall);
     saveScoreHistory(overall);
     box.innerHTML =
-      '<div class="gm-score-head">' +
-        '<span class="gm-score-overall">' + overall + '</span>' +
-        '<span class="gm-score-label">Wellness Score</span>' +
-        '<span class="gm-score-grade" style="color:' + g.color + '">' + g.emoji + ' ' + g.text + '</span>' +
-      '</div>' +
-      '<div class="gm-score-bars">' +
-        scoreBar('Vitality', score.vitality) +
-        scoreBar('Digestion', score.digestion) +
-        scoreBar('Mood', score.mood) +
+      '<div class="gm-score-layout">' +
+        scoreRing(overall) +
+        '<div class="gm-score-side">' +
+          '<span class="gm-score-grade" style="color:' + g.color + '">' + g.emoji + ' ' + g.text + '</span>' +
+          '<div class="gm-score-bars">' +
+            scoreBar('Vitality', score.vitality) +
+            scoreBar('Digestion', score.digestion) +
+            scoreBar('Mood', score.mood) +
+          '</div>' +
+        '</div>' +
       '</div>' +
       '<p class="gm-score-note">' + lowestBar(score) + ' is your main focus today.</p>' +
       scoreTrendSVG();
@@ -905,8 +926,8 @@
   }
 
   function scrollReport() {
-    var dt = qs('.daily-tracker');
-    if (dt && dt.scrollIntoView) { dt.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+    var box = $('resultSection');
+    if (box && box.scrollIntoView) { box.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
     else { window.scrollTo({ top: 0, behavior: 'smooth' }); }
   }
 

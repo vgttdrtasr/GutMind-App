@@ -325,13 +325,7 @@
                 <button class="btn-analyze pulse-btn" onclick="startAnalysis()">Analyze with AI</button>
             </div>
         </div>
-<div class="daily-tracker">
-            <div class="streak-badge" id="streakBadge">🔥 0 Day Streak</div>
-            <h3 style="font-size: 20px; color: var(--text-dark); margin-bottom: 10px;">Daily Eastern Wellness Tracker</h3>
-            <button class="btn-analyze pulse-btn" style="max-width: 300px; margin: 0 auto;" onclick="dailyCheckIn()">Start Daily Check-in</button>
-        </div>
-        
-        <div class="result-section" id="resultSection">
+<div class="result-section" id="resultSection">
             <div class="report-header">
                 <div>
                     <h2>Your Holistic Bio-Rhythm Report</h2>
@@ -342,13 +336,13 @@
             
             <!-- 极致的中医面诊细节 -->
             <div class="gm-section">
-                <h3 class="gm-section-title">Your Pattern</h3>
+                <h3 class="gm-section-title"><span class="gm-section-icon">🌿</span>Your Pattern</h3>
                 <h4 id="diagnosisTitle" class="gm-pattern-name">Reading your pattern...</h4>
                 <p id="diagnosisText"></p>
                 <p class="tcm-logic" id="diagnosisLogic"></p>
             </div>
             <div class="gm-section">
-                <h3 class="gm-section-title">What Your Face &amp; Tongue Reveal</h3>
+                <h3 class="gm-section-title"><span class="gm-section-icon">🪞</span>What Your Face &amp; Tongue Reveal</h3>
                 <p id="visualText"></p>
             </div>
             <div class="paywall-section" id="gmPaywallSection">
@@ -360,22 +354,22 @@
             </div>
             <div id="gmPremiumContent" class="gm-premium-content">
             <div class="gm-section">
-                <h3 class="gm-section-title">Herbal Tea</h3>
+                <h3 class="gm-section-title"><span class="gm-section-icon">🍵</span>Herbal Tea</h3>
                 <h4 id="teaName" class="highlight"></h4>
                 <p id="teaDesc"></p>
             </div>
             <div class="gm-section">
-                <h3 class="gm-section-title">Movement</h3>
+                <h3 class="gm-section-title"><span class="gm-section-icon">🧘</span>Movement</h3>
                 <h4 id="moveName"></h4>
                 <p id="moveText"></p>
             </div>
             <div class="gm-section">
-                <h3 class="gm-section-title">Acupressure Point</h3>
+                <h3 class="gm-section-title"><span class="gm-section-icon">📍</span>Acupressure Point</h3>
                 <h4 id="acuPointName"></h4>
                 <p id="acuPointHow"></p>
             </div>
             <div class="gm-section">
-                <h3 class="gm-section-title">Eat Well</h3>
+                <h3 class="gm-section-title"><span class="gm-section-icon">🥗</span>Eat Well</h3>
                 <div class="gm-diet">
                     <div class="gm-diet-col gm-diet-enjoy">
                         <span class="gm-diet-label">Enjoy</span>
@@ -417,6 +411,12 @@
                 <a href="privacy.html">Privacy Policy</a> | <a href="terms.html">Terms of Service</a>
             </div>
         </div>
+        <div class="daily-tracker">
+            <div class="streak-badge" id="streakBadge">🔥 0 Day Streak</div>
+            <h3 style="font-size: 20px; color: var(--text-dark); margin-bottom: 10px;">Daily Eastern Wellness Tracker</h3>
+            <button class="btn-analyze pulse-btn" style="max-width: 300px; margin: 0 auto;" onclick="dailyCheckIn()">Start Daily Check-in</button>
+        </div>
+        
         <div class="testimonials-section">
             <h2 class="insights-title" style="font-size: 24px;">Loved by Biohackers & Wellness Seekers</h2>
             <p class="insights-subtitle">Real results from real people.</p>
