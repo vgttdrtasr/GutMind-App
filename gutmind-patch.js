@@ -158,97 +158,95 @@
     full:    { label: "I\u2019m full and cozy. See you tomorrow!", btn: "Panda is full today! \u{1F38B}", off: true }
   };
 
-  var PANDA_FACES = {
-    new: "" +
-      "<g class=\"gm-panda-blink\">" +
-        "<circle cx=\"80\" cy=\"82\" r=\"5.5\" fill=\"#fff\"/>" +
-        "<circle cx=\"80\" cy=\"82\" r=\"3.2\" fill=\"#1c1c1e\"/>" +
-        "<circle cx=\"81.5\" cy=\"80.5\" r=\"1.2\" fill=\"#fff\"/>" +
-        "<circle cx=\"120\" cy=\"82\" r=\"5.5\" fill=\"#fff\"/>" +
-        "<circle cx=\"120\" cy=\"82\" r=\"3.2\" fill=\"#1c1c1e\"/>" +
-        "<circle cx=\"121.5\" cy=\"80.5\" r=\"1.2\" fill=\"#fff\"/>" +
-      "</g>" +
-      "<ellipse cx=\"100\" cy=\"104\" rx=\"3.5\" ry=\"4\" fill=\"#1c1c1e\"/>",
-    healthy: "" +
-      "<g class=\"gm-panda-blink\" fill=\"none\" stroke=\"#1c1c1e\" stroke-width=\"2.5\" stroke-linecap=\"round\">" +
-        "<path d=\"M72 80 Q80 73 88 80\"/>" +
-        "<path d=\"M112 80 Q120 73 128 80\"/>" +
-      "</g>" +
-      "<path d=\"M90 102 Q100 110 110 102\" stroke=\"#1c1c1e\" stroke-width=\"2.5\" fill=\"none\" stroke-linecap=\"round\"/>" +
-      "<ellipse cx=\"65\" cy=\"92\" rx=\"7\" ry=\"4\" fill=\"#ffb3c1\" opacity=\"0.55\"/>" +
-      "<ellipse cx=\"135\" cy=\"92\" rx=\"7\" ry=\"4\" fill=\"#ffb3c1\" opacity=\"0.55\"/>",
-    hungry: "" +
-      "<g class=\"gm-panda-blink\" fill=\"none\" stroke=\"#1c1c1e\" stroke-width=\"2.5\" stroke-linecap=\"round\">" +
-        "<path d=\"M73 77 Q80 82 87 80\"/>" +
-        "<path d=\"M113 80 Q120 82 127 77\"/>" +
-      "</g>" +
-      "<path d=\"M90 85 Q92 91 90 93 Q88 91 90 85\" fill=\"#9ecbf0\"/>" +
-      "<path d=\"M91 108 Q100 100 109 108\" stroke=\"#1c1c1e\" stroke-width=\"2.5\" fill=\"none\" stroke-linecap=\"round\"/>",
-    full: "" +
-      "<g fill=\"none\" stroke=\"#1c1c1e\" stroke-width=\"2.5\" stroke-linecap=\"round\">" +
-        "<path d=\"M73 82 Q80 86 87 82\"/>" +
-        "<path d=\"M113 82 Q120 86 127 82\"/>" +
-      "</g>" +
-      "<path d=\"M90 102 Q100 110 110 102\" stroke=\"#1c1c1e\" stroke-width=\"2.5\" fill=\"none\" stroke-linecap=\"round\"/>" +
-      "<path d=\"M96 103 Q100 107 104 103\" fill=\"#ff8a9e\"/>" +
-      "<ellipse cx=\"65\" cy=\"92\" rx=\"7\" ry=\"4\" fill=\"#ffb3c1\" opacity=\"0.6\"/>" +
-      "<ellipse cx=\"135\" cy=\"92\" rx=\"7\" ry=\"4\" fill=\"#ffb3c1\" opacity=\"0.6\"/>"
+  var PANDA_LINES = {
+    new: [
+      "Hi, I'm Panda! Feed me my first bamboo?",
+      "You found me! I've been waiting.",
+      "A little bamboo and I'll be yours forever.",
+      "New here? So am I. Let's be friends."
+    ],
+    healthy: [
+      "You came back! I missed you a little.",
+      "Welcome home. I was just thinking about you.",
+      "There you are. Today feels better already.",
+      "Back again? I like having you around."
+    ],
+    hungry: [
+      "I got a little hungry waiting... come feed me?",
+      "Where were you yesterday? I saved you a spot.",
+      "My tummy's rumbling. Feed me?",
+      "I waited by the bamboo all day..."
+    ],
+    full: [
+      "I'm full and cozy. See you tomorrow!",
+      "That was delicious. Thanks for today.",
+      "Cozy, warm, and full. Goodnight!",
+      "Mmm. Now I'll nap until tomorrow."
+    ]
   };
 
-  var STAGE_SCALE = { infant: 0.72, teen: 0.86, adolescent: 0.95, adult: 1.0 };
-  var STAGE_NAME = { infant: 'Baby', teen: 'Young', adolescent: 'Growing up', adult: 'Grown-up' };
-
-  function pandaStage(total) {
-    total = total || 0;
-    if (total < 16) { return 'infant'; }
-    if (total < 61) { return 'teen'; }
-    if (total < 151) { return 'adolescent'; }
-    return 'adult';
+  function pickLine(key) {
+    var lines = PANDA_LINES[key] || PANDA_LINES.new;
+    var d = todayKey();
+    var seed = 0;
+    for (var i = 0; i < d.length; i++) { seed += d.charCodeAt(i); }
+    seed += (key.length * 7);
+    return lines[seed % lines.length];
   }
 
-  var EQUIP_KEY = 'gutmind_panda_equip_v1';
-  function equipLoad() {
-    var s = store.get(EQUIP_KEY, null);
-    if (s && s.owned && s.owned.length) { return { owned: s.owned, equipped: s.equipped || null }; }
-    return { owned: [], equipped: null };
-  }
-  function equipSave(e) { store.set(EQUIP_KEY, e); }
-
-  var ACCESSORIES = {
-    bow:    { name: 'Bow', price: 10, svg: "<g class='gm-acc'><path d='M84 30 Q70 14 84 22 Z' fill='#e2607a'/><path d='M116 30 Q130 14 116 22 Z' fill='#e2607a'/><circle cx='100' cy='26' r='5' fill='#c94b63'/></g>" },
-    scarf:  { name: 'Scarf', price: 12, svg: "<g class='gm-acc'><path d='M70 118 Q100 134 130 118 L132 134 Q100 150 68 134 Z' fill='#d9a441'/><path d='M72 120 L66 156 L80 156 L82 134 Z' fill='#d9a441'/><rect x='66' y='156' width='14' height='5' rx='2' fill='#c08a2c'/></g>" },
-    beanie: { name: 'Beanie', price: 15, svg: "<g class='gm-acc'><path d='M50 52 Q50 16 100 16 Q150 16 150 52 Z' fill='#8aa87b'/><rect x='44' y='48' width='112' height='15' rx='7' fill='#6f8f63'/><circle cx='100' cy='14' r='6' fill='#8aa87b'/></g>" },
-    cap:    { name: 'Baseball Cap', price: 15, svg: "<g class='gm-acc'><path d='M52 46 Q50 20 100 20 Q150 20 148 46 Z' fill='#3a5a78'/><path d='M146 46 Q162 44 170 50 Q150 54 144 50 Z' fill='#3a5a78'/><circle cx='100' cy='22' r='3' fill='#3a5a78'/></g>" },
-    shades: { name: 'Sunglasses', price: 15, svg: "<g class='gm-acc'><rect x='58' y='72' width='30' height='20' rx='7' fill='#141416'/><rect x='112' y='72' width='30' height='20' rx='7' fill='#141416'/><path d='M88 80 Q100 74 112 80' stroke='#141416' stroke-width='4' fill='none'/><path d='M58 80 L50 75 M142 80 L150 75' stroke='#141416' stroke-width='3' fill='none'/></g>" },
-    bunny:  { name: 'Bunny Ears', price: 15, svg: "<g class='gm-acc'><ellipse cx='82' cy='16' rx='10' ry='24' fill='#f7f0e6' transform='rotate(-8 82 16)'/><ellipse cx='82' cy='16' rx='5' ry='16' fill='#ffb3c1' transform='rotate(-8 82 16)'/><ellipse cx='118' cy='16' rx='10' ry='24' fill='#f7f0e6' transform='rotate(8 118 16)'/><ellipse cx='118' cy='16' rx='5' ry='16' fill='#ffb3c1' transform='rotate(8 118 16)'/></g>" },
-    flower: { name: 'Flower Crown', price: 20, svg: "<g class='gm-acc'><circle cx='70' cy='38' r='7' fill='#f2a7b9'/><circle cx='70' cy='38' r='3' fill='#f7d06b'/><circle cx='94' cy='30' r='7' fill='#f7d06b'/><circle cx='94' cy='30' r='3' fill='#f2a7b9'/><circle cx='118' cy='30' r='7' fill='#a7c4f2'/><circle cx='118' cy='30' r='3' fill='#f7d06b'/><circle cx='138' cy='38' r='7' fill='#f2a7b9'/><circle cx='138' cy='38' r='3' fill='#f7d06b'/></g>" },
-    party:  { name: 'Party Hat', price: 10, svg: "<g class='gm-acc'><path d='M60 46 L100 2 L140 46 Z' fill='#5aa0c4'/><path d='M60 46 L100 2 L100 46 Z' fill='#f2a7b9'/><circle cx='100' cy='4' r='6' fill='#f7d06b'/><ellipse cx='100' cy='46' rx='40' ry='5' fill='#f2a7b9'/></g>" },
-    top:    { name: 'Top Hat', price: 25, svg: "<g class='gm-acc'><rect x='78' y='4' width='44' height='36' rx='3' fill='#26262a'/><ellipse cx='100' cy='40' rx='46' ry='9' fill='#26262a'/><rect x='78' y='20' width='44' height='6' fill='#d9a441'/></g>" },
-    crown:  { name: 'Crown', price: 30, svg: "<g class='gm-acc'><path d='M70 40 L76 20 L92 36 L100 14 L108 36 L124 20 L130 40 Z' fill='#e6b84c'/><rect x='68' y='40' width='64' height='8' rx='2' fill='#e6b84c'/><circle cx='100' cy='14' r='3' fill='#e6b84c'/></g>" },
-    halo:   { name: 'Halo', price: 25, svg: "<g class='gm-acc'><ellipse cx='100' cy='14' rx='28' ry='6' fill='none' stroke='#e6b84c' stroke-width='5'/></g>" },
-    santa:  { name: 'Santa Hat', price: 30, svg: "<g class='gm-acc'><path d='M52 50 L100 4 L148 50 Q148 58 100 58 Q52 58 52 50 Z' fill='#d8483f'/><rect x='46' y='50' width='108' height='13' rx='6' fill='#f7f0e6'/><circle cx='100' cy='6' r='8' fill='#f7f0e6'/></g>" },
-    witch:  { name: 'Witch Hat', price: 30, svg: "<g class='gm-acc'><ellipse cx='100' cy='52' rx='60' ry='10' fill='#26262a'/><path d='M60 50 Q66 4 100 4 Q134 4 140 50 Z' fill='#26262a'/><rect x='94' y='18' width='12' height='20' rx='2' fill='#d9a441'/></g>" },
-    cloak:  { name: 'Halloween Cloak', price: 30, svg: "<g class='gm-acc'><path d='M62 118 Q60 192 100 196 Q140 192 138 118 Q120 116 100 116 Q80 116 62 118 Z' fill='#5b3a8a'/><path d='M92 118 Q100 128 108 118 L108 132 Q100 140 92 132 Z' fill='#46306b'/></g>" },
-    horns:  { name: 'Devil Horns', price: 30, svg: "<g class='gm-acc'><path d='M74 34 Q66 10 82 8 Q76 24 84 30 Z' fill='#d8483f'/><path d='M126 34 Q134 10 118 8 Q124 24 116 30 Z' fill='#d8483f'/></g>" }
+  var PANDA_FACES = {
+    new: '' +
+      '<g class="gm-panda-blink">' +
+      '<circle cx="79" cy="78" r="6.5" fill="#fff"/>' +
+      '<circle cx="79" cy="78" r="3.8" fill="#1c1c1e"/>' +
+      '<circle cx="80.6" cy="76.3" r="1.4" fill="#fff"/>' +
+      '<circle cx="121" cy="78" r="6.5" fill="#fff"/>' +
+      '<circle cx="121" cy="78" r="3.8" fill="#1c1c1e"/>' +
+      '<circle cx="122.6" cy="76.3" r="1.4" fill="#fff"/>' +
+      '</g>' +
+      '<ellipse cx="100" cy="101" rx="3.5" ry="4.2" fill="#1c1c1e"/>',
+    healthy: '' +
+      '<g class="gm-panda-blink" fill="none" stroke="#fff" stroke-width="3.6" stroke-linecap="round">' +
+      '<path d="M71 75 Q79 82 87 75"/>' +
+      '<path d="M113 75 Q121 82 129 75"/>' +
+      '</g>' +
+      '<path d="M89 100 Q100 109 111 100" stroke="#1c1c1e" stroke-width="2.6" fill="none" stroke-linecap="round"/>' +
+      '<ellipse cx="64" cy="90" rx="7" ry="4" fill="#ffb3c1" opacity="0.5"/>' +
+      '<ellipse cx="136" cy="90" rx="7" ry="4" fill="#ffb3c1" opacity="0.5"/>',
+    hungry: '' +
+      '<g class="gm-panda-blink" fill="none" stroke="#fff" stroke-width="3.6" stroke-linecap="round">' +
+      '<path d="M71 74 Q79 81 87 78"/>' +
+      '<path d="M113 78 Q121 81 129 74"/>' +
+      '</g>' +
+      '<path d="M87 84 Q89 90 87 95 Q85 90 87 84" fill="#9ecbf0"/>' +
+      '<path d="M90 107 Q100 99 110 107" stroke="#1c1c1e" stroke-width="2.6" fill="none" stroke-linecap="round"/>',
+    full: '' +
+      '<g fill="none" stroke="#fff" stroke-width="3.6" stroke-linecap="round">' +
+      '<path d="M71 78 Q79 73 87 78"/>' +
+      '<path d="M113 78 Q121 73 129 78"/>' +
+      '</g>' +
+      '<path d="M89 100 Q100 109 111 100" stroke="#1c1c1e" stroke-width="2.6" fill="none" stroke-linecap="round"/>' +
+      '<path d="M96 103 Q100 107 104 103" fill="#ff8a9e"/>' +
+      '<ellipse cx="64" cy="90" rx="7" ry="4" fill="#ffb3c1" opacity="0.6"/>' +
+      '<ellipse cx="136" cy="90" rx="7" ry="4" fill="#ffb3c1" opacity="0.6"/>'
   };
 
   function pandaSVG(state, total, accKey) {
-    var base = "" +
-      "<ellipse cx=\"100\" cy=\"165\" rx=\"55\" ry=\"32\" fill=\"#1c1c1e\"/>" +
-      "<ellipse cx=\"55\" cy=\"150\" rx=\"16\" ry=\"20\" fill=\"#1c1c1e\" transform=\"rotate(20 55 150)\"/>" +
-      "<ellipse cx=\"145\" cy=\"150\" rx=\"16\" ry=\"20\" fill=\"#1c1c1e\" transform=\"rotate(-20 145 150)\"/>" +
-      "<ellipse cx=\"72\" cy=\"189\" rx=\"18\" ry=\"10\" fill=\"#1c1c1e\"/>" +
-      "<ellipse cx=\"128\" cy=\"189\" rx=\"18\" ry=\"10\" fill=\"#1c1c1e\"/>" +
-      "<ellipse cx=\"100\" cy=\"158\" rx=\"40\" ry=\"25\" fill=\"#f7f7f7\"/>" +
-      "<circle cx=\"57\" cy=\"38\" r=\"17\" fill=\"#1c1c1e\"/>" +
-      "<circle cx=\"143\" cy=\"38\" r=\"17\" fill=\"#1c1c1e\"/>" +
-      "<circle cx=\"57\" cy=\"38\" r=\"9\" fill=\"#414146\"/>" +
-      "<circle cx=\"143\" cy=\"38\" r=\"9\" fill=\"#414146\"/>" +
-      "<circle cx=\"100\" cy=\"80\" r=\"50\" fill=\"#ffffff\"/>" +
-      "<ellipse cx=\"80\" cy=\"82\" rx=\"14\" ry=\"17\" fill=\"#1c1c1e\" transform=\"rotate(-12 80 82)\"/>" +
-      "<ellipse cx=\"120\" cy=\"82\" rx=\"14\" ry=\"17\" fill=\"#1c1c1e\" transform=\"rotate(12 120 82)\"/>" +
-      "<ellipse cx=\"100\" cy=\"95\" rx=\"6.5\" ry=\"4.5\" fill=\"#1c1c1e\"/>";
-    var face = PANDA_FACES[state] || PANDA_FACES.new;
+    var base = '' +
+      '<ellipse cx="46" cy="150" rx="12" ry="20" fill="#1c1c1e" transform="rotate(18 46 150)"/>' +
+      '<ellipse cx="154" cy="150" rx="12" ry="20" fill="#1c1c1e" transform="rotate(-18 154 150)"/>' +
+      '<ellipse cx="70" cy="194" rx="18" ry="10" fill="#1c1c1e"/>' +
+      '<ellipse cx="130" cy="194" rx="18" ry="10" fill="#1c1c1e"/>' +
+      '<ellipse cx="100" cy="158" rx="54" ry="36" fill="#1c1c1e"/>' +
+      '<ellipse cx="100" cy="150" rx="40" ry="26" fill="#f7f7f7"/>' +
+      '<circle cx="56" cy="28" r="19" fill="#1c1c1e"/>' +
+      '<circle cx="144" cy="28" r="19" fill="#1c1c1e"/>' +
+      '<circle cx="56" cy="28" r="10" fill="#3a3a3f"/>' +
+      '<circle cx="144" cy="28" r="10" fill="#3a3a3f"/>' +
+      '<circle cx="100" cy="76" r="52" fill="#ffffff"/>' +
+      '<ellipse cx="79" cy="78" rx="14" ry="16" fill="#1c1c1e" transform="rotate(-15 79 78)"/>' +
+      '<ellipse cx="121" cy="78" rx="14" ry="16" fill="#1c1c1e" transform="rotate(15 121 78)"/>' +
+      '<ellipse cx="100" cy="94" rx="7" ry="5" fill="#1c1c1e"/>';    var face = PANDA_FACES[state] || PANDA_FACES.new;
     var acc = (accKey && ACCESSORIES[accKey]) ? ACCESSORIES[accKey].svg : "";
     var sc = STAGE_SCALE[pandaStage(total)] || 1;
     return "<svg viewBox=\"0 0 200 200\" role=\"img\" aria-label=\"Panda\">" +
@@ -264,7 +262,7 @@
     var look = PANDA_LOOK[st.key];
     var mood = $("pandaMood");
     if (mood) {
-      mood.innerHTML = pandaSVG(st.key, st.state.total, (equipLoad() || {}).equipped) + "<span class=\"gm-panda-label\">" + look.label + "</span>";
+      mood.innerHTML = pandaSVG(st.key, st.state.total, (equipLoad() || {}).equipped) + "<span class=\"gm-panda-label\">" + pickLine(st.key) + "</span>";
       mood.setAttribute("data-state", st.key);
     }
     var stageEl = $("gmPandaStage");
