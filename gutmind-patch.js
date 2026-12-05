@@ -494,7 +494,7 @@
       { v: 'normal', label: 'Comfortable' }
     ]},
     { key: 'energy', q: 'When do you usually hit the wall?', opts: [
-      { v: 'morning', label: 'Tired right away' },
+      { v: 'morning', label: 'Tired all day \u2014 low from morning to night' },
       { v: 'afternoon', label: '2–4 pm slump' },
       { v: 'night_owl', label: 'Wired at night' },
       { v: 'steady', label: 'Steady all day' }
@@ -513,9 +513,11 @@
     ]},
     { key: 'tongue', q: 'Quick look in the mirror — which tongue is closest?', tongue: true, opts: [
       { v: 'pink_thin', label: 'Pale pink, thin white coat', base: '#f2a9a0', coat: '#f5ede0' },
-      { v: 'red_no_coat', label: 'Red, little coating', base: '#e26565', coat: null },
       { v: 'pale_swollen', label: 'Pale & puffy, teeth marks', base: '#f0d5cc', coat: null },
-      { v: 'thick_greasy', label: 'Thick, greasy coat', base: '#e8c8a8', coat: '#e0c066' }
+      { v: 'red_no_coat', label: 'Red, little coating', base: '#e26565', coat: null },
+      { v: 'white_thick_dry', label: 'White, thick & dry coat', base: '#f2d9c9', coat: '#f5f0e6' },
+      { v: 'yellow_thick', label: 'Yellow, thick & greasy coat', base: '#e8c8a8', coat: '#e0c066' },
+      { v: 'gray_black', label: 'Gray or black coat', base: '#c9bfb5', coat: '#6e6a66' }
     ]}
   ];
   var GM_QUIZ_FEMALE = [
@@ -640,7 +642,6 @@
       period_discomfort: ans.period_discomfort || '',
       lower_back: ans.lower_back || ''
     };
-    LAST_REPORT = { stress: payload.stress_level || '', gut: payload.gut_condition || '', goal: payload.health_goal || '', pattern: '', summary: '' };
     showLoading();
     var started = Date.now();
     function settle(fn) {
@@ -653,17 +654,22 @@
       body: JSON.stringify(payload)
     })
       .then(function (r) { if (!r.ok) { throw new Error('HTTP ' + r.status); } return r.json(); })
-      .then(function (data) { settle(function () { renderReport(data); }); })
+      .then(function (data) {
+        settle(function () {
+          document.body.classList.remove('gm-view-quiz');
+          document.body.classList.add('gm-view-report');
+          renderReport(data);
+        });
+      })
       .catch(function (err) {
         console.warn('[GutMind] /api/report unavailable, using local fallback.', err);
         settle(function () {
+          document.body.classList.remove('gm-view-quiz');
+          document.body.classList.add('gm-view-report');
           if (typeof window.generateReport === 'function') { window.generateReport(); }
           softCleanCopy();
-          finalizeSkippedPhoto();
           applyPaywall();
-          document.body.classList.remove('gm-view-quiz');
-    document.body.classList.add('gm-view-report');
-    markReportView();
+          markReportView();
           ensureBackButton();
           scrollReport();
         });

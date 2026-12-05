@@ -81,9 +81,11 @@ var EYE_MAP = {
 };
 var TONGUE_MAP = {
   pink_thin: 'a pale pink tongue with a thin white coat (healthy)',
-  red_no_coat: 'a red tongue with little coating (suggests heat)',
   pale_swollen: 'a pale, puffy tongue with teeth marks (suggests damp)',
-  thick_greasy: 'a thick, greasy tongue coat (suggests damp-heat)'
+  red_no_coat: 'a red tongue with little coating (suggests heat)',
+  white_thick_dry: 'a thick, dry white tongue coat (suggests cold-damp)',
+  yellow_thick: 'a thick, greasy yellow tongue coat (suggests damp-heat)',
+  gray_black: 'a gray or black tongue coat (a sign worth getting checked by a professional)'
 };
 var GUT_MAP = {
   bloated: 'bloated and full after eating',
@@ -234,7 +236,7 @@ function ruleScore(body) {
   vitalityPen += energy === 'morning' ? 10 : energy === 'afternoon' ? 6 : energy === 'night_owl' ? 4 : 0;
   vitalityPen += hotcold === 'cold_hands' ? 4 : hotcold === 'hot_palms' ? 3 : 0;
   var digPen = (gut === 'bloated' ? 9 : gut === 'acid' ? 7 : gut === 'loose' ? 11 : 0);
-  digPen += (tongue === 'thick_greasy' ? 8 : tongue === 'red_no_coat' ? 6 : tongue === 'pale_swollen' ? 7 : 0);
+  digPen += (tongue === 'yellow_thick' ? 8 : tongue === 'gray_black' ? 10 : tongue === 'red_no_coat' ? 6 : tongue === 'pale_swollen' ? 7 : tongue === 'white_thick_dry' ? 6 : 0);
   digPen += thirst === 'no_thirst' ? 3 : thirst === 'cold_drink' ? 3 : 0;
 
   return {
