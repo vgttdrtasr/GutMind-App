@@ -74,11 +74,14 @@ var EYE_MAP = {
   very_dark: 'deep, very dark circles under the eyes'
 };
 var TONGUE_MAP = {
-  pink: 'a pale pink tongue with a thin white coat',
-  pale: 'a pale, puffy tongue',
-  red: 'a red tongue tip or red body',
-  thick: 'a thick white or yellow tongue coat',
-  not_sure: 'not reported'
+  white_thin_moist: 'a thin, moist white tongue coat',
+  white_thick_dry: 'a thick, dry white tongue coat',
+  yellow_thin_dry: 'a thin, dry yellow tongue coat',
+  yellow_thick_greasy: 'a thick, greasy yellow tongue coat',
+  gray_thin_moist: 'a thin, moist gray tongue coat',
+  gray_dry: 'a dry gray tongue coat',
+  black_dry: 'a dry black tongue coat',
+  black_moist: 'a moist black tongue coat'
 };
 
 function buildUserMessage(body) {
