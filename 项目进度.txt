@@ -38,10 +38,10 @@ git push 命令被墙(时通时断), 用 GitHub API 推送成功:
 1. 用户在浏览器刷新 www.getgutmind.com (Ctrl+F5) 验证新版
    - 用户反馈过: 摄像头没反应/签到旧版/熊猫没有/付款没反应
    - 这些是旧代码的问题, 新代码已修复, 需刷新确认
-2. Vercel 配环境变量! (还没配)
-   - 打开 vercel.com -> gutmind-app -> Settings -> Environment Variables
-   - 把 .env.local 里的值全部配进去
-   - 不配的话, 线上AI报告走兜底文案(不是DeepSeek真生成)
+2. [已完成] Vercel 环境变量已配好并实测生效!
+   - 6个变量全部配入 Production/Preview/Development
+   - 实测: /api/config 返回 configured:true, /api/lead 真落库, /api/ask 鉴权接通
+   - 注意: 手填的 URL 曾带换行符, 已加 trim 兜底(a8da8079)修复
 3. [已完成] 登录系统 + 签到上云 + 追问额度上云 (见下方"二轮已完成")
 4. 细节打磨(用户白天会提):
    - 摄像头交互(现在只是占位)
@@ -75,11 +75,14 @@ git push 命令被墙(时通时断), 用 GitHub API 推送成功:
 - index.html       引入 gutmind-auth.js
 - gutmind-patch.js 签到/追问接入上云(登录后自动同步, 未登录仍走本地 demo)
 
-上线前还要做两件事(用户可做):
-1. Vercel 配环境变量(同 .env.local, 尤其 NEXT_PUBLIC_SUPABASE_ANON_KEY,
-   它是 /api/config 下发登录配置的来源)
-2. Supabase 后台 → Authentication → Providers → Email → 关掉 "Confirm email"
+上线前要做的两件事:
+1. [已完成] Vercel 配环境变量 → 已配好并实测生效(见上)
+2. [待用户操作] Supabase 后台 → Authentication → Providers → Email → 关掉 "Confirm email"
    (否则注册后收不到确认邮件; 关掉即可直接注册登录)
+
+第三轮修复(2026-12-05 深夜三轮):
+- 环境变量 URL 带换行符 → lib/supabase.js + gutmind-auth.js 加 trim 兜底
+- 用 GitHub API 推送(commit a8da8079), git push 被墙时用 API 推
 
 =============================================================
  恢复进度的动作: 读本文件 + .env.local + git log
