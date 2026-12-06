@@ -13,7 +13,7 @@ function clean(s, max) { return String(s == null ? '' : s).replace(/\s+/g, ' ').
 function isSpam(text) {
   if (!text) { return true; }
   if (/https?:\/\/|www\.|@[a-z0-9.-]+\.[a-z]{2,}|\+?\d{8,}/i.test(text)) { return true; }
-  if (text.length < 8) { return true; }
+  if (text.length < 3) { return true; }
   return false;
 }
 
@@ -32,7 +32,7 @@ module.exports = async function handler(req, res) {
         .limit(6);
       if (error) { throw error; }
       var list = (data || [])
-        .map(function (r) { return clean(r.comment, 140); })
+        .map(function (r) { return clean(r.comment, 500); })
         .filter(function (t) { return !isSpam(t); });
       return res.status(200).json({ configured: true, comments: list });
     } catch (err) {
@@ -47,7 +47,7 @@ module.exports = async function handler(req, res) {
   var body = req.body || {};
   var rating = String(body.rating || '').trim();
   if (['good', 'ok', 'bad'].indexOf(rating) === -1) { rating = 'ok'; }
-  var comment = clean(body.comment, 140);
+  var comment = clean(body.comment, 500);
   var shareOk = body.share_ok === true;
 
   if (!db) { return res.status(200).json({ configured: false, ok: true, demo: true }); }

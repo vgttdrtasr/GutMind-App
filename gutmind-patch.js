@@ -893,7 +893,7 @@
         '</div>' +
       '</div>' +
       '<div class="gm-feedback-extra" id="gmFeedbackExtra">' +
-        '<input type="text" class="gm-feedback-input" id="gmFeedbackComment" maxlength="140" placeholder="Optional: leave a line for other users (max 140 chars)">' +
+        '<input type="text" class="gm-feedback-input" id="gmFeedbackComment" maxlength="500" placeholder="Optional: leave a line for other users">' +
         '<label class="gm-feedback-share"><input type="checkbox" id="gmFeedbackShare" checked> OK to share anonymously on our homepage</label>' +
         '<button type="button" class="gm-feedback-send" id="gmFeedbackSend">Send</button>' +
       '</div>';
