@@ -355,9 +355,7 @@
     var st = streak(s);
 
     if (todayCheck) {
-      var aV = arrow(todayCheck.vitality - (s.baseline.vitality || 0));
-      var aD = arrow(todayCheck.digestion - (s.baseline.digestion || 0));
-      var aM = arrow(todayCheck.mood - (s.baseline.mood || 0));
+      // 报告页里，分数由报告评分卡展示；快照卡退化为轻量打卡状态，不重复显示第二个大分数
       var trendLink = '';
       if (window.gmIsPremium && window.gmIsPremium()) {
         var svg2 = trendSVG();
@@ -368,12 +366,7 @@
       card.innerHTML =
         '<div class="gm-track-ring is-done">✓</div>' +
         '<div class="gm-track-info">' +
-          '<p class="gm-track-title">Today’s score: ' + todayCheck.overall + '</p>' +
-          '<div class="gm-track-deltas">' +
-            '<span class="gm-track-delta ' + aV.cls + '">' + aV.sym + ' QI & Blood</span>' +
-            '<span class="gm-track-delta ' + aD.cls + '">' + aD.sym + ' Digestion</span>' +
-            '<span class="gm-track-delta ' + aM.cls + '">' + aM.sym + ' Mood</span>' +
-          '</div>' +
+          '<p class="gm-track-title">Checked in today</p>' +
           '<p class="gm-track-streak">🔥 ' + st + '-day streak</p>' +
           trendLink +
         '</div>' +
