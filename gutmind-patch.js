@@ -28,7 +28,6 @@
   function qsa(s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); }
   function pad2(n) { return n < 10 ? '0' + n : '' + n; }
   function todayKey(d) { d = d || new Date(); return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()); }
-  function gapDays(a, b) { return Math.round((new Date(b + 'T00:00:00') - new Date(a + 'T00:00:00')) / 86400000); }
   function txt(id, v) { var el = $(id); if (el) { el.textContent = v; } }
   var store = {
     get: function (k, fb) { try { var v = JSON.parse(localStorage.getItem(k)); return v === null ? fb : v; } catch (e) { return fb; } },
@@ -183,6 +182,15 @@
     var mw = $('mainWorkspace'); if (mw) { mw.style.display = ''; }
   }
 
+  var GM_TONGUE_OPTS = [
+    { v: 'pink_thin', label: 'Pale pink, thin white coat', base: '#f2a9a0', coat: '#f5ede0' },
+    { v: 'pale_swollen', label: 'Pale & puffy, teeth marks', base: '#f0d5cc', coat: null },
+    { v: 'red_no_coat', label: 'Red, little coating', base: '#e26565', coat: null },
+    { v: 'white_thick_dry', label: 'White, thick & dry coat', base: '#f2d9c9', coat: '#f5f0e6' },
+    { v: 'yellow_thick', label: 'Yellow, thick & greasy coat', base: '#e8c8a8', coat: '#e0c066' },
+    { v: 'gray_black', label: 'Gray or black coat', base: '#c9bfb5', coat: '#6e6a66' }
+  ];
+
   var GM_QUIZ_QUESTIONS = [
     { key: 'gender', q: 'First — a little about you', sub: 'This helps GutMind personalize your report.', opts: [
       { v: 'female', label: 'Female', emoji: '\uD83D\uDC69' },
@@ -225,14 +233,7 @@
       { v: 'no_thirst', label: 'Rarely thirsty' },
       { v: 'normal', label: 'Normal' }
     ]},
-    { key: 'tongue', q: 'Quick look in the mirror — which tongue is closest?', tongue: true, opts: [
-      { v: 'pink_thin', label: 'Pale pink, thin white coat', base: '#f2a9a0', coat: '#f5ede0' },
-      { v: 'pale_swollen', label: 'Pale & puffy, teeth marks', base: '#f0d5cc', coat: null },
-      { v: 'red_no_coat', label: 'Red, little coating', base: '#e26565', coat: null },
-      { v: 'white_thick_dry', label: 'White, thick & dry coat', base: '#f2d9c9', coat: '#f5f0e6' },
-      { v: 'yellow_thick', label: 'Yellow, thick & greasy coat', base: '#e8c8a8', coat: '#e0c066' },
-      { v: 'gray_black', label: 'Gray or black coat', base: '#c9bfb5', coat: '#6e6a66' }
-    ]}
+    { key: 'tongue', q: 'Quick look in the mirror — which tongue is closest?', tongue: true, opts: GM_TONGUE_OPTS }
   ];
   var GM_QUIZ_FEMALE = [
     { key: 'period', q: 'How is your menstrual cycle?', opts: [
@@ -259,6 +260,7 @@
   var __gmAnswers = {};
   var __gmStep = 0;
   var __gmFlow = [];
+  var __gmStarted = false;
 
   function tongueSVG(base, coat, label) {
     var c = coat ? '<ellipse cx="30" cy="44" rx="18" ry="26" fill="' + coat + '" opacity="0.6"/>' : '';
@@ -278,6 +280,7 @@
   function resetQuiz() {
     __gmAnswers = {};
     __gmStep = 0;
+    __gmStarted = false;
     __gmFlow = GM_QUIZ_QUESTIONS.slice();
     renderQuizStep();
   }
@@ -286,6 +289,15 @@
     var body = $('gmQuizBody');
     var bar = $('gmQuizBar');
     if (!body) { return; }
+    if (!__gmStarted) {
+      if (bar) { bar.style.width = '0%'; }
+      body.innerHTML = '<h3 class="gm-quiz-q">Ready to see what your body is saying?</h3>' +
+        '<p class="gm-quiz-sub">2 minutes, a few gentle questions, no camera, no sign-up.</p>' +
+        '<button type="button" class="gm-quiz-submit" id="gmQuizStart">Start free check</button>';
+      var sb = $('gmQuizStart');
+      if (sb) { sb.addEventListener('click', function () { __gmStarted = true; renderQuizStep(); }); }
+      return;
+    }
     if (__gmStep >= __gmFlow.length) { renderConsent(); return; }
     var item = __gmFlow[__gmStep];
     if (bar) { bar.style.width = Math.round((__gmStep / (__gmFlow.length + 1)) * 100) + '%'; }
@@ -523,8 +535,7 @@
 
   function generateShareCard() {
     var overall = 78;
-    var hist = store.get(SCORE_HISTORY_KEY, []);
-    if (hist && hist.length) { overall = hist[hist.length - 1].score; }
+    try { var tk = JSON.parse(localStorage.getItem('gutmind_track_v1') || 'null'); if (tk && tk.checks && tk.checks.length) { overall = tk.checks[tk.checks.length - 1].overall; } } catch (e) {}
     var pattern = '';
     var t = $('diagnosisTitle');
     if (t) { pattern = t.textContent || ''; }
@@ -640,37 +651,6 @@
     return 'QI & Blood';
   }
 
-  var SCORE_HISTORY_KEY = 'gutmind_score_history_v1';
-  function saveScoreHistory(overall) {
-    try {
-      var arr = store.get(SCORE_HISTORY_KEY, []);
-      var today = todayKey();
-      arr = arr.filter(function (x) { return x.date !== today; });
-      arr.push({ date: today, score: overall });
-      if (arr.length > 30) { arr = arr.slice(arr.length - 30); }
-      store.set(SCORE_HISTORY_KEY, arr);
-      return arr;
-    } catch (e) { return []; }
-  }
-
-  function scoreTrendSVG() {
-    var arr = store.get(SCORE_HISTORY_KEY, []);
-    if (!arr || arr.length < 2) { return ''; }
-    var w = 300, h = 56, pad = 10;
-    var lo = 40, hi = 100;
-    var pts = arr.map(function (x, i) {
-      var px = pad + (w - pad * 2) * (i / (arr.length - 1));
-      var sc = Math.max(lo, Math.min(hi, x.score));
-      var py = pad + (h - pad * 2) * (1 - (sc - lo) / (hi - lo));
-      return px.toFixed(1) + ',' + py.toFixed(1);
-    });
-    var line = pts.join(' ');
-    var last = pts[pts.length - 1];
-    return '<svg class="gm-trend" viewBox="0 0 ' + w + ' ' + h + '" preserveAspectRatio="none">' +
-      '<polyline points="' + line + '" fill="none" stroke="#2E7D32" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>' +
-      '<circle cx="' + last.split(',')[0] + '" cy="' + last.split(',')[1] + '" r="3" fill="#2E7D32"/>' +
-      '</svg>';
-  }
 
   function renderScore(score) {
     var box = $('gmScoreCard');
@@ -686,7 +666,6 @@
     box.style.display = 'block';
     var overall = typeof score.overall === 'number' ? score.overall : Math.round(((score.vitality || 0) + (score.digestion || 0) + (score.mood || 0)) / 3);
     var g = scoreGrade(overall);
-    saveScoreHistory(overall);
     if (window.GutMindTrack && window.GutMindTrack.recordBaseline) { window.GutMindTrack.recordBaseline(score); }
     box.innerHTML =
       '<div class="gm-score-layout">' +
@@ -700,8 +679,7 @@
           '</div>' +
         '</div>' +
       '</div>' +
-      '<p class="gm-score-note">' + lowestBar(score) + ' is your main focus today.</p>' +
-      scoreTrendSVG();
+      '<p class="gm-score-note">' + lowestBar(score) + ' is your main focus today.</p>';
   }
 
   function renderReport(raw) {
@@ -1120,6 +1098,8 @@
   window.askAI = askAI;
   window.gmIsPremium = isPremium;
   window.gmStartCheckout = startCheckout;
+  window.__GM_tongueSVG = tongueSVG;
+  window.__GM_TONGUE_OPTS = GM_TONGUE_OPTS;
 
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', init);

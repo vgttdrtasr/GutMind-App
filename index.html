@@ -50,15 +50,6 @@
             100% { box-shadow: 0 0 0 0 rgba(0, 63, 60, 0); }
         }
         .pulse-btn { animation: pulse 2.5s infinite; }
-        /* 拍照可跳过 */
-        .skip-photo-btn {
-            display: block; margin: 14px auto 0; background: none; border: none;
-            color: var(--accent-gold); font-size: 13px; font-weight: 600; cursor: pointer;
-            text-decoration: underline; text-underline-offset: 3px; transition: color 0.3s; padding: 0;
-        }
-        .skip-photo-btn:hover { color: var(--text-dark); }
-        .photo-note { font-size: 11.5px; color: var(--text-light); text-align: center; margin-top: 12px; line-height: 1.5; }
-        .photo-note span { color: var(--accent-gold); font-weight: 600; }
         .workspace-single { justify-content: center; }
         .workspace-single .form-section { max-width: 520px; width: 100%; margin: 0 auto; }
         /* 工作区 */
@@ -69,9 +60,7 @@
         .container { gap: 28px; }
         .header h1 { font-size: 28px; }
         .header p { font-size: 14px; }
-        .scan-section, .form-section { padding: 22px; min-height: 0; }
-        .camera-placeholder { width: 150px; height: 150px; }
-        .camera-placeholder svg { width: 30px; height: 30px; }
+        .form-section { padding: 22px; min-height: 0; }
         .result-section { padding: 24px; }
         .report-header { flex-direction: column; align-items: flex-start; gap: 12px; }
         .report-header h2 { font-size: 20px; }
@@ -87,35 +76,14 @@
         .header h1 { font-size: 24px; }
         .btn-analyze { font-size: 15px; padding: 14px; }
         .result-section { padding: 18px; }
-        .camera-placeholder { width: 130px; height: 130px; }
         .action-item { padding: 15px; }
     }
         
-        .scan-section {
-            flex: 1; background-color: var(--card-bg); border-radius: 20px; padding: 30px;
-            box-shadow: 0 14px 40px rgba(0,63,60,0.08); border: 1px solid var(--border-color);
-            display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 350px;
-        }
-        .camera-placeholder {
-            width: 200px; height: 200px; border-radius: 50%; border: 2px dashed var(--accent-gold);
-            background-color: var(--bg-cream); display: flex; flex-direction: column; align-items: center; justify-content: center;
-            margin-bottom: 20px; cursor: pointer; transition: all 0.3s; position: relative;
-        }
-        .camera-placeholder::after {
-            content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 100%;
-            border-radius: 50%; box-shadow: inset 0 0 20px rgba(212, 163, 115, 0.5); opacity: 0; transition: opacity 0.3s;
-        }
-        .camera-placeholder:hover::after { opacity: 1; }
-        .camera-placeholder svg { width: 40px; height: 40px; fill: var(--accent-gold); margin-bottom: 10px; }
-        .camera-placeholder span { font-size: 12px; color: var(--text-light); text-align: center; padding: 0 20px;}
         .form-section {
             flex: 1; background-color: var(--card-bg); border-radius: 20px; padding: 30px;
             box-shadow: 0 14px 40px rgba(0,63,60,0.08); border: 1px solid var(--border-color);
             display: flex; flex-direction: column; justify-content: center;
         }
-        .form-title { font-size: 20px; margin-bottom: 20px; font-weight: 600; }
-        .question-group { margin-bottom: 20px; }
-        .question-group label { display: block; margin-bottom: 8px; font-size: 14px; color: var(--text-light); }
         select {
             width: 100%; padding: 12px 15px; border-radius: 10px; border: 1px solid var(--border-color);
             background-color: var(--bg-cream); color: var(--text-dark); font-size: 15px; outline: none; cursor: pointer;
@@ -306,87 +274,11 @@
         <div class="header">
             <h1>Discover What Your Face &amp; Tongue Reveal About Your Health</h1>
             <p>Ancient Eastern wisdom, translated by modern AI into a 2-minute personal wellness picture.</p>
-            <p class="header-sub"><strong>GutMind AI</strong> <span class="beta-badge">Beta</span> — answer a few gentle questions to get your personal report.</p>
+            <p class="header-sub"><strong>GutMind AI</strong> <span class="beta-badge">Beta</span></p>
         </div>
         
         <div class="main-workspace" id="mainWorkspace" style="justify-content:center;">
             <div class="form-section" style="max-width:640px;width:100%;margin:0 auto;">
-                <div class="form-title">Holistic Health Check</div>
-                <p style="font-size:13px;color:var(--text-light);margin:-12px 0 18px;">Answer a few questions — GutMind reads the signals and gives you a personal wellness picture.</p>
-                <div class="question-group">
-                    <label>How would you rate your stress level this week?</label>
-                    <select id="stressLevel">
-                        <option value="high">High - Burnout &amp; Irritable</option>
-                        <option value="medium">Medium - Exhausted &amp; Brain Fog</option>
-                        <option value="low">Low - Calm &amp; Balanced</option>
-                    </select>
-                </div>
-                <div class="question-group">
-                    <label>Select your most common gut condition:</label>
-                    <select id="gutCondition">
-                        <option value="dry">Constipated / Dry</option>
-                        <option value="bloating">Heavily Bloating / Reflux</option>
-                        <option value="loose">Loose / Sensitive</option>
-                        <option value="normal">Normal / Balanced</option>
-                    </select>
-                </div>
-                <div class="question-group">
-                    <label>Primary health goal?</label>
-                    <select id="healthGoal">
-                        <option value="skin">Clear Skin &amp; Glow</option>
-                        <option value="sleep">Deep Sleep &amp; Calm Mind</option>
-                        <option value="energy">Boost Daily Energy</option>
-                    </select>
-                </div>
-                <div class="question-group">
-                    <label>How many hours did you sleep last night?</label>
-                    <select id="sleepHours">
-                        <option value="under6">Less than 6 hours</option>
-                        <option value="s6_7">6 - 7 hours</option>
-                        <option value="s7_8">7 - 8 hours</option>
-                        <option value="over8">More than 8 hours</option>
-                    </select>
-                </div>
-                <div class="question-group">
-                    <label>How is your energy during the day?</label>
-                    <select id="energyLevel">
-                        <option value="sluggish">Sluggish / foggy</option>
-                        <option value="ok">Okay, some dips</option>
-                        <option value="good">Steady and clear</option>
-                    </select>
-                </div>
-                <div class="question-group">
-                    <label>Do you tend to run thirsty or cold?</label>
-                    <select id="hotCold">
-                        <option value="neither">Neither really</option>
-                        <option value="thirsty">Often thirsty / dry mouth</option>
-                        <option value="cold">Often feel cold / chilly</option>
-                    </select>
-                </div>
-                <div class="question-group">
-                    <label>Under your eyes — any dark circles today?</label>
-                    <select id="underEye">
-                        <option value="normal">Normal — barely visible</option>
-                        <option value="light">Light — slight dark circles</option>
-                        <option value="dark">Dark — noticeable dark circles</option>
-                        <option value="very_dark">Very dark — deep dark circles</option>
-                    </select>
-                </div>
-                <div class="question-group">
-                    <label>And your tongue coating — what do you see?</label>
-                    <select id="tongue">
-                        <option value="not_sure">Not sure</option>
-                        <option value="white_thin_moist">White coat — thin &amp; moist</option>
-                        <option value="white_thick_dry">White coat — thick &amp; dry</option>
-                        <option value="yellow_thin_dry">Yellow coat — thin &amp; dry</option>
-                        <option value="yellow_thick_greasy">Yellow coat — thick &amp; greasy</option>
-                        <option value="gray_thin_moist">Gray coat — thin &amp; moist</option>
-                        <option value="gray_dry">Gray coat — dry</option>
-                        <option value="black_dry">Black coat — dry</option>
-                        <option value="black_moist">Black coat — moist</option>
-                    </select>
-                </div>
-                <button class="btn-analyze pulse-btn" onclick="startAnalysis()">Analyze with AI</button>
             </div>
         </div>
         
@@ -586,41 +478,6 @@
         </div>
     </div>
     <script>
-        const randomPick = (arr) => arr[Math.floor(Math.random() * arr.length)];
-        function showInitialView() {
-            const scan = document.querySelector('.scan-section');
-            const ws = document.getElementById('mainWorkspace');
-            if (scan) { scan.style.display = ''; }
-            if (ws) { ws.classList.remove('workspace-single'); ws.style.display = ''; }
-            const eye = document.getElementById('underEyeGroup');
-            const tongue = document.getElementById('tongueGroup');
-            if (eye) { eye.style.display = 'none'; }
-            if (tongue) { tongue.style.display = 'none'; }
-            const rs = document.getElementById('resultSection');
-            if (rs) { rs.style.display = 'none'; }
-            window.__GM_SKIPPED_PHOTO = false;
-            window.__GM_VIEW = 'initial';
-            try { localStorage.removeItem('gutmind_skipped_photo'); } catch (e) {}
-            window.scrollTo({ top: 0, behavior: 'smooth' });
-        }
-
-        function showQuestionsView() {
-            const scan = document.querySelector('.scan-section');
-            const ws = document.getElementById('mainWorkspace');
-            if (scan) { scan.style.display = 'none'; }
-            if (ws) { ws.classList.add('workspace-single'); ws.style.display = ''; }
-            const eye = document.getElementById('underEyeGroup');
-            const tongue = document.getElementById('tongueGroup');
-            if (eye) { eye.style.display = 'block'; }
-            if (tongue) { tongue.style.display = 'block'; }
-            const rs = document.getElementById('resultSection');
-            if (rs) { rs.style.display = 'none'; }
-            window.__GM_SKIPPED_PHOTO = true;
-            window.__GM_VIEW = 'questions';
-            window.scrollTo({ top: 0, behavior: 'smooth' });
-        }
-
-
         // ---- 摄像头：本地处理，绝不上传 ----
         function toast(msg) {
             var el = document.getElementById('gmToast');
@@ -679,103 +536,6 @@
             document.body.removeChild(ta);
         }
 
-        // ---- 旧追问框桥接到补丁的 askAI（每天 2 次）----
-        function askLegacy() {
-            var legacyInput = document.querySelector('.ai-qa-box input');
-            var mainInput = document.getElementById('askInput');
-            var q = legacyInput ? legacyInput.value.trim() : '';
-            if (q && mainInput) { mainInput.value = q; legacyInput.value = ''; }
-            if (window.askAI) { window.askAI(); }
-            else { toast('Ask box is loading…'); }
-        }
-
-        function startAnalysis() {
-            document.getElementById('loadingScreen').style.display = 'flex';
-            document.getElementById('mainWorkspace').style.display = 'none';
-            const texts = ['loadText1', 'loadText2', 'loadText3', 'loadText4'];
-            texts.forEach(id => { let el = document.getElementById(id); el.style.opacity = '0'; });
-            setTimeout(() => {
-                document.getElementById('loadingScreen').style.display = 'none';
-                generateReport();
-            }, 3500);
-        }
-        function generateReport() {
-            const gut = document.getElementById('gutCondition').value;
-            document.getElementById('resultSection').style.display = 'block';
-            
-            // 极度硬核的中医细节库
-            const database = {
-                dry: {
-                    visuals: ["Dark circles under eyes, pale dry lips, dull skin texture, and a <b>red tongue body with a yellowish coating</b>.", "Flushed cheeks, cracked lips, dry patches on skin, and a <b>red tongue tip with dry edges</b>.", "Sunken eyes, pale lips, sallow skin, and a <b>dry, red tongue with no coating</b>."],
-                    title: "Pattern: Liver Fire & Stomach Heat (肝胃郁热)",
-                    diag: "Your facial scan indicates systemic 'internal heat'. Chronic stress (Liver Fire) is consuming your body's fluids (Yin), leading to a dry gut and systemic inflammation.",
-                    logic: "TCM Logic: The Liver generates heat under stress, which overacts on the Stomach. Modern equivalent: Sympathetic nervous system overdrive reduces digestive fluid secretion.",
-                    move: "Gentle walking or Tai Chi (10 minutes) to circulate Qi and cool the body.",
-                    teaName: "Chrysanthemum & Goji Berry Tea",
-                    teaDesc: "Clears Liver Heat and nourishes the eyes. Perfect for stress and internal heat.",
-                    foodName: "Pears, Honey & Steamed Greens",
-                    foodDesc: "Pears are cooling and generate fluids. They help moisten the intestines and relieve constipation.",
-                    acuPoint: "Tai Chong (LV3)",
-                    acuDesc: "Located on the top of your foot, massage this point to forcefully dispel Liver Fire.",
-                    swap: "Swap your afternoon espresso for a soothing Chamomile tea. Replace spicy and fried foods with steamed greens."
-                },
-                bloating: {
-                    visuals: ["Puffy eye bags, pale lips, dull skin, and a <b>pale, swollen tongue with a thick white greasy coating</b>.", "Dark under-eye circles, dry lips, sallow skin, and <b>teeth marks on the edges of your tongue</b>.", "Swollen jawline, pale lips, dull skin, and a <b>thick white coating covering the center of your tongue</b>."],
-                    title: "Pattern: Liver Qi Stagnation & Spleen Deficiency (肝郁脾虚)",
-                    diag: "Your symptoms of bloating/reflux are classic signs of 'Liver Qi attacking the Stomach'. Stress disrupts the natural downward flow of digestion.",
-                    logic: "TCM Logic: Liver controls the smooth flow of Qi. When stressed, Liver Qi stagnates and 'attacks' the Spleen and Stomach, causing food and gas to accumulate.",
-                    move: "Deep abdominal breathing and gentle yoga stretches focusing on the torso.",
-                    teaName: "Aged Tangerine Peel (Chenpi) Tea",
-                    teaDesc: "Chenpi gently moves stagnant Qi. Traditionally paired with meals to ease fullness and steady the stomach.",
-                    foodName: "Daikon Radish Soup",
-                    foodDesc: "In TCM, radish helps descend Qi. It clears food stagnation in the stomach and relieves abdominal distension.",
-                    acuPoint: "Zusanli (ST36)",
-                    acuDesc: "Located below the kneecap, this is the master point to harmonize the Stomach and stop bloating.",
-                    swap: "Try plant-based milk instead of dairy. Swap carbonated sodas for warm water with lemon to ease bloating."
-                },
-                loose: {
-                    visuals: ["Pale complexion, swollen eye bags, pale lips, and a <b>pale, wet tongue with teeth marks</b>.", "Dull skin, cold lips, dark circles, and a <b>moist, thick white tongue coating</b>.", "Tired eyes, pale lips, sallow skin, and a <b>flabby tongue with a white coating</b>."],
-                    title: "Pattern: Spleen-Qi Deficiency with Dampness (脾虚湿盛)",
-                    diag: "Your facial scan and symptoms indicate that your digestive system is sluggish and overwhelmed. In TCM, this 'dampness' makes you feel heavy and fatigued.",
-                    logic: "TCM Logic: The Spleen is responsible for transforming nutrients. When Spleen Qi is weak, fluids accumulate into 'Dampness', leading to loose stools and brain fog.",
-                    move: "Mindful stretching or brisk walking to promote sweat and dispel dampness.",
-                    teaName: "Warm Ginger & Jujube Tea",
-                    teaDesc: "Warms the middle burner (Spleen and Stomach) and dispels cold dampness. Essential for loose stools.",
-                    foodName: "Chinese Yam & Millet Porridge",
-                    foodDesc: "Yam tonifies the Spleen. Millet protects the stomach lining, making this a perfect healing breakfast.",
-                    acuPoint: "Yinlingquan (SP9)",
-                    acuDesc: "Located on the inner calf, this point drains dampness and strengthens the Spleen.",
-                    swap: "Swap iced drinks and cold brew for room-temperature water. Replace raw salads with lightly steamed veggies."
-                },
-                normal: {
-                    visuals: ["Clear skin, rosy moist lips, bright eyes, and a <b>light red tongue with a thin white coating</b>.", "Balanced facial symmetry, bright eyes, rosy lips, and a <b>clean, healthy pink tongue</b>.", "Good skin texture, moist lips, bright eyes, and a <b>thin white, slightly moist tongue coating</b>."],
-                    title: "Pattern: Balanced Homeostasis (阴阳平衡)",
-                    diag: "Your digestive system and facial micro-circulation are functioning well. However, your stress markers suggest mild mental fatigue.",
-                    logic: "TCM Logic: Yin and Yang are in harmony. Your Qi and Blood flow smoothly. Focus on maintenance to prevent burnout.",
-                    move: "15 minutes of meditation before sleep or a light evening walk.",
-                    teaName: "Goji Berry & Rosebud Tea",
-                    teaDesc: "Nourishes the Blood and gently moves Qi. A great daily maintenance tea for glowing skin.",
-                    foodName: "Black Sesame & Walnuts",
-                    foodDesc: "In TCM, these tonify the Kidneys and nourish the Blood. Great for brain health and longevity.",
-                    acuPoint: "Neiguan (PC6)",
-                    acuDesc: "Located on your inner wrist, massage this to calm the mind and promote deep sleep.",
-                    swap: "Maintain your balanced diet! Just swap your afternoon sweet snack for a handful of walnuts or Goji berries."
-                }
-            };
-            const data = database[gut];
-            document.getElementById('visualText').innerHTML = randomPick(data.visuals);
-            document.getElementById('diagnosisTitle').innerText = data.title;
-            document.getElementById('diagnosisText').innerText = data.diag;
-            document.getElementById('diagnosisLogic').innerText = data.logic;
-            document.getElementById('moveText').innerText = data.move;
-            document.getElementById('teaName').innerText = data.teaName;
-            document.getElementById('teaDesc').innerText = data.teaDesc;
-            document.getElementById('foodName').innerText = data.foodName;
-            document.getElementById('foodDesc').innerText = data.foodDesc;
-            document.getElementById('acuPoint').innerText = data.acuPoint;
-            document.getElementById('acuDesc').innerText = data.acuDesc;
-            document.getElementById('swapText').innerText = data.swap;
-        }
     </script>
     <script src="gutmind-auth.js"></script>
     <script src="gutmind-patch.js"></script>

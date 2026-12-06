@@ -352,5 +352,29 @@ git push 命令被墙(时通时断), 用 GitHub API 推送成功:
 
 数据模型更新: baseline 加 gender, checks 每条加 period
 
+【第十八轮: 全站代码大清理 + 体验优化 (2026-12-06)】
+用户要求: 盘点全站重复/冗余/死代码, 一次性清理干净。
+
+清理成果(三文件):
+1. index.html (52KB -> 34.5KB, 删约17.5KB死代码):
+   - 摄像头整套残留: .skip-photo-btn/.photo-note/.camera-placeholder/.scan-section CSS + showInitialView/showQuestionsView JS
+   - 旧问卷静态表单: 8个 question-group + form-title + "Analyze with AI"按钮(已被 buildQuiz 动态问卷取代)
+   - 旧报告逻辑: startAnalysis + generateReport + 硬核中医database(引用已删的 gutCondition 等旧表单元素)
+   - randomPick / askLegacy 孤立函数
+   - 标题区砍重复文案(删"answer a few gentle questions...")
+2. gutmind-patch.js (54.6KB -> 53.8KB):
+   - 删 gapDays 孤立函数
+   - 删旧计分历史: SCORE_HISTORY_KEY + saveScoreHistory + scoreTrendSVG(被 track.js 的 checks[]+trendSVG 取代)
+   - generateShareCard 改读 track 数据(不再读已删的 SCORE_HISTORY_KEY)
+   - 舌象提取: GM_TONGUE_OPTS 独立变量 + tongue项引用它 + window导出 __GM_tongueSVG/__GM_TONGUE_OPTS
+3. gutmind-track.js (26.2KB -> 25.2KB):
+   - 删 gapDays 孤立函数
+   - 舌象复用: TONGUE_OPTS/tongueSVG 改为引用 patch.js 暴露的(消除两文件重复, 改一处即可)
+
+新增(体验):
+- 问卷加"开始"屏: 新用户打开先看到"Start free check"按钮, 点了才进第一题(性别), 不再裸奔问性别
+
+结果: 全站只剩 toast/submitLead/copyInviteLink/fallbackCopy 四个有用函数 + patch/track 的核心逻辑
+
  恢复进度的动作: 读本文件 + .env.local + git log
 =============================================================

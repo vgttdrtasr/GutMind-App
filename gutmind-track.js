@@ -33,7 +33,6 @@
     var overall = Math.round((v + d + m) / 3);
     return { vitality: v, digestion: d, mood: m, overall: overall, tongue: answers.tongue || '' };
   }
-  function gapDays(a, b) { return Math.round((new Date(b + 'T00:00:00') - new Date(a + 'T00:00:00')) / 86400000); }
   function streak(s) {
     var checks = s.checks || [];
     if (!checks.length) { return 0; }
@@ -54,19 +53,9 @@
   }
 
   /* ============ 3. 舌象 ============ */
-  var TONGUE_OPTS = [
-    { v: 'pink_thin', label: 'Pale pink, thin white coat', base: '#f2a9a0', coat: '#f5ede0' },
-    { v: 'pale_swollen', label: 'Pale & puffy, teeth marks', base: '#f0d5cc', coat: null },
-    { v: 'red_no_coat', label: 'Red, little coating', base: '#e26565', coat: null },
-    { v: 'white_thick_dry', label: 'White, thick & dry coat', base: '#f2d9c9', coat: '#f5f0e6' },
-    { v: 'yellow_thick', label: 'Yellow, thick & greasy coat', base: '#e8c8a8', coat: '#e0c066' },
-    { v: 'gray_black', label: 'Gray or black coat', base: '#c9bfb5', coat: '#6e6a66' }
-  ];
+  var TONGUE_OPTS = window.__GM_TONGUE_OPTS || [];
   var TONGUE_HEALTH = { gray_black: 0, yellow_thick: 1, white_thick_dry: 2, pale_swollen: 3, red_no_coat: 3, pink_thin: 5 };
-  function tongueSVG(base, coat, label) {
-    var c = coat ? '<ellipse cx="30" cy="44" rx="18" ry="26" fill="' + coat + '" opacity="0.6"/>' : '';
-    return '<svg viewBox="0 0 60 80" role="img" aria-label="' + label + '"><path d="M30 6 Q46 6 50 24 Q53 42 47 58 Q43 72 30 72 Q17 72 13 58 Q7 42 10 24 Q14 6 30 6 Z" fill="' + base + '"/>' + c + '</svg>';
-  }
+  function tongueSVG(base, coat, label) { return window.__GM_tongueSVG(base, coat, label); }
 
   /* ============ 4. 快照题目 ============ */
   var QUESTIONS = [
