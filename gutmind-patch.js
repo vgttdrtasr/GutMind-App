@@ -1033,12 +1033,6 @@
   var ASK_CLOUD_REMAINING = null;
   var LAST_REPORT = null; // { stress, gut, goal, pattern, summary }
   var IN_REPORT = false;
-  var CANNED = [
-    'Think of it as a nudge rather than a rule: warm, cooked food and a five-minute walk after meals tend to sit easier than cold drinks and long sitting.',
-    'Your report hints at a busy mind and a slow gut. Try two minutes of slow breathing (in for four, out for six) right before lunch \u2014 smallest useful experiment.',
-    'Try swapping one iced drink a day for something warm, and notice how the next morning feels. Small, boring, repeatable beats dramatic.'
-  ];
-
   function askState() {
     var s = store.get(ASK_KEY, null);
     if (s && s.date === todayKey()) { return s; }
@@ -1139,30 +1133,9 @@
     if (!q) { showToast('Type a question first.'); return; }
     var auth = window.GutMindAuth;
     if (auth && auth.isLoggedIn && auth.isLoggedIn()) { askCloud(q, input); return; }
-    // 试用期/会员（未登录）：本地 50 次/天软顶（对真人=无限），走本地回答，不弹付费墙
-    if (isPremium()) {
-      var ps = askState();
-      if (ps.used >= ASK_PREMIUM_LIMIT) { showToast('Daily limit reached — come back tomorrow.'); return; }
-      ps.used += 1; askSave(ps);
-      input.value = '';
-      bubble('me', q);
-      var pending0 = bubble('ai', 'GutMind AI is thinking...');
-      setTimeout(function () {
-        if (pending0) { pending0.textContent = CANNED[(ps.used - 1) % CANNED.length]; }
-      }, 900);
-      return;
-    }
-    var s = askState();
-    if (s.used >= ASK_LIMIT) { openPaywallModal(); return; }
-    s.used += 1; askSave(s); updateAskCounter();
-    input.value = '';
-    bubble('me', q);
-    var pending = bubble('ai', 'GutMind AI is thinking...');
-    setTimeout(function () {
-      var answer = CANNED[(s.used - 1) % CANNED.length];
-      if (pending) { pending.textContent = answer; }
-      if (s.used >= ASK_LIMIT) { showToast('That was your last free question today. Upgrade for unlimited.'); }
-    }, 900);
+    // 未登录：引导登录。登录后追问走真 AI（试用期无限、免费每天2次）。
+    showToast('Sign in to ask GutMind AI — your free trial includes unlimited questions.');
+    if (auth && auth.open) { auth.open(); }
   }
 
   function openPaywallModal() {
