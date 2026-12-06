@@ -140,7 +140,8 @@
     '@media(max-width:768px){.gm-compare{flex-direction:column}.gm-compare-arrow{transform:rotate(90deg);align-self:center}}',
     '.photo-hint{display:block;margin-top:10px;font-size:11.5px;color:#9CA3AF;line-height:1.5}',
     '.gm-back-top{display:inline-block;margin:0 0 18px;padding:10px 20px;background:#FFFCF8;color:#003F3C;border:1px solid #E9E5D9;border-radius:22px;font-size:13.5px;font-weight:600;cursor:pointer;transition:all .2s}',
-    '.gm-back-top:hover{border-color:#003F3C;background:#003F3C;color:#fff}'
+    '.gm-back-top:hover{border-color:#003F3C;background:#003F3C;color:#fff}',
+    '.gm-trial-badge{background:#FFF8E1;border:1px solid #F5D5A8;border-radius:12px;padding:10px 16px;font-size:13px;color:#B45309;text-align:center;margin-bottom:16px}'
   ].join('');
 
   function injectStyles() {
@@ -377,6 +378,7 @@
   }
 
   function handleAnalyze() {
+    trialStart(); // 完成问卷 = 开始 3 天免费试用
     var ans = window.__GM_ANSWERS || {};
     var payload = {
       gender: ans.gender || '',
@@ -714,6 +716,30 @@
     scrollReport();
     if (window.GutMindTrack && window.GutMindTrack.refresh) { window.GutMindTrack.refresh(); }
     redeemReferral();
+    renderTrialBadge();
+  }
+
+  function renderTrialBadge() {
+    var rs = $('resultSection');
+    if (!rs) { return; }
+    var existing = $('gmTrialBadge');
+    var isRealPremium = !!(PREMIUM_CACHED && PREMIUM_CACHED.premium);
+    if (!isLocalTrial() || isRealPremium) {
+      if (existing) { existing.style.display = 'none'; }
+      return;
+    }
+    if (!existing) {
+      existing = document.createElement('div');
+      existing.id = 'gmTrialBadge';
+      existing.className = 'gm-trial-badge';
+      var hdr = rs.querySelector('.report-header');
+      if (hdr && hdr.parentNode) { hdr.parentNode.insertBefore(existing, hdr); }
+      else { rs.insertBefore(existing, rs.firstChild); }
+    }
+    existing.style.display = 'block';
+    var left = trialDaysLeft();
+    var day = TRIAL_DAYS - left + 1;
+    existing.innerHTML = '🎁 <strong>Free trial</strong> — day ' + day + ' of 3 · ' + left + ' day' + (left === 1 ? '' : 's') + ' left';
   }
 
   function scrollReport() {
@@ -785,8 +811,33 @@
     });
   }
 
+  var TRIAL_KEY = 'gutmind_trial_v1';
+  var TRIAL_DAYS = 3;
+
+  function trialStart() {
+    try {
+      var t = store.get(TRIAL_KEY, null);
+      if (!t || !t.startedAt) { store.set(TRIAL_KEY, { startedAt: Date.now() }); }
+    } catch (e) {}
+  }
+  function isLocalTrial() {
+    try {
+      var t = store.get(TRIAL_KEY, null);
+      if (!t || !t.startedAt) { return false; }
+      return (Date.now() - t.startedAt) < TRIAL_DAYS * 24 * 60 * 60 * 1000;
+    } catch (e) { return false; }
+  }
+  function trialDaysLeft() {
+    try {
+      var t = store.get(TRIAL_KEY, null);
+      if (!t || !t.startedAt) { return 0; }
+      var leftMs = TRIAL_DAYS * 24 * 60 * 60 * 1000 - (Date.now() - t.startedAt);
+      return Math.max(0, Math.ceil(leftMs / (24 * 60 * 60 * 1000)));
+    } catch (e) { return 0; }
+  }
+
   function isPremium() {
-    return !!(PREMIUM_CACHED && PREMIUM_CACHED.premium);
+    return !!(PREMIUM_CACHED && PREMIUM_CACHED.premium) || isLocalTrial();
   }
 
   function applyPaywall() {
