@@ -1,0 +1,373 @@
+/*!
+ * GutMind Track — 每日快照 + 变化反馈 (v1.0)
+ * 独立模块，配合 gutmind-patch.js 使用，在它之后加载。
+ * 数据存 localStorage（匿名可打卡），登录过户后续再做。
+ */
+(function () {
+  'use strict';
+  if (window.__GM_TRACK__) { return; }
+  window.__GM_TRACK__ = true;
+
+  /* ============ 1. 工具 ============ */
+  var KEY = 'gutmind_track_v1';
+  function pad2(n) { return n < 10 ? '0' + n : '' + n; }
+  function todayKey(d) { d = d || new Date(); return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()); }
+  function $id(id) { return document.getElementById(id); }
+  function load() {
+    try { var v = JSON.parse(localStorage.getItem(KEY)); return v || { baseline: null, checks: [] }; }
+    catch (e) { return { baseline: null, checks: [] }; }
+  }
+  function save(s) { try { localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) {} }
+
+  /* ============ 2. 计分 ============ */
+  var SCORE_MAP = {
+    sleep: { good: 100, mid: 60, bad: 25 },
+    energy: { high: 100, mid: 60, low: 25 },
+    digestion: { good: 100, mid: 60, bad: 25 },
+    mood: { calm: 100, mid: 60, bad: 25 }
+  };
+  function computeScore(answers) {
+    var v = Math.round(((SCORE_MAP.sleep[answers.sleep] || 60) + (SCORE_MAP.energy[answers.energy] || 60)) / 2);
+    var d = SCORE_MAP.digestion[answers.digestion] || 60;
+    var m = SCORE_MAP.mood[answers.mood] || 60;
+    var overall = Math.round((v + d + m) / 3);
+    return { vitality: v, digestion: d, mood: m, overall: overall, tongue: answers.tongue || '' };
+  }
+  function gapDays(a, b) { return Math.round((new Date(b + 'T00:00:00') - new Date(a + 'T00:00:00')) / 86400000); }
+  function streak(s) {
+    var checks = s.checks || [];
+    if (!checks.length) { return 0; }
+    var set = {};
+    checks.forEach(function (c) { set[c.date] = true; });
+    var cur = todayKey();
+    if (!set[cur]) {
+      var y = new Date(cur + 'T00:00:00'); y.setDate(y.getDate() - 1);
+      cur = todayKey(y);
+    }
+    var n = 0;
+    while (set[cur]) {
+      n++;
+      var d = new Date(cur + 'T00:00:00'); d.setDate(d.getDate() - 1);
+      cur = todayKey(d);
+    }
+    return n;
+  }
+
+  /* ============ 3. 舌象 ============ */
+  var TONGUE_OPTS = [
+    { v: 'pink_thin', label: 'Pale pink, thin white coat', base: '#f2a9a0', coat: '#f5ede0' },
+    { v: 'pale_swollen', label: 'Pale & puffy, teeth marks', base: '#f0d5cc', coat: null },
+    { v: 'red_no_coat', label: 'Red, little coating', base: '#e26565', coat: null },
+    { v: 'white_thick_dry', label: 'White, thick & dry coat', base: '#f2d9c9', coat: '#f5f0e6' },
+    { v: 'yellow_thick', label: 'Yellow, thick & greasy coat', base: '#e8c8a8', coat: '#e0c066' },
+    { v: 'gray_black', label: 'Gray or black coat', base: '#c9bfb5', coat: '#6e6a66' }
+  ];
+  var TONGUE_HEALTH = { gray_black: 0, yellow_thick: 1, white_thick_dry: 2, pale_swollen: 3, red_no_coat: 3, pink_thin: 5 };
+  function tongueSVG(base, coat, label) {
+    var c = coat ? '<ellipse cx="30" cy="44" rx="18" ry="26" fill="' + coat + '" opacity="0.6"/>' : '';
+    return '<svg viewBox="0 0 60 80" role="img" aria-label="' + label + '"><path d="M30 6 Q46 6 50 24 Q53 42 47 58 Q43 72 30 72 Q17 72 13 58 Q7 42 10 24 Q14 6 30 6 Z" fill="' + base + '"/>' + c + '</svg>';
+  }
+
+  /* ============ 4. 快照题目 ============ */
+  var QUESTIONS = [
+    { key: 'sleep', emoji: '\u{1F634}', q: 'How did you sleep last night?', opts: [
+      { v: 'good', label: 'Slept well' }, { v: 'mid', label: 'Okay' }, { v: 'bad', label: 'Poorly' }
+    ]},
+    { key: 'energy', emoji: '\u26A1', q: 'How is your energy today?', opts: [
+      { v: 'high', label: 'Strong' }, { v: 'mid', label: 'Okay' }, { v: 'low', label: 'Drained' }
+    ]},
+    { key: 'digestion', emoji: '\u{1F35A}', q: 'How is your digestion today?', opts: [
+      { v: 'good', label: 'Smooth' }, { v: 'mid', label: 'Okay' }, { v: 'bad', label: 'Bloated / loose' }
+    ]},
+    { key: 'mood', emoji: '\u{1F9D8}', q: 'How is your mood today?', opts: [
+      { v: 'calm', label: 'Calm' }, { v: 'mid', label: 'Okay' }, { v: 'bad', label: 'Irritable / low' }
+    ]}
+  ];
+
+  /* ============ 5. 变化反馈 ============ */
+  function arrow(delta) {
+    if (delta >= 4) { return { sym: '\u2191', cls: 'up' }; }
+    if (delta <= -4) { return { sym: '\u2193', cls: 'down' }; }
+    return { sym: '\u2192', cls: 'flat' };
+  }
+  function feedback(overallDelta, tongueDelta) {
+    var msg;
+    if (overallDelta >= 5) { msg = 'You are trending up today — keep doing what you are doing.'; }
+    else if (overallDelta <= -5) { msg = 'A bit lower today — this can just be a rough night. See how tomorrow feels.'; }
+    else { msg = 'Steady. Wellness is slow work — steady is real progress.'; }
+    if (tongueDelta >= 2) { msg += ' Your tongue coating also looks lighter — a good sign.'; }
+    else if (tongueDelta <= -1) { msg += ' Your tongue looks a little more coated than before — worth watching.'; }
+    return msg;
+  }
+
+  /* ============ 6. 样式 ============ */
+  var CSS = [
+    '.gm-track-card{background:#fff;border:1px solid #E9E5D9;border-radius:16px;padding:18px 20px;margin:18px 0;display:flex;align-items:center;gap:16px;box-shadow:0 6px 18px rgba(0,63,60,.05)}',
+    '.gm-track-ring{flex:0 0 auto;width:52px;height:52px;border-radius:50%;border:3px solid #E9E5D9;display:flex;align-items:center;justify-content:center;font-size:20px;color:#9CA3AF;background:#FFFCF8}',
+    '.gm-track-ring.is-done{background:#2E7D32;border-color:#2E7D32;color:#fff}',
+    '.gm-track-info{flex:1 1 auto;min-width:0}',
+    '.gm-track-title{font-size:15px;font-weight:700;color:#003F3C;margin:0 0 2px}',
+    '.gm-track-sub{font-size:12.5px;color:#6B7280;margin:0}',
+    '.gm-track-streak{font-size:12px;color:#B45309;font-weight:600;margin-top:3px}',
+    '.gm-track-deltas{display:flex;gap:10px;flex-wrap:wrap;margin-top:6px}',
+    '.gm-track-delta{font-size:12px;font-weight:600}',
+    '.gm-track-delta.up{color:#2E7D32}',
+    '.gm-track-delta.down{color:#C62828}',
+    '.gm-track-delta.flat{color:#6B7280}',
+    '.gm-track-btn{flex:0 0 auto;background:#003F3C;color:#fff;border:none;border-radius:22px;padding:11px 20px;font-size:13.5px;font-weight:700;cursor:pointer;font-family:inherit}',
+    '.gm-track-btn:hover{background:#005a56}',
+    '.gm-track-overlay{position:fixed;inset:0;background:rgba(0,0,0,.42);display:none;align-items:center;justify-content:center;padding:20px;z-index:10001}',
+    '.gm-track-overlay.is-open{display:flex}',
+    '.gm-track-modal{position:relative;background:#fff;border-radius:18px;padding:28px 22px 22px;max-width:400px;width:100%;text-align:center;box-shadow:0 24px 60px rgba(0,0,0,.22);animation:gmTrackPop .22s ease-out}',
+    '@keyframes gmTrackPop{from{transform:scale(.96);opacity:0}to{transform:scale(1);opacity:1}}',
+    '.gm-track-close{position:absolute;top:8px;right:12px;background:none;border:none;font-size:22px;color:#9CA3AF;cursor:pointer;line-height:1}',
+    '.gm-track-q-emoji{font-size:34px;margin-bottom:6px}',
+    '.gm-track-q{font-size:19px;font-weight:700;color:#003F3C;margin:0 0 4px}',
+    '.gm-track-step{font-size:12px;color:#9CA3AF;margin-bottom:16px}',
+    '.gm-track-opts{display:flex;flex-direction:column;gap:10px}',
+    '.gm-track-opt{display:flex;align-items:center;gap:10px;padding:13px 16px;background:#FFFCF8;border:1.5px solid #E9E5D9;border-radius:12px;cursor:pointer;font-family:inherit;font-size:15px;color:#003F3C;text-align:left;transition:all .15s}',
+    '.gm-track-opt:hover{border-color:#D4A373;background:#fff}',
+    '.gm-track-tongues{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}',
+    '.gm-track-tongue{display:flex;flex-direction:column;align-items:center;gap:8px;padding:14px 8px;background:#FFFCF8;border:1.5px solid #E9E5D9;border-radius:12px;cursor:pointer;font-family:inherit;transition:all .15s}',
+    '.gm-track-tongue:hover{border-color:#D4A373;background:#fff}',
+    '.gm-track-tongue svg{width:44px;height:58px}',
+    '.gm-track-tongue span{font-size:11.5px;color:#374151;text-align:center;line-height:1.35}',
+    '.gm-track-score{font-size:52px;font-weight:800;color:#003F3C;line-height:1}',
+    '.gm-track-fb{font-size:13.5px;color:#6B7280;line-height:1.55;margin:12px auto 4px;max-width:300px}',
+    '.gm-track-done-btn{margin-top:16px;background:#003F3C;color:#fff;border:none;border-radius:22px;padding:12px 26px;font-size:14px;font-weight:700;cursor:pointer;font-family:inherit}'
+  ].join('');
+
+  function injectStyles() {
+    if ($id('gm-track-style')) { return; }
+    var s = document.createElement('style');
+    s.id = 'gm-track-style';
+    s.appendChild(document.createTextNode(CSS));
+    document.head.appendChild(s);
+  }
+
+  /* ============ 7. 快照流程 ============ */
+  var __answers = {};
+  var __step = 0;
+
+  function ensureOverlay() {
+    var o = $id('gmTrackOverlay');
+    if (o) { return o; }
+    o = document.createElement('div');
+    o.id = 'gmTrackOverlay';
+    o.className = 'gm-track-overlay';
+    o.innerHTML = '<div class="gm-track-modal">' +
+      '<button type="button" class="gm-track-close" id="gmTrackClose" aria-label="Close">\u00d7</button>' +
+      '<div class="gm-track-body" id="gmTrackBody"></div>' +
+      '</div>';
+    document.body.appendChild(o);
+    o.addEventListener('click', function (e) { if (e.target === o) { closeOverlay(); } });
+    var c = $id('gmTrackClose');
+    if (c) { c.addEventListener('click', closeOverlay); }
+    return o;
+  }
+  function closeOverlay() {
+    var o = $id('gmTrackOverlay');
+    if (o) { o.classList.remove('is-open'); }
+  }
+  function openSnapshot() {
+    ensureOverlay();
+    __answers = {};
+    __step = 0;
+    var o = $id('gmTrackOverlay');
+    o.classList.add('is-open');
+    renderStep();
+  }
+  function renderStep() {
+    var body = $id('gmTrackBody');
+    if (!body) { return; }
+    if (__step < QUESTIONS.length) {
+      var item = QUESTIONS[__step];
+      var html = '<div class="gm-track-q-emoji">' + item.emoji + '</div>' +
+        '<h3 class="gm-track-q">' + item.q + '</h3>' +
+        '<p class="gm-track-step">' + (__step + 1) + ' of ' + (QUESTIONS.length + 1) + '</p>' +
+        '<div class="gm-track-opts">';
+      item.opts.forEach(function (o) {
+        html += '<button type="button" class="gm-track-opt" data-v="' + o.v + '">' + o.label + '</button>';
+      });
+      html += '</div>';
+      body.innerHTML = html;
+      var buttons = body.querySelectorAll('button[data-v]');
+      Array.prototype.forEach.call(buttons, function (b) {
+        b.addEventListener('click', function () {
+          __answers[item.key] = b.getAttribute('data-v');
+          __step++;
+          renderStep();
+        });
+      });
+    } else if (__step === QUESTIONS.length) {
+      // 舌象题
+      var th = '<div class="gm-track-q-emoji">\u{1F445}</div>' +
+        '<h3 class="gm-track-q">Quick look — which tongue is closest?</h3>' +
+        '<p class="gm-track-step">' + (QUESTIONS.length + 1) + ' of ' + (QUESTIONS.length + 1) + '</p>' +
+        '<div class="gm-track-tongues">';
+      TONGUE_OPTS.forEach(function (o) {
+        th += '<button type="button" class="gm-track-tongue" data-v="' + o.v + '">' + tongueSVG(o.base, o.coat, o.label) + '<span>' + o.label + '</span></button>';
+      });
+      th += '</div>';
+      body.innerHTML = th;
+      var tb = body.querySelectorAll('button[data-v]');
+      Array.prototype.forEach.call(tb, function (b) {
+        b.addEventListener('click', function () {
+          __answers.tongue = b.getAttribute('data-v');
+          finishSnapshot();
+        });
+      });
+    }
+  }
+
+  /* ============ 8. 结算 ============ */
+  function finishSnapshot() {
+    var s = load();
+    var score = computeScore(__answers);
+    var today = todayKey();
+
+    // 对比：昨天快照，否则基线
+    var prev = null;
+    var checks = s.checks || [];
+    if (checks.length) {
+      var last = checks[checks.length - 1];
+      if (last.date !== today) { prev = last; }
+    }
+    if (!prev) { prev = s.baseline ? { overall: s.baseline.overall, vitality: s.baseline.vitality, digestion: s.baseline.digestion, mood: s.baseline.mood, tongue: '' } : null; }
+
+    // 存入今日快照（当天覆盖）
+    var filtered = checks.filter(function (c) { return c.date !== today; });
+    filtered.push({ date: today, vitality: score.vitality, digestion: score.digestion, mood: score.mood, overall: score.overall, tongue: score.tongue });
+    s.checks = filtered;
+    save(s);
+
+    // 计算变化
+    var overallDelta = prev ? score.overall - prev.overall : 0;
+    var tongueDelta = 0;
+    if (prev && prev.tongue) {
+      tongueDelta = (TONGUE_HEALTH[score.tongue] || 3) - (TONGUE_HEALTH[prev.tongue] || 3);
+    } else if (s.baseline && s.baseline.tongue) {
+      tongueDelta = (TONGUE_HEALTH[score.tongue] || 3) - (TONGUE_HEALTH[s.baseline.tongue] || 3);
+    }
+
+    renderResult(score, prev, overallDelta, tongueDelta);
+  }
+
+  function renderResult(score, prev, overallDelta, tongueDelta) {
+    var body = $id('gmTrackBody');
+    if (!body) { return; }
+    var aV = arrow(prev ? score.vitality - prev.vitality : 0);
+    var aD = arrow(prev ? score.digestion - prev.digestion : 0);
+    var aM = arrow(prev ? score.mood - prev.mood : 0);
+    var fb = feedback(overallDelta, tongueDelta);
+
+    body.innerHTML =
+      '<p class="gm-track-step">Today\u2019s snapshot</p>' +
+      '<div class="gm-track-score">' + score.overall + '</div>' +
+      '<p style="font-size:12px;color:#9CA3AF;margin:2px 0 10px">wellness score</p>' +
+      '<div class="gm-track-deltas" style="justify-content:center">' +
+        '<span class="gm-track-delta ' + aV.cls + '">' + aV.sym + ' QI & Blood</span>' +
+        '<span class="gm-track-delta ' + aD.cls + '">' + aD.sym + ' Digestion</span>' +
+        '<span class="gm-track-delta ' + aM.cls + '">' + aM.sym + ' Mood</span>' +
+      '</div>' +
+      '<p class="gm-track-fb">' + fb + '</p>' +
+      '<p class="gm-track-streak" style="text-align:center">\u{1F525} ' + streak(load()) + '-day streak</p>' +
+      '<button type="button" class="gm-track-done-btn" id="gmTrackDone">Done</button>';
+
+    var done = $id('gmTrackDone');
+    if (done) {
+      done.addEventListener('click', function () {
+        closeOverlay();
+        refresh();
+      });
+    }
+  }
+
+  /* ============ 9. 快照卡 ============ */
+  function buildCard() {
+    var rs = $id('resultSection');
+    if (!rs) { return; }
+    var s = load();
+    var card = $id('gmTrackCard');
+
+    if (!s.baseline) {
+      if (card) { card.style.display = 'none'; }
+      return;
+    }
+    if (!card) {
+      card = document.createElement('div');
+      card.id = 'gmTrackCard';
+      card.className = 'gm-track-card';
+      var anchor = $id('gmScoreCard') || rs.querySelector('.report-header');
+      if (anchor && anchor.parentNode) { anchor.parentNode.insertBefore(card, anchor.nextSibling); }
+      else { rs.insertBefore(card, rs.firstChild); }
+    }
+    card.style.display = 'flex';
+
+    var today = todayKey();
+    var todayCheck = (s.checks || []).filter(function (c) { return c.date === today; })[0];
+    var st = streak(s);
+
+    if (todayCheck) {
+      var aV = arrow(todayCheck.vitality - (s.baseline.vitality || 0));
+      var aD = arrow(todayCheck.digestion - (s.baseline.digestion || 0));
+      var aM = arrow(todayCheck.mood - (s.baseline.mood || 0));
+      card.innerHTML =
+        '<div class="gm-track-ring is-done">\u2713</div>' +
+        '<div class="gm-track-info">' +
+          '<p class="gm-track-title">Today\u2019s score: ' + todayCheck.overall + '</p>' +
+          '<div class="gm-track-deltas">' +
+            '<span class="gm-track-delta ' + aV.cls + '">' + aV.sym + ' QI & Blood</span>' +
+            '<span class="gm-track-delta ' + aD.cls + '">' + aD.sym + ' Digestion</span>' +
+            '<span class="gm-track-delta ' + aM.cls + '">' + aM.sym + ' Mood</span>' +
+          '</div>' +
+          '<p class="gm-track-streak">\u{1F525} ' + st + '-day streak</p>' +
+        '</div>';
+    } else {
+      card.innerHTML =
+        '<div class="gm-track-ring">\u{1F4AD}</div>' +
+        '<div class="gm-track-info">' +
+          '<p class="gm-track-title">How are you today?</p>' +
+          '<p class="gm-track-sub">30-second check-in to see your progress.</p>' +
+          '<p class="gm-track-streak">\u{1F525} ' + st + '-day streak</p>' +
+        '</div>' +
+        '<button type="button" class="gm-track-btn" id="gmTrackStart">Check in</button>';
+      var btn = $id('gmTrackStart');
+      if (btn) { btn.addEventListener('click', openSnapshot); }
+    }
+  }
+
+  /* ============ 10. 对外接口 ============ */
+  function recordBaseline(score) {
+    if (!score) { return; }
+    var s = load();
+    if (s.baseline) { return; } // 基线只记一次
+    s.baseline = {
+      overall: typeof score.overall === 'number' ? score.overall : Math.round(((score.vitality || 0) + (score.digestion || 0) + (score.mood || 0)) / 3),
+      vitality: score.vitality || 0,
+      digestion: score.digestion || 0,
+      mood: score.mood || 0,
+      tongue: ''
+    };
+    save(s);
+  }
+  function refresh() { buildCard(); }
+  function reset() { try { localStorage.removeItem(KEY); } catch (e) {} }
+
+  window.GutMindTrack = {
+    recordBaseline: recordBaseline,
+    refresh: refresh,
+    reset: reset
+  };
+
+  /* ============ 11. 初始化 ============ */
+  function init() {
+    injectStyles();
+    buildCard();
+  }
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else {
+    init();
+  }
+})();

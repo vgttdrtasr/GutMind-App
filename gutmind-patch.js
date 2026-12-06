@@ -902,6 +902,7 @@
     var overall = typeof score.overall === 'number' ? score.overall : Math.round(((score.vitality || 0) + (score.digestion || 0) + (score.mood || 0)) / 3);
     var g = scoreGrade(overall);
     saveScoreHistory(overall);
+    if (window.GutMindTrack && window.GutMindTrack.recordBaseline) { window.GutMindTrack.recordBaseline(score); }
     box.innerHTML =
       '<div class="gm-score-layout">' +
         scoreRing(overall) +
@@ -948,6 +949,7 @@
     markReportView();
     ensureBackButton();
     scrollReport();
+    if (window.GutMindTrack && window.GutMindTrack.refresh) { window.GutMindTrack.refresh(); }
   }
 
   function scrollReport() {
@@ -1301,6 +1303,7 @@
     try { __retake = /[?&]retake=1/.test(location.search); } catch (e) {}
     if (__retake) {
       try { localStorage.removeItem('gutmind_last_report'); } catch (e) {}
+      if (window.GutMindTrack && window.GutMindTrack.reset) { window.GutMindTrack.reset(); }
     }
     var __saved = __retake ? null : store.get('gutmind_last_report');
     if (__saved && __saved.report) {
