@@ -4,13 +4,13 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>GutMind — Holistic Wellness Tracker | Traditional Chinese Medicine for Modern Life</title>
-    <meta name="description" content="GutMind blends traditional Chinese medicine with AI to give you simple daily wellness rituals — gut comfort, deeper sleep, steady energy, and a panda who keeps you accountable.">
+    <meta name="description" content="GutMind blends traditional Chinese medicine with AI to give you simple daily wellness rituals — gut comfort, deeper sleep, steady energy, and daily check-ins that keep you on track.">
     <meta name="robots" content="index, follow">
     <link rel="canonical" href="https://www.getgutmind.com/">
     <meta property="og:type" content="website">
     <meta property="og:url" content="https://www.getgutmind.com/">
     <meta property="og:title" content="GutMind — Holistic Wellness Tracker">
-    <meta property="og:description" content="Traditional Chinese medicine wisdom, translated into simple daily rituals. Meet the panda who keeps you accountable.">
+    <meta property="og:description" content="Traditional Chinese medicine wisdom, translated into simple daily rituals. Daily check-ins that keep you on track.">
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="GutMind — Holistic Wellness Tracker">
     <meta name="twitter:description" content="Traditional Chinese medicine wisdom, translated into simple daily rituals.">
@@ -77,7 +77,6 @@
         .report-header h2 { font-size: 20px; }
         .testimonials-grid { grid-template-columns: 1fr; }
         .articles-grid { grid-template-columns: 1fr; }
-        .daily-tracker { padding: 22px; }
         .action-item { flex-direction: column; }
         .input-group { flex-direction: column; }
         .ai-qa-box { flex-direction: column; }
@@ -220,8 +219,6 @@
         .user-details h4 { font-size: 14px; margin-bottom: 2px; }
         .user-details p { font-size: 12px; color: var(--text-light); }
         /* 每日打卡 */
-        .daily-tracker { background: var(--card-bg); padding: 10px 14px; border-radius: 14px; border: 1px solid var(--border-color); box-shadow: 0 6px 18px rgba(0,0,0,0.03); display: flex; align-items: center; justify-content: center; gap: 12px; flex-wrap: wrap; margin-top: 20px; }
-        .streak-badge { display: inline-block; background: #FFF3E0; color: #E65100; padding: 3px 10px; border-radius: 20px; font-weight: bold; font-size: 12px; margin: 0; }
         /* 科普区 */
         .insights-section { margin-top: 30px; padding-top: 40px; border-top: 1px solid var(--border-color); }
         .insights-title { text-align: center; font-size: 28px; font-weight: 700; margin-bottom: 10px; }
@@ -469,11 +466,6 @@
         </div>
         
         
-        <div class="daily-tracker">
-            <div class="streak-badge" id="streakBadge">🔥 0 Day Streak</div>
-            <h3 style="display:none;">Daily Wellness Check-in</h3>
-            <button class="btn-analyze pulse-btn" style="max-width: 300px; margin: 0 auto;" onclick="dailyCheckIn()">Start Daily Check-in</button>
-        </div>
         <div class="testimonials-section">
             <h2 class="insights-title" style="font-size: 24px;">Loved by Biohackers & Wellness Seekers</h2>
             <p class="insights-subtitle">Illustrative examples of early-user feedback.</p>
@@ -492,7 +484,7 @@
                 </div>
                 <div class="testimonial-card">
                     <div class="stars">★★★★★</div>
-                    <p class="testimonial-text">"I downloaded this to check my tongue and now I have a fake panda I am emotionally responsible for. Missed a day last week and it looked so sad I actually felt bad. Twelve days in. Not sorry."</p>
+                    <p class="testimonial-text">"I downloaded this to check my tongue and now I am emotionally invested in my daily check-ins. Missed a day last week and the broken streak actually bothered me. Twelve days in and I can see the trend. Not sorry."</p>
                     <div class="user-info">
                         <div class="avatar">EU</div>
                         <div class="user-details">
@@ -503,7 +495,7 @@
                 </div>
                 <div class="testimonial-card">
                     <div class="stars">★★★★★</div>
-                    <p class="testimonial-text">"Honestly I rolled my eyes at the panda thing. Tried it anyway, and the tea suggestion was the exact thing my grandmother used to make. Annoyingly specific. Fine. I am subscribed."</p>
+                    <p class="testimonial-text">"Honestly I rolled my eyes at first. Tried it anyway, and the tea suggestion was the exact thing my grandmother used to make. Annoyingly specific. Fine. I am subscribed."</p>
                     <div class="user-info">
                         <div class="avatar">EU</div>
                         <div class="user-details">
@@ -595,7 +587,6 @@
     </div>
     <script>
         const randomPick = (arr) => arr[Math.floor(Math.random() * arr.length)];
-        let currentStreak = 0;
         function showInitialView() {
             const scan = document.querySelector('.scan-section');
             const ws = document.getElementById('mainWorkspace');
@@ -784,9 +775,6 @@
             document.getElementById('acuPoint').innerText = data.acuPoint;
             document.getElementById('acuDesc').innerText = data.acuDesc;
             document.getElementById('swapText').innerText = data.swap;
-        }
-        function dailyCheckIn() {
-            // 旧的每日评分系统已移除，签到由熊猫系统负责
         }
     </script>
     <script src="gutmind-auth.js"></script>

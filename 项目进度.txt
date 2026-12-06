@@ -277,5 +277,30 @@ git push 命令被墙(时通时断), 用 GitHub API 推送成功:
 - 有基线+未打卡 -> "Check in"按钮
 - 有基线+已打卡 -> 显示今日分数+三个维度箭头
 
+【第十五轮: 删除熊猫签到, 快照成唯一打卡 (2026-12-06)】
+用户指出: 熊猫签到和每日快照冲突(站里不能有两个"每天打卡"), 商量的就是删熊猫、
+快照做唯一打卡, 上一轮漏删了。本轮彻底删除:
+
+删除内容:
+1. gutmind-patch.js:
+   - CSS 里 .gm-panda 系列 + 3个 @keyframes(gmBreathe/gmBlink/gmNom)
+   - 整个"小熊猫签到"模块(PANDA_KEY/pandaLoad/pandaSave/pandaStatus/PANDA_LOOK/PANDA_LINES/pickLine/PANDA_FACES/pandaStage/pandaSVG/pandaRender/syncCheckInCloud/checkInWithPanda)
+   - buildPanda 函数 + init 里 buildPanda() 调用
+   - visibilitychange/gm:auth 里 pandaRender() 调用
+   - window.checkInWithPanda 导出
+   - 模块重编号: 原5-10 -> 现4-9(删了模块4后顺延)
+   - 文件头目录同步更新
+2. index.html:
+   - daily-tracker HTML 区块(熊猫签到卡片) + 相关 CSS + dailyCheckIn 空函数 + currentStreak 死变量
+
+文案同步(删熊猫后避免名不副实):
+- meta description / og:description 去掉 panda, 改提 daily check-ins
+- 2 条 testimonial 文案去掉 panda 表述, 改提每日打卡/streak
+
+结果:
+- 唯一打卡 = 每日快照(gutmind-track.js)
+- 快照 streak 独立计算, 不依赖熊猫
+- gutmind-patch.js: 65KB -> 54.5KB
+
  恢复进度的动作: 读本文件 + .env.local + git log
 =============================================================

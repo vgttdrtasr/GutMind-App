@@ -14,13 +14,12 @@
    *   1. 工具函数      $(id) qs qsa store
    *   2. 样式注入      CSS injectStyles
    *   3. Toast 提示     showToast
-   *   4. 小熊猫签到    pandaLoad checkInWithPanda pandaRender
-   *   5. 分步问卷引擎  GM_QUIZ_QUESTIONS buildQuiz handleAnalyze
-   *   6. 报告渲染      normalize renderScore renderReport
-   *   7. 付费墙        planHTML applyPaywall startCheckout
-   *   8. AI 追问       askAI fetchAskQuota
-   *   9. DOM 注入      buildPanda buildAsk buildFooter
-   *  10. 初始化        init
+   *   4. 分步问卷引擎  GM_QUIZ_QUESTIONS buildQuiz handleAnalyze
+   *   5. 报告渲染      normalize renderScore renderReport
+   *   6. 付费墙        planHTML applyPaywall startCheckout
+   *   7. AI 追问       askAI fetchAskQuota
+   *   8. DOM 注入      buildAsk buildFooter
+   *   9. 初始化        init
    * ============================================================ */
 
   /* ============ 1. 工具函数 ============ */
@@ -40,19 +39,6 @@
   var CSS = [
     '.gm-toast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,16px);background:#003F3C;color:#fff;padding:14px 22px;border-radius:14px;font-size:14px;line-height:1.5;max-width:min(90vw,460px);text-align:center;box-shadow:0 14px 34px rgba(0,63,60,.28);opacity:0;pointer-events:none;transition:all .32s ease;z-index:9999}',
     '.gm-toast.gm-toast--show{opacity:1;transform:translate(-50%,0)}',
-    '.gm-panda{display:flex;flex-direction:row;align-items:center;justify-content:center;gap:12px;margin:0 0 10px}',
-    '.gm-panda svg{width:80px;height:80px;display:block;overflow:visible}',
-    '.gm-panda:hover svg{}',
-    '.gm-panda .gm-panda-body{}',
-    '.gm-panda .gm-panda-blink{}',
-    '.gm-panda .gm-panda-label{font-size:12.5px;color:#003F3C;font-weight:600;letter-spacing:.2px;text-align:left;line-height:1.4;max-width:180px}',
-    '.gm-panda[data-state="hungry"] .gm-panda-label{color:#B45309}',
-    '.gm-panda[data-state="full"] .gm-panda-label{color:#6B7280;font-weight:500}',
-    '.gm-panda--eating .gm-panda-body{}',
-    '.gm-panda--excited .gm-panda-body{}',
-    '@keyframes gmBreathe{0%,100%{transform:translateY(0)}50%{transform:translateY(-1.5px)}}',
-    '@keyframes gmBlink{0%,90%,100%{transform:scaleY(1)}94%{transform:scaleY(.08)}}',
-    '@keyframes gmNom{0%,100%{transform:translateY(0)}50%{transform:translateY(2px)}}',
     '@keyframes gmHop{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}',
     '@keyframes gmLive{0%{transform:translateY(0)}8%{transform:translateY(-4px)}16%{transform:translateY(0)}24%{transform:translateY(-4px)}32%{transform:translateY(0)}40%{transform:translateY(-4px)}48%{transform:translateY(0)}56%{transform:translateY(-4px)}64%{transform:translateY(0)}72%{transform:translateY(-4px)}80%{transform:translateY(0)}88%{transform:translateY(-12px)}94%{transform:translateY(0)}100%{transform:translateY(0)}}',
     '@keyframes gmPerk{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}',
@@ -177,208 +163,7 @@
     toastTimer = setTimeout(function () { el.className = 'gm-toast'; }, 3400);
   }
 
-  /* ============ 4. 小熊猫签到 ============ */
-  var PANDA_KEY = 'gutmind_panda_v1';
-
-  function pandaLoad() {
-    var s = store.get(PANDA_KEY, null);
-    if (s && typeof s.streak === 'number') { return { lastDate: s.lastDate || null, streak: s.streak, total: (typeof s.total === 'number' ? s.total : 0), leaves: (typeof s.leaves === 'number' ? s.leaves : 0) }; }
-    return { lastDate: null, streak: 0, total: 0, leaves: 0 };
-  }
-  function pandaSave(s) { store.set(PANDA_KEY, s); }
-
-  function pandaStatus() {
-    var s = pandaLoad();
-    if (!s.lastDate) { return { key: 'new', state: s }; }
-    var gap = gapDays(s.lastDate, todayKey());
-    if (gap <= 0) { return { key: 'full', state: s }; }
-    if (gap === 1) { return { key: 'healthy', state: s }; }
-    return { key: 'hungry', state: s };
-  }
-
-  var PANDA_LOOK = {
-    new:     { label: "Hi, I\u2019m your Panda! Feed me my first bamboo and I\u2019ll keep you company every day.", btn: "Feed the Panda \u{1F38B}", off: false },
-    healthy: { label: "You came back! I missed you a little.", btn: "Feed the Panda \u{1F38B}", off: false },
-    hungry:  { label: "I got a little hungry waiting\u2026 come feed me?", btn: "Feed the Panda \u{1F38B}", off: false },
-    full:    { label: "I\u2019m full and cozy. See you tomorrow!", btn: "Panda is full today! \u{1F38B}", off: true }
-  };
-
-  var PANDA_LINES = {
-    new: [
-      "Hi, I'm Panda! Feed me my first bamboo?",
-      "You found me! I've been waiting.",
-      "A little bamboo and I'll be yours forever.",
-      "New here? So am I. Let's be friends."
-    ],
-    healthy: [
-      "You came back! I missed you a little.",
-      "Welcome home. I was just thinking about you.",
-      "There you are. Today feels better already.",
-      "Back again? I like having you around."
-    ],
-    hungry: [
-      "I got a little hungry waiting... come feed me?",
-      "Where were you yesterday? I saved you a spot.",
-      "My tummy's rumbling. Feed me?",
-      "I waited by the bamboo all day..."
-    ],
-    full: [
-      "I'm full and cozy. See you tomorrow!",
-      "That was delicious. Thanks for today.",
-      "Cozy, warm, and full. Goodnight!",
-      "Mmm. Now I'll nap until tomorrow."
-    ]
-  };
-
-  function pickLine(key) {
-    var lines = PANDA_LINES[key] || PANDA_LINES.new;
-    var d = todayKey();
-    var seed = 0;
-    for (var i = 0; i < d.length; i++) { seed += d.charCodeAt(i); }
-    seed += (key.length * 7);
-    return lines[seed % lines.length];
-  }
-
-  var PANDA_FACES = {
-    new: '' +
-      '<g class="gm-panda-blink">' +
-      '<circle cx="79" cy="78" r="6.5" fill="#fff"/>' +
-      '<circle cx="79" cy="78" r="3.8" fill="#1c1c1e"/>' +
-      '<circle cx="80.6" cy="76.3" r="1.4" fill="#fff"/>' +
-      '<circle cx="121" cy="78" r="6.5" fill="#fff"/>' +
-      '<circle cx="121" cy="78" r="3.8" fill="#1c1c1e"/>' +
-      '<circle cx="122.6" cy="76.3" r="1.4" fill="#fff"/>' +
-      '</g>' +
-      '<ellipse cx="100" cy="101" rx="3.5" ry="4.2" fill="#1c1c1e"/>',
-    healthy: '' +
-      '<g class="gm-panda-blink" fill="none" stroke="#ffffff" stroke-width="4" stroke-linecap="round">' +
-      '<path d="M70 75 Q79 82 88 75"/>' +
-      '<path d="M112 75 Q121 82 130 75"/>' +
-      '</g>' +
-      '<path d="M89 100 Q100 109 111 100" stroke="#1c1c1e" stroke-width="2.6" fill="none" stroke-linecap="round"/>' +
-      '<ellipse cx="64" cy="90" rx="7" ry="4" fill="#ffb3c1" opacity="0.5"/>' +
-      '<ellipse cx="136" cy="90" rx="7" ry="4" fill="#ffb3c1" opacity="0.5"/>',
-    hungry: '' +
-      '<g class="gm-panda-blink" fill="none" stroke="#ffffff" stroke-width="4" stroke-linecap="round">' +
-      '<path d="M71 74 Q79 81 87 78"/>' +
-      '<path d="M113 78 Q121 81 129 74"/>' +
-      '</g>' +
-      '<path d="M87 84 Q89 90 87 95 Q85 90 87 84" fill="#9ecbf0"/>' +
-      '<path d="M90 107 Q100 99 110 107" stroke="#1c1c1e" stroke-width="2.6" fill="none" stroke-linecap="round"/>',
-    full: '' +
-      '<g fill="none" stroke="#ffffff" stroke-width="4" stroke-linecap="round">' +
-      '<path d="M71 78 Q79 73 87 78"/>' +
-      '<path d="M113 78 Q121 73 129 78"/>' +
-      '</g>' +
-      '<path d="M89 100 Q100 109 111 100" stroke="#1c1c1e" stroke-width="2.6" fill="none" stroke-linecap="round"/>' +
-      '<path d="M96 103 Q100 107 104 103" fill="#ff8a9e"/>' +
-      '<ellipse cx="64" cy="90" rx="7" ry="4" fill="#ffb3c1" opacity="0.6"/>' +
-      '<ellipse cx="136" cy="90" rx="7" ry="4" fill="#ffb3c1" opacity="0.6"/>'
-  };
-
-  var STAGE_SCALE = { infant: 0.72, teen: 0.86, adolescent: 0.95, adult: 1.0 };
-
-  function pandaStage(total) {
-    total = total || 0;
-    if (total < 16) { return 'infant'; }
-    if (total < 61) { return 'teen'; }
-    if (total < 151) { return 'adolescent'; }
-    return 'adult';
-  }
-
-  function pandaSVG(state, total) {
-    var base = "" +
-      "<ellipse cx=\"100\" cy=\"165\" rx=\"55\" ry=\"32\" fill=\"#1c1c1e\"/>" +
-      "<ellipse cx=\"55\" cy=\"150\" rx=\"16\" ry=\"20\" fill=\"#1c1c1e\" transform=\"rotate(20 55 150)\"/>" +
-      "<ellipse cx=\"145\" cy=\"150\" rx=\"16\" ry=\"20\" fill=\"#1c1c1e\" transform=\"rotate(-20 145 150)\"/>" +
-      "<ellipse cx=\"72\" cy=\"189\" rx=\"18\" ry=\"10\" fill=\"#1c1c1e\"/>" +
-      "<ellipse cx=\"128\" cy=\"189\" rx=\"18\" ry=\"10\" fill=\"#1c1c1e\"/>" +
-      "<ellipse cx=\"100\" cy=\"158\" rx=\"40\" ry=\"25\" fill=\"#f7f7f7\"/>" +
-      "<circle cx=\"57\" cy=\"38\" r=\"17\" fill=\"#1c1c1e\"/>" +
-      "<circle cx=\"143\" cy=\"38\" r=\"17\" fill=\"#1c1c1e\"/>" +
-      "<circle cx=\"57\" cy=\"38\" r=\"9\" fill=\"#414146\"/>" +
-      "<circle cx=\"143\" cy=\"38\" r=\"9\" fill=\"#414146\"/>" +
-      "<circle cx=\"100\" cy=\"80\" r=\"50\" fill=\"#ffffff\"/>" +
-      "<ellipse cx=\"80\" cy=\"82\" rx=\"14\" ry=\"17\" fill=\"#1c1c1e\" transform=\"rotate(-12 80 82)\"/>" +
-      "<ellipse cx=\"120\" cy=\"82\" rx=\"14\" ry=\"17\" fill=\"#1c1c1e\" transform=\"rotate(12 120 82)\"/>" +
-      "<ellipse cx=\"100\" cy=\"95\" rx=\"6.5\" ry=\"4.5\" fill=\"#1c1c1e\"/>";
-    var face = PANDA_FACES[state] || PANDA_FACES.new;
-    var sc = STAGE_SCALE[pandaStage(total)] || 1;
-    return "<svg viewBox=\"0 0 200 200\" role=\"img\" aria-label=\"Panda\">" +
-      "<g transform=\"translate(100 100) scale(" + sc + ") translate(-100 -100)\">" +
-        "<g class=\"gm-panda-body\">" + base + face + "</g>" +
-      "</g>" +
-    "</svg>";
-  }
-
-  function pandaRender() {
-    var st = pandaStatus();
-    var look = PANDA_LOOK[st.key];
-    var mood = $("pandaMood");
-    if (mood) {
-      mood.innerHTML = pandaSVG(st.key, st.state.total) + "<span class=\"gm-panda-label\">" + pickLine(st.key) + "</span>";
-      mood.setAttribute("data-state", st.key);
-    }
-    txt("streakBadge", "\u{1F525} " + st.state.streak + " Day Streak");
-    var btn = $("checkInBtn");
-    if (btn && btn.dataset.busy !== "1") {
-      btn.disabled = look.off;
-      btn.textContent = look.btn;
-      btn.classList.toggle("is-disabled", look.off);
-      if (look.off) { btn.classList.remove("pulse-btn"); } else { btn.classList.add("pulse-btn"); }
-    }
-  }
-
-  function syncCheckInCloud(localState) {
-    var auth = window.GutMindAuth;
-    if (!auth || !auth.isLoggedIn || !auth.isLoggedIn()) { return; }
-    auth.getToken().then(function (t) {
-      if (!t) { return; }
-      fetch('/api/checkin', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + t },
-        body: JSON.stringify({ date: todayKey() })
-      }).then(function (r) { return r.json(); })
-        .then(function (d) {
-          if (d && d.configured && typeof d.streak === 'number') {
-            var s = pandaLoad();
-            s.streak = d.streak;
-            s.lastDate = todayKey();
-            pandaSave(s);
-    pandaRender();
-            if (d.already) { showToast('Panda already fed today - streak synced across your devices. ' + d.streak + ' day streak.'); }
-          }
-        })
-        .catch(function () {});
-    });
-  }
-
-  function checkInWithPanda() {
-    var btn = $("checkInBtn");
-    var mood = $("pandaMood");
-    var st = pandaStatus();
-    if (st.key === "full") { pandaRender(); showToast("Panda is full today! Come back tomorrow."); return; }
-    if (btn && btn.dataset.busy === "1") { return; }
-    if (btn) { btn.dataset.busy = "1"; btn.disabled = true; btn.textContent = "Feeding Panda\u2026"; }
-    if (mood) { mood.classList.add("gm-panda--eating"); }
-    setTimeout(function () {
-      var prev = pandaLoad();
-      var today = todayKey();
-      var gap = prev.lastDate ? gapDays(prev.lastDate, today) : null;
-      var next = { lastDate: today, streak: gap === 1 ? prev.streak + 1 : 1, total: (prev.total || 0) + 1, leaves: (prev.leaves || 0) + 5 };
-      pandaSave(next);
-      if (btn) { btn.dataset.busy = "0"; }
-      if (mood) { mood.classList.remove("gm-panda--eating"); mood.classList.add("gm-panda--excited"); }
-      pandaRender();
-      if (typeof window.dailyCheckIn === "function") { window.dailyCheckIn(); }
-      pandaRender();
-      syncCheckInCloud(next);
-      showToast("Your Panda says: Great job! Qi is balanced. " + next.streak + " day streak.");
-      setTimeout(function () { if (mood) { mood.classList.remove("gm-panda--excited"); } }, 1400);
-    }, 900);
-  }
-
-  /* ============ 5. 分步问卷引擎 ============ */
+  /* ============ 4. 分步问卷引擎 ============ */
   function showLoading() {
     var ls = $('loadingScreen');
     if (ls) { ls.style.display = 'flex'; }
@@ -628,7 +413,7 @@
       });
   }
 
-  /* ============ 6. 报告渲染 ============ */
+  /* ============ 5. 报告渲染 ============ */
   /* 把遗留的 Diagnosis 医疗措辞软化成养生措辞 */
   function softCleanCopy() {
     var t = $('diagnosisTitle');
@@ -990,7 +775,7 @@
     box.insertBefore(btn, box.firstChild);
   }
 
-  /* ============ 7. 付费墙 ============ */
+  /* ============ 6. 付费墙 ============ */
   function planHTML() {
     return '' +
       '<div class="gm-plans">' +
@@ -1073,7 +858,7 @@
     }
   }
 
-  /* ============ 8. AI 追问 ============ */
+  /* ============ 7. AI 追问 ============ */
   var ASK_KEY = 'gutmind_ask_v1';
   var ASK_LIMIT = 2;
   var ASK_CLOUD_REMAINING = null;
@@ -1207,25 +992,7 @@
   }
   function closeModal() { var m = $('gmPaywallModal'); if (m) { m.classList.remove('gm-modal--open'); } }
 
-  /* ============ 9. DOM 注入 ============ */
-  function buildPanda() {
-    var tracker = qs('.daily-tracker');
-    if (!tracker) { return; }
-    var btn = qs('.daily-tracker .btn-analyze');
-    if (btn) {
-      btn.id = 'checkInBtn';
-      btn.onclick = checkInWithPanda;
-    }
-    if (!$('pandaMood')) {
-      var mood = document.createElement('div');
-      mood.id = 'pandaMood';
-      mood.className = 'gm-panda';
-      var badge = $('streakBadge');
-      tracker.insertBefore(mood, badge || tracker.firstChild);
-    }
-    pandaRender();
-  }
-
+  /* ============ 8. DOM 注入 ============ */
   function buildAsk() {
     var result = $('resultSection');
     if (!result || $('gmAskBox')) { return; }
@@ -1254,11 +1021,11 @@
       name: 'Early user', role: 'Illustrative example'
     },
     {
-      text: 'I downloaded this to check my tongue and now I have a fake panda I am emotionally responsible for. Missed a day last week and it looked so sad I actually felt bad. Twelve days in. Not sorry.',
+      text: 'I downloaded this to check my tongue and now I am emotionally invested in my daily check-ins. Missed a day last week and the broken streak actually bothered me. Twelve days in and I can see the trend. Not sorry.',
       name: 'Early user', role: 'Illustrative example'
     },
     {
-      text: 'Honestly I rolled my eyes at the panda thing. Tried it anyway, and the tea suggestion was the exact thing my grandmother used to make. Annoyingly specific. Fine. I am subscribed.',
+      text: 'Honestly I rolled my eyes at first. Tried it anyway, and the tea suggestion was the exact thing my grandmother used to make. Annoyingly specific. Fine. I am subscribed.',
       name: 'Early user', role: 'Illustrative example'
     }
   ];
@@ -1288,11 +1055,10 @@
     container.appendChild(d);
   }
 
-  /* ============ 10. 初始化 ============ */
+  /* ============ 9. 初始化 ============ */
   function init() {
     injectStyles();
     document.body.classList.add('gm-view-quiz');
-    buildPanda();
     buildQuiz();
     buildAsk();
     buildTestimonials();
@@ -1321,12 +1087,11 @@
     });
 
     document.addEventListener('visibilitychange', function () {
-      if (!document.hidden) { pandaRender(); updateAskCounter(); }
+      if (!document.hidden) { updateAskCounter(); }
     });
 
     document.addEventListener('gm:auth', function () {
       fetchAskQuota();
-      pandaRender();
       fetchSubscription().then(function () { applyPaywall(); });
     });
 
@@ -1348,7 +1113,6 @@
     fetchSubscription().then(function () { applyPaywall(); });
   }
 
-  window.checkInWithPanda = checkInWithPanda;
   window.handleAnalyze = handleAnalyze;
   window.startAnalysis = handleAnalyze;
   window.renderReport = renderReport;
