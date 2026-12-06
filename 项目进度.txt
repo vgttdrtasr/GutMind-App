@@ -158,6 +158,51 @@ git push 命令被墙(时通时断), 用 GitHub API 推送成功:
 
 部署: GitHub API 推送(commit ca1fc322) + Vercel 自动部署, 已上线验证全绿
 
+【第八轮: 内容扩展 + SEO地基 (2026-12-06)】
+把内容从 8 篇扩到 30 篇, 并补全搜索引擎地基:
+
+1. 30 篇中医 SEO 文章(blog/ 目录)
+   - 7 大分类: 基础概念/面诊舌诊/体质证型/睡眠/食疗/常见症状/疗法
+   - 覆盖老外高频搜的中医词: what is qi, yin yang, 3am wake up,
+     ginger tea, anti-inflammatory, debloat, cold hands, cupping, gua sha 等
+   - 每篇独立 URL + JSON-LD(Article) + 内链 + CTA
+   - 新增 blog/index.html 博客中心页(分类网格, 排版清爽)
+
+2. SEO 地基补全
+   - robots.txt + sitemap.xml(36 页)
+   - 全站 JSON-LD: 首页(Organization+WebSite+FAQ), 文章(Article), 信任页(WebPage)
+   - 首页 H1 改为价值主张 "Discover What Your Face & Tongue Reveal..."
+   - 首页文章区加"浏览全部30篇"按钮
+
+3. Bing 站长工具验证成功
+   - BingSiteAuth.xml 已上线, 验证通过
+   - sitemap 已提交, Bing 已抓取
+   - 用户账号: QQ邮箱 315602651@qq.com 登录的微软账号
+
+部署: GitHub API 推送 + Vercel 自动部署, 全部上线验证通过
+
+【待办(下次继续)】
+1. 去 Bing 站长工具重新提交 sitemap(多了23页)
+2. 外链引流: Reddit/Quora/Pinterest/Medium 发内容留链接
+3. 装统计工具(GA 或 Plausible)
+4. 可选: 7天免费试用(国外健康App转化神器)
+
 =============================================================
+【第九轮: 报告持久化修复 (2026-12-06)】
+修复用户反馈 bug: 做完问卷进博客点"返回"会跳回主页, 报告丢失要重答。
+
+根因:
+1. 报告只存内存变量, 离开 index.html 即丢(没有 localStorage 持久化)
+2. 博客页返回按钮写死 href="../index.html", 永远跳首页
+
+修复(gutmind-patch.js 共3处):
+1. renderReport 渲染时把报告存 localStorage('gutmind_last_report')
+2. init 时发现有存报告 -> 自动恢复到报告页, 不用重答
+3. backToCheckin(点"Back to check-in")时才清缓存, 允许重测
+
+部署: git push 仍被墙, 用 GitHub API 推送(blobs/trees/commits/refs)
+- 用用户新生成的 classic token(ghp_开头, repo权限, 有效期30天)
+- commit a480f3c 已上线, Vercel 自动部署, 线上验证 has_fix=true
+
  恢复进度的动作: 读本文件 + .env.local + git log
 =============================================================
