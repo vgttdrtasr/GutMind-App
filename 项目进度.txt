@@ -524,5 +524,27 @@ git push 命令被墙(时通时断), 用 GitHub API 推送成功:
 
 注: 两个评分86是正常(问卷=第一天打卡, 快照分=基线分), 报告WELLNESS大环是主评分。
 
+【第二十七轮: 报告加"今日一件事 + 观察什么"两板块 (2026-12-06)】
+用户反馈: 报告"平"、没吸引力。
+
+诊断: prompt 已要求个性化, 但报告缺两个"抓人"的结构板块:
+1. Today's One Thing(今天就做一件事, 零决策成本, 老外最吃)
+2. What to Notice(未来几天观察什么信号, 给用户等下去的理由, 和3天试用钩子衔接)
+
+修复(三文件):
+1. api/report.js:
+   - SYSTEM_PROMPT 加 one_thing + signals_to_watch 字段说明(软措辞, 不承诺结果/不写固定天数)
+   - sanitizeReport 加两字段
+   - fallbackReport 加默认值
+2. index.html:
+   - Your Pattern 后加两个板块: id=oneThing + id=signalsToWatch
+   - CSS: .gm-one-thing + .gm-signals
+3. gutmind-patch.js:
+   - normalize 加 one_thing/signals_to_watch
+   - renderReport 渲染 txt('oneThing')/txt('signalsToWatch')
+   - localFallbackReport 加默认值
+
+效果: 报告从"给建议"变"先点破你 + 今天做这一件 + 观察什么会变"
+
  恢复进度的动作: 读本文件 + .env.local + git log
 =============================================================
