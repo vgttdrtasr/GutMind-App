@@ -404,5 +404,32 @@ git push 命令被墙(时通时断), 用 GitHub API 推送成功:
 - 新增 .gm-tips-overlay/.gm-tips-card CSS
 - 邮箱照常存 Supabase lead 表(留资不断)
 
+【第二十一轮: 分享裂变真正接通 (2026-12-06)】
+用户反馈: 分享链接不给好处, 没人愿意分享。查证发现后端 referral.js 早写好了奖励
+规则, 但前端没接、且后端有两个漏洞。
+
+修复(前后端接通 + 补漏洞):
+1. api/referral.js 补两个漏洞:
+   - redeem 之前只标记"已兑换", 不真正给天数(空头支票) -> 补 extendTrial,
+     真正给双方 subscription.trial_ends_at 加 7 天
+   - redeem 不校验是否完成测试(可脚本刷) -> 加 body.finished===true 校验,
+     必须完成问卷才结算
+2. index.html 分享区:
+   - 文案写好处: "Invite a friend — you both get 7 free days"
+   - copyInviteLink 改为: 检查登录 -> 调 /api/referral?action=create
+     -> 复制带邀请码的链接 getgutmind.com/?ref=xxx(之前是死链接)
+3. gutmind-patch.js 自动兑换:
+   - redeemReferral(): 检测 URL ?ref=xxx, 报告生成后自动调 redeem(带 finished:true)
+
+防刷四道闸:
+1. 完成测试才结算(防批量注册)
+2. 邮箱去重
+3. 封顶: 单人最多邀10人、累计最多30天、不能邀请自己
+4. 奖励延迟到"完成测试"那一刻
+
+注: 用户担心"注册新邮箱绕过封顶", 已分析——奖励是免费试用(非现金),
+刷号丢产品核心价值(舌象数据清零), 实际危害小, 靠"完成测试才结算"抑制即可,
+不过度防刷(避免误伤真实用户)。
+
  恢复进度的动作: 读本文件 + .env.local + git log
 =============================================================

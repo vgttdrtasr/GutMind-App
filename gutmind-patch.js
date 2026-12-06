@@ -713,6 +713,7 @@
     ensureBackButton();
     scrollReport();
     if (window.GutMindTrack && window.GutMindTrack.refresh) { window.GutMindTrack.refresh(); }
+    redeemReferral();
   }
 
   function scrollReport() {
@@ -1095,6 +1096,27 @@
   window.startAnalysis = handleAnalyze;
   window.renderReport = renderReport;
   window.unlockPremium = unlockPremium;
+  // ---- 邀请兑换：被邀请人完成测试后自动给双方 +7 天 ----
+  function redeemReferral() {
+    try {
+      var m = location.search.match(/[?&]ref=([a-zA-Z0-9]+)/);
+      if (!m) { return; }
+      var code = m[1];
+      var auth = window.GutMindAuth;
+      if (!auth || !auth.isLoggedIn || !auth.isLoggedIn()) { return; }
+      auth.getToken().then(function (t) {
+        if (!t) { return; }
+        fetch("/api/referral", {
+          method: "POST",
+          headers: { "Content-Type": "application/json", "Authorization": "Bearer " + t },
+          body: JSON.stringify({ action: "redeem", code: code, finished: true })
+        }).then(function (r) { return r.json(); }).then(function (d) {
+          if (d && d.rewardDays) { showToast("You and your friend each got " + d.rewardDays + " free days!"); }
+        }).catch(function () {});
+      });
+    } catch (e) {}
+  }
+
   window.askAI = askAI;
   window.gmIsPremium = isPremium;
   window.gmStartCheckout = startCheckout;
