@@ -212,5 +212,19 @@ git push 命令被墙(时通时断), 用 GitHub API 推送成功:
 - 31个文件批量改(30篇文章 + blog/index.html): 注入 gmBack script + onclick
 - commit 031e8426 已上线, 线上验证 has_gmBack=true, has_onclick=true
 
+【第十一轮: 返回逻辑修复 + 相关阅读空链接修复 (2026-12-06)】
+用户反馈: 文章点返回仍不对(期望回到报告页), 且文章底部"Keep reading"相关阅读有"undefined"空链接。
+
+修复两处:
+1. gutmind-patch.js popstate 处理器 bug:
+   - 原来 window.addEventListener('popstate', ...) 里无条件 exitReportView(),
+     back 回报告页时反而把报告藏掉切回问卷(和第9轮报告持久化打架)
+   - 改为: 有 gutmind_last_report 缓存就恢复报告视图; 否则才 exitReportView()
+2. blog 文章"Keep reading"相关阅读 68 个 undefined 空链接:
+   - 生成文章时模板变量没填上, 链接文字渲染成 undefined
+   - 用脚本从目标文件 <h1> 提取真实标题回填, 68 处全部修复
+
+部署: 见 git 记录(本轮 commit)
+
  恢复进度的动作: 读本文件 + .env.local + git log
 =============================================================

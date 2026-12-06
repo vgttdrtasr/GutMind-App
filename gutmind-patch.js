@@ -1353,7 +1353,17 @@
     });
 
     window.addEventListener('popstate', function (e) {
-      exitReportView();
+      var saved = store.get('gutmind_last_report');
+      var showingReport = document.body.classList.contains('gm-view-report');
+      if (saved && saved.report) {
+        if (!showingReport) {
+          document.body.classList.remove('gm-view-quiz');
+          document.body.classList.add('gm-view-report');
+          renderReport(saved.report);
+        }
+      } else if (showingReport) {
+        exitReportView();
+      }
     });
 
     fetchAskQuota();
