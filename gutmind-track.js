@@ -197,11 +197,16 @@
   function renderStep() {
     var body = $id('gmTrackBody');
     if (!body) { return; }
+    var s = load();
+    var isFemale = s.baseline && s.baseline.gender === 'female';
+    var extraStep = isFemale ? 1 : 0;
+    var totalSteps = QUESTIONS.length + extraStep + 1;
+
     if (__step < QUESTIONS.length) {
       var item = QUESTIONS[__step];
       var html = '<div class="gm-track-q-emoji">' + item.emoji + '</div>' +
         '<h3 class="gm-track-q">' + item.q + '</h3>' +
-        '<p class="gm-track-step">' + (__step + 1) + ' of ' + (QUESTIONS.length + 1) + '</p>' +
+        '<p class="gm-track-step">' + (__step + 1) + ' of ' + totalSteps + '</p>' +
         '<div class="gm-track-opts">';
       item.opts.forEach(function (o) {
         html += '<button type="button" class="gm-track-opt" data-v="' + o.v + '">' + o.label + '</button>';
@@ -216,11 +221,27 @@
           renderStep();
         });
       });
-    } else if (__step === QUESTIONS.length) {
-      // 舌象题
-      var th = '<div class="gm-track-q-emoji">\u{1F445}</div>' +
+    } else if (isFemale && __step === QUESTIONS.length) {
+      var ph = '<div class="gm-track-q-emoji">🌸</div>' +
+        '<h3 class="gm-track-q">Is today during your period?</h3>' +
+        '<p class="gm-track-step">' + (__step + 1) + ' of ' + totalSteps + '</p>' +
+        '<div class="gm-track-opts">' +
+          '<button type="button" class="gm-track-opt" data-v="no">No</button>' +
+          '<button type="button" class="gm-track-opt" data-v="yes">Yes</button>' +
+        '</div>';
+      body.innerHTML = ph;
+      var pb = body.querySelectorAll('button[data-v]');
+      Array.prototype.forEach.call(pb, function (b) {
+        b.addEventListener('click', function () {
+          __answers.period = b.getAttribute('data-v');
+          __step++;
+          renderStep();
+        });
+      });
+    } else {
+      var th = '<div class="gm-track-q-emoji">👅</div>' +
         '<h3 class="gm-track-q">Quick look — which tongue is closest?</h3>' +
-        '<p class="gm-track-step">' + (QUESTIONS.length + 1) + ' of ' + (QUESTIONS.length + 1) + '</p>' +
+        '<p class="gm-track-step">' + (__step + 1) + ' of ' + totalSteps + '</p>' +
         '<div class="gm-track-tongues">';
       TONGUE_OPTS.forEach(function (o) {
         th += '<button type="button" class="gm-track-tongue" data-v="' + o.v + '">' + tongueSVG(o.base, o.coat, o.label) + '<span>' + o.label + '</span></button>';
@@ -254,7 +275,7 @@
 
     // 存入今日快照（当天覆盖）
     var filtered = checks.filter(function (c) { return c.date !== today; });
-    filtered.push({ date: today, vitality: score.vitality, digestion: score.digestion, mood: score.mood, overall: score.overall, tongue: score.tongue });
+    filtered.push({ date: today, vitality: score.vitality, digestion: score.digestion, mood: score.mood, overall: score.overall, tongue: score.tongue, period: __answers.period || '' });
     s.checks = filtered;
     save(s);
 
@@ -277,6 +298,8 @@
     var aD = arrow(prev ? score.digestion - prev.digestion : 0);
     var aM = arrow(prev ? score.mood - prev.mood : 0);
     var fb = feedback(overallDelta, tongueDelta);
+    var periodNote = '';
+    if (__answers.period === 'yes') { periodNote = '<p style="font-size:12px;color:#B45309;margin:4px auto 0;max-width:300px">🌸 Period day noted — energy & mood dips are normal and won’t count against your trend.</p>'; }
 
     var trendHtml = '';
     if (window.gmIsPremium && window.gmIsPremium()) {
@@ -296,6 +319,7 @@
         '<span class="gm-track-delta ' + aM.cls + '">' + aM.sym + ' Mood</span>' +
       '</div>' +
       '<p class="gm-track-fb">' + fb + '</p>' +
+      periodNote +
       '<p class="gm-track-streak" style="text-align:center">🔥 ' + streak(load()) + '-day streak</p>' +
       trendHtml +
       '<button type="button" class="gm-track-done-btn" id="gmTrackDone">Done</button>';
@@ -318,8 +342,6 @@
 
   /* ============ 9. 快照卡 ============ */
   function buildCard() {
-    var rs = $id('resultSection');
-    if (!rs) { return; }
     var s = load();
     var card = $id('gmTrackCard');
 
@@ -331,9 +353,9 @@
       card = document.createElement('div');
       card.id = 'gmTrackCard';
       card.className = 'gm-track-card';
-      var anchor = $id('gmScoreCard') || rs.querySelector('.report-header');
-      if (anchor && anchor.parentNode) { anchor.parentNode.insertBefore(card, anchor.nextSibling); }
-      else { rs.insertBefore(card, rs.firstChild); }
+      var mw = $id('mainWorkspace');
+      if (mw && mw.parentNode) { mw.parentNode.insertBefore(card, mw); }
+      else { document.body.insertBefore(card, document.body.firstChild); }
     }
     card.style.display = 'flex';
 
@@ -363,7 +385,10 @@
           '</div>' +
           '<p class="gm-track-streak">🔥 ' + st + '-day streak</p>' +
           trendLink +
-        '</div>';
+        '</div>' +
+        '<button type="button" class="gm-track-btn" id="gmTrackView">View</button>';
+      var vb = $id('gmTrackView');
+      if (vb) { vb.addEventListener('click', function () { showTodayResult(todayCheck); }); }
       var ul = $id('gmTrackUpgradeLink');
       if (ul) { ul.addEventListener('click', openUpgradeModal); }
     } else {
@@ -396,33 +421,6 @@
     return '<svg class="gm-track-trend" viewBox="0 0 ' + w + ' ' + h + '" preserveAspectRatio="none">' +
       '<polyline points="' + pts.join(' ') + '" fill="none" stroke="#2E7D32" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>' +
       '</svg>';
-  }
-
-  function buildWelcomeEntry() {
-    var s = load();
-    if (!s.baseline) { return; }
-    var quiz = $id('gmQuizRoot');
-    if (!quiz || $id('gmWelcomeBack')) { return; }
-    var today = todayKey();
-    var todayCheck = (s.checks || []).filter(function (c) { return c.date === today; })[0];
-    var entry = document.createElement('div');
-    entry.id = 'gmWelcomeBack';
-    entry.className = 'gm-welcome-back';
-    if (todayCheck) {
-      entry.innerHTML = '<span>👋 Welcome back · today’s score <strong>' + todayCheck.overall + '</strong></span>' +
-        '<button type="button" class="gm-welcome-btn" id="gmWelcomeView">View today</button>';
-    } else {
-      entry.innerHTML = '<span>👋 Welcome back — skip the questions</span>' +
-        '<button type="button" class="gm-welcome-btn" id="gmWelcomeStart">Continue today’s check-in →</button>';
-    }
-    quiz.insertBefore(entry, quiz.firstChild);
-    var btn = $id('gmWelcomeView') || $id('gmWelcomeStart');
-    if (btn) {
-      btn.addEventListener('click', function () {
-        if (todayCheck) { showTodayResult(todayCheck); }
-        else { openSnapshot(); }
-      });
-    }
   }
 
   function showTodayResult(check) {
@@ -491,17 +489,20 @@
     if (s.baseline) { return; } // 基线只记一次
     var tongue = '';
     try { if (window.__GM_ANSWERS && window.__GM_ANSWERS.tongue) { tongue = window.__GM_ANSWERS.tongue; } } catch (e) {}
+    var gender = '';
+    try { if (window.__GM_ANSWERS && window.__GM_ANSWERS.gender) { gender = window.__GM_ANSWERS.gender; } } catch (e) {}
     var overall = typeof score.overall === 'number' ? score.overall : Math.round(((score.vitality || 0) + (score.digestion || 0) + (score.mood || 0)) / 3);
     s.baseline = {
       overall: overall,
       vitality: score.vitality || 0,
       digestion: score.digestion || 0,
       mood: score.mood || 0,
-      tongue: tongue
+      tongue: tongue,
+      gender: gender
     };
     // 问卷 = 第一天打卡：把基线同时写入今天的快照记录
     var today = todayKey();
-    s.checks = [{ date: today, vitality: s.baseline.vitality, digestion: s.baseline.digestion, mood: s.baseline.mood, overall: overall, tongue: tongue }];
+    s.checks = [{ date: today, vitality: s.baseline.vitality, digestion: s.baseline.digestion, mood: s.baseline.mood, overall: overall, tongue: tongue, period: '' }];
     save(s);
   }
 
@@ -518,7 +519,6 @@
   function init() {
     injectStyles();
     buildCard();
-    buildWelcomeEntry();
   }
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', init);

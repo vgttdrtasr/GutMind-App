@@ -332,5 +332,25 @@ git push 命令被墙(时通时断), 用 GitHub API 推送成功:
 - baseline: 问卷分数+舌象(锁定不变)
 - checks: 每天一条快照(问卷首日+每日打卡)
 
+【第十七轮: 今日卡移首页顶部 + 女性生理周期开关 (2026-12-06)】
+用户反馈两个问题:
+
+1. "首页老用户今日打卡看不到, 要到第2天才能验证":
+   - 根因: 今日状态卡之前放在报告页 resultSection 里, 老用户做完问卷刷新后
+     直接进报告视图, 但入口(欢迎回来)藏在问卷视图, 所以看不到
+   - 修复: 今日状态卡移到页面顶部(header 之后, main-workspace 之前),
+     问卷/报告两个视图都可见, 老用户任何视图打开首页第一眼就能看到
+   - 已打卡状态加"View"按钮(复用 showTodayResult 看今日结算)
+   - 删除 buildWelcomeEntry(顶部卡已替代, 避免重复入口)
+
+2. 女性生理周期开关(之前商量的, 上轮漏做):
+   - recordBaseline 存 gender(从 window.__GM_ANSWERS.gender)
+   - 快照流程: 女性在 mood 题后、舌象题前多一道"Is today during your period?"(是/否)
+   - checks 存 period 字段
+   - 结算画面: period=yes 时显示"🌸 经期提示, 不误判趋势"
+   - 男性/不透露用户不显示这道题
+
+数据模型更新: baseline 加 gender, checks 每条加 period
+
  恢复进度的动作: 读本文件 + .env.local + git log
 =============================================================
