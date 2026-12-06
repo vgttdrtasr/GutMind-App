@@ -910,6 +910,14 @@
   function updateAskCounter() {
     var auth = window.GutMindAuth;
     var loggedIn = !!(auth && auth.isLoggedIn && auth.isLoggedIn());
+    // 试用期 / 会员：无限提问，不显示剩余次数
+    if (isPremium()) {
+      var label = isLocalTrial() ? 'Unlimited questions — Free trial' : 'Unlimited questions — Premium';
+      txt('askCounter', label);
+      var b0 = $('askSend');
+      if (b0) { b0.classList.remove('is-disabled'); }
+      return;
+    }
     var left;
     if (loggedIn && ASK_CLOUD_REMAINING !== null) {
       left = ASK_CLOUD_REMAINING;
@@ -987,6 +995,16 @@
     if (!q) { showToast('Type a question first.'); return; }
     var auth = window.GutMindAuth;
     if (auth && auth.isLoggedIn && auth.isLoggedIn()) { askCloud(q, input); return; }
+    // 试用期/会员（未登录）：不限次，走本地回答，不弹付费墙
+    if (isPremium()) {
+      input.value = '';
+      bubble('me', q);
+      var pending0 = bubble('ai', 'GutMind AI is thinking...');
+      setTimeout(function () {
+        if (pending0) { pending0.textContent = CANNED[0]; }
+      }, 900);
+      return;
+    }
     var s = askState();
     if (s.used >= ASK_LIMIT) { openPaywallModal(); return; }
     s.used += 1; askSave(s); updateAskCounter();
