@@ -56,6 +56,9 @@ module.exports = async function handler(req, res) {
       var refCode = String(body.code || '');
       if (!refCode) { return res.status(400).json({ error: 'Missing code' }); }
 
+      // 有效性校验：必须完成测试才结算（防批量注册刷）
+      if (body.finished !== true) { return res.status(400).json({ error: 'Complete the quiz first' }); }
+
       // 找这条邀请
       var { data: ref } = await db.from('referral').select('*').eq('code', refCode).maybeSingle();
       if (!ref) { return res.status(404).json({ error: 'Invalid code' }); }
@@ -69,8 +72,26 @@ module.exports = async function handler(req, res) {
         .eq('id', ref.id);
       if (upErr) { throw upErr; }
 
-      // 双方各 +7 天（这里是记录，实际订阅天数由 subscription 表的 trial_ends_at 体现）
-      // 此处简化：返回成功，前端提示；天数累计逻辑在服务端订阅计算
+      // 真正给双方加 7 天试用（落地到 subscription.trial_ends_at）
+      var nowMs = Date.now();
+      function addDays(baseTs) {
+        var start = (baseTs && new Date(baseTs).getTime() > nowMs) ? new Date(baseTs).getTime() : nowMs;
+        return new Date(start + REWARD_DAYS * 24 * 60 * 60 * 1000).toISOString();
+      }
+      async function extendTrial(uid) {
+        var { data: sub } = await db.from('subscription').select('*').eq('user_id', uid).maybeSingle();
+        var newEnd = addDays(sub ? sub.trial_ends_at : null);
+        if (sub) {
+          await db.from('subscription').update({ trial_ends_at: newEnd, status: 'trial' }).eq('user_id', uid);
+        } else {
+          await db.from('subscription').insert({ user_id: uid, plan: 'annual', status: 'trial', trial_ends_at: newEnd });
+        }
+      }
+
+      // 邀请人 + 被邀请人 各 +7 天
+      await extendTrial(ref.inviter_id);
+      await extendTrial(userId);
+
       return res.status(200).json({ configured: true, already: false, rewardDays: REWARD_DAYS });
     }
 
