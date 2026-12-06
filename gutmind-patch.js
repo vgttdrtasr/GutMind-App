@@ -943,6 +943,7 @@
 
   function renderReport(raw) {
     var r = normalize(raw);
+    try { store.set('gutmind_last_report', { t: Date.now(), report: raw }); } catch (e) {}
     if (LAST_REPORT) { LAST_REPORT.pattern = r.pattern_name || ''; LAST_REPORT.summary = r.summary || r.tcm_logic || ''; }
     var box = $('resultSection');
     if (box) { box.style.display = 'block'; }
@@ -993,6 +994,7 @@
   }
 
   function backToCheckin() {
+    try { localStorage.removeItem('gutmind_last_report'); } catch (e) {}
     exitReportView();
   }
 
@@ -1324,6 +1326,13 @@
     buildTestimonials();
     buildFooter();
     softCleanCopy();
+
+    var __saved = store.get('gutmind_last_report');
+    if (__saved && __saved.report) {
+      document.body.classList.remove('gm-view-quiz');
+      document.body.classList.add('gm-view-report');
+      renderReport(__saved.report);
+    }
 
     document.addEventListener('click', function (e) {
       var t = e.target;
