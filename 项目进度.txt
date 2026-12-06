@@ -226,5 +226,18 @@ git push 命令被墙(时通时断), 用 GitHub API 推送成功:
 
 部署: 见 git 记录(本轮 commit)
 
+【第十二轮: 区分"免费测一测"和"返回键" (2026-12-06)】
+用户澄清: 之前一直把博客底部的"Take the free check(免费测一测)"误当成返回键,
+导致困惑。实际博客有两个按钮, 应各司其职:
+
+1. "Take the free check" = CTA, 应该跳主页重新测(不是返回键)
+   - 问题: 第9轮加的"自动恢复报告"会让它跳主页后被拉回报告页, 无法重测
+   - 修复: 博客 CTA 链接改为 ../index.html?retake=1,
+     init() 检测 retake=1 时清除 gutmind_last_report 缓存, 显示问卷重测
+   - 31个文件(30文章 + blog/index.html)全部加上 retake=1
+2. "← Back to GutMind"(左上角) = 真正的返回键, 回报告页(gmBack 智能返回, 第10轮已做)
+
+部署: 见 git 记录(本轮 commit)
+
  恢复进度的动作: 读本文件 + .env.local + git log
 =============================================================

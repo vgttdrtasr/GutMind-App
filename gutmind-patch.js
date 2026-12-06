@@ -1327,7 +1327,12 @@
     buildFooter();
     softCleanCopy();
 
-    var __saved = store.get('gutmind_last_report');
+    var __retake = false;
+    try { __retake = /[?&]retake=1/.test(location.search); } catch (e) {}
+    if (__retake) {
+      try { localStorage.removeItem('gutmind_last_report'); } catch (e) {}
+    }
+    var __saved = __retake ? null : store.get('gutmind_last_report');
     if (__saved && __saved.report) {
       document.body.classList.remove('gm-view-quiz');
       document.body.classList.add('gm-view-report');
