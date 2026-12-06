@@ -154,7 +154,18 @@
     '.gm-feedback-emojis button{font-size:24px;background:none;border:none;cursor:pointer;padding:4px 8px;border-radius:10px;transition:all .15s}',
     '.gm-feedback-emojis button:hover{background:#F0EFEA;transform:scale(1.1)}',
     '.gm-feedback-emojis button.gm-selected{background:#FFF3E0;border:1px solid #D4A373}',
-    '.gm-feedback-thanks{font-size:13.5px;color:#2E7D32;font-weight:600}'
+    '.gm-feedback-thanks{font-size:13.5px;color:#2E7D32;font-weight:600}',
+    '.gm-feedback-bar{flex-direction:column;align-items:stretch;gap:10px}',
+    '.gm-feedback-row1{display:flex;align-items:center;justify-content:center;gap:14px;flex-wrap:wrap}',
+    '.gm-feedback-extra{display:none;flex-direction:column;gap:8px;margin-top:4px}',
+    '.gm-feedback-extra.is-open{display:flex}',
+    '.gm-feedback-input{width:100%;box-sizing:border-box;padding:10px 12px;border:1px solid #E9E5D9;border-radius:10px;font-size:13.5px;font-family:inherit;color:#003F3C;background:#fff;outline:none}',
+    '.gm-feedback-input:focus{border-color:#D4A373}',
+    '.gm-feedback-share{display:flex;align-items:center;gap:7px;font-size:12.5px;color:#6B7280;cursor:pointer}',
+    '.gm-feedback-share input{width:15px;height:15px;accent-color:#003F3C;cursor:pointer}',
+    '.gm-feedback-send{align-self:flex-start;background:#003F3C;color:#fff;border:none;border-radius:20px;padding:9px 20px;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit}',
+    '.gm-feedback-send:hover{background:#005a56}',
+    '.gm-feedback-skip{align-self:flex-start;background:none;border:none;color:#9CA3AF;font-size:12px;cursor:pointer;padding:2px;font-family:inherit;text-decoration:underline}'
   ].join('');
 
   function injectStyles() {
@@ -872,31 +883,56 @@
     var bar = document.createElement('div');
     bar.id = 'gmFeedbackBar';
     bar.className = 'gm-feedback-bar';
-    bar.innerHTML = '<span class="gm-feedback-q">Was this report helpful?</span>' +
-      '<div class="gm-feedback-emojis">' +
-        '<button type="button" data-rating="good" title="Helpful">🙂</button>' +
-        '<button type="button" data-rating="ok" title="Okay">😐</button>' +
-        '<button type="button" data-rating="bad" title="Not helpful">🙁</button>' +
+    bar.innerHTML =
+      '<div class="gm-feedback-row1">' +
+        '<span class="gm-feedback-q">Was this report helpful?</span>' +
+        '<div class="gm-feedback-emojis">' +
+          '<button type="button" data-rating="good" title="Helpful">🙂</button>' +
+          '<button type="button" data-rating="ok" title="Okay">😐</button>' +
+          '<button type="button" data-rating="bad" title="Not helpful">🙁</button>' +
+        '</div>' +
+      '</div>' +
+      '<div class="gm-feedback-extra" id="gmFeedbackExtra">' +
+        '<input type="text" class="gm-feedback-input" id="gmFeedbackComment" maxlength="140" placeholder="Optional: leave a line for other users (max 140 chars)">' +
+        '<label class="gm-feedback-share"><input type="checkbox" id="gmFeedbackShare" checked> OK to share anonymously on our homepage</label>' +
+        '<button type="button" class="gm-feedback-send" id="gmFeedbackSend">Send</button>' +
       '</div>';
     rs.appendChild(bar);
+
     var btns = bar.querySelectorAll('button[data-rating]');
     Array.prototype.forEach.call(btns, function (b) {
       b.addEventListener('click', function () {
-        var rating = b.getAttribute('data-rating');
         Array.prototype.forEach.call(btns, function (x) { x.classList.remove('gm-selected'); });
         b.classList.add('gm-selected');
-        submitFeedback(rating, bar);
+        bar.setAttribute('data-current-rating', b.getAttribute('data-rating'));
+        var extra = $('gmFeedbackExtra');
+        if (extra) { extra.classList.add('is-open'); }
+        var input = $('gmFeedbackComment');
+        if (input) { input.focus(); }
       });
     });
+
+    var send = $('gmFeedbackSend');
+    if (send) {
+      send.addEventListener('click', function () {
+        var rating = bar.getAttribute('data-current-rating') || 'good';
+        var input = $('gmFeedbackComment');
+        var shareBox = $('gmFeedbackShare');
+        submitFeedback(rating, input ? input.value : '', !!(shareBox && shareBox.checked), bar);
+      });
+    }
   }
 
-  function submitFeedback(rating, bar) {
+  function submitFeedback(rating, comment, shareOk, bar) {
     fetch('/api/feedback', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ rating: rating })
+      body: JSON.stringify({ rating: rating, comment: comment || '', share_ok: !!shareOk })
     }).then(function (r) { return r.json(); }).then(function () {
-      bar.innerHTML = '<span class="gm-feedback-thanks">Thanks! Your feedback helps us improve.</span>';
+      var shareOkSaved = !!shareOk && (comment || '').trim().length >= 8;
+      bar.innerHTML = '<span class="gm-feedback-thanks">' +
+        (shareOkSaved ? 'Thank you! Your words may appear on our homepage.' : 'Thanks! Your feedback helps us improve.') +
+        '</span>';
     }).catch(function () {
       bar.innerHTML = '<span class="gm-feedback-thanks">Thanks for the feedback!</span>';
     });
@@ -1174,33 +1210,34 @@
     updateAskCounter();
   }
 
-  var TESTIMONIALS = [
-    {
-      text: 'I came for the skin stuff and stayed because it called out my 3pm slump before I said a word about it. It asked two questions, then basically described my whole afternoon. I still think about that.',
-      name: 'Early user', role: 'Illustrative example'
-    },
-    {
-      text: 'I downloaded this to check my tongue and now I am emotionally invested in my daily check-ins. Missed a day last week and the broken streak actually bothered me. Twelve days in and I can see the trend. Not sorry.',
-      name: 'Early user', role: 'Illustrative example'
-    },
-    {
-      text: 'Honestly I rolled my eyes at first. Tried it anyway, and the tea suggestion was the exact thing my grandmother used to make. Annoyingly specific. Fine. I am subscribed.',
-      name: 'Early user', role: 'Illustrative example'
-    }
-  ];
-
-  function buildTestimonials() {
-    var cards = qsa('.testimonial-card');
-    if (!cards.length) { return; }
-    cards.forEach(function (card, i) {
-      var t = TESTIMONIALS[i % TESTIMONIALS.length];
-      var p = qs('.testimonial-text', card);
-      if (p) { p.textContent = '\u201c' + t.text + '\u201d'; }
-      var h = qs('.user-details h4', card);
-      if (h) { h.textContent = t.name; }
-      var r = qs('.user-details p', card);
-      if (r) { r.textContent = t.role; }
-    });
+  function loadRealTestimonials() {
+    var grid = qs('.testimonials-grid');
+    if (!grid) { return; }
+    fetch('/api/feedback').then(function (r) { return r.json(); }).then(function (d) {
+      var list = (d && d.comments) || [];
+      if (!list.length) { return; }
+      var sub = qs('.testimonials-section .insights-subtitle');
+      var title = qs('.testimonials-section .insights-title');
+      if (title) { title.textContent = 'What early users are saying'; }
+      if (sub) { sub.textContent = 'Real feedback shared with permission.'; }
+      grid.innerHTML = '';
+      list.forEach(function (text) {
+        var card = document.createElement('div');
+        card.className = 'testimonial-card';
+        var p1 = document.createElement('p');
+        p1.className = 'testimonial-text';
+        p1.textContent = '\u201c' + text + '\u201d';
+        var det = document.createElement('div');
+        det.className = 'user-details';
+        var h4 = document.createElement('h4');
+        h4.textContent = 'Beta user';
+        var p2 = document.createElement('p');
+        p2.textContent = 'Shared anonymously';
+        det.appendChild(h4); det.appendChild(p2);
+        card.appendChild(p1); card.appendChild(det);
+        grid.appendChild(card);
+      });
+    }).catch(function () {});
   }
 
   function buildFooter() {
@@ -1220,9 +1257,9 @@
     document.body.classList.add('gm-view-quiz');
     buildQuiz();
     buildAsk();
-    buildTestimonials();
     buildFooter();
     softCleanCopy();
+    loadRealTestimonials();
 
     var __retake = false;
     try { __retake = /[?&]retake=1/.test(location.search); } catch (e) {}

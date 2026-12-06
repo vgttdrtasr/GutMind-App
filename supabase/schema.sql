@@ -86,6 +86,8 @@ create table if not exists public.feedback (
   user_id uuid references auth.users(id) on delete set null,
   report_id uuid references public.report(id) on delete set null,
   rating text not null,
+  comment text,
+  share_ok boolean not null default false,
   created_at timestamptz not null default now()
 );
 

@@ -621,5 +621,61 @@ TODO(用户, 关键!):
 - 确认/添加 OPENAI_API_KEY = 本地 .env.local 里的 sk- 开头完整 key
 - 保存后 Redeploy, AI 报告才会真正生效(否则永远是兜底)
 
+【第三十二轮: AI 报告正式生效 + 代码清理备份 (2026-12-06)】
+
+★ 重大进展: DeepSeek AI 报告真正跑起来了!
+- 之前报告一直是"兜底废话", 因为 OPENAI_API_KEY 没配进 Vercel 环境变量
+- 用户找回 Vercel 2FA 恢复码 -> 补配 key -> 勾选 Production -> Redeploy
+- 实测 /api/report 返回 AI 生成内容: 引用用户答案、按舌象精准推荐茶饮+食物
+- 例: 黄厚腻舌 -> "Damp-Heat Settling" + 菊花枸杞茶 + 绿豆冬瓜雪梨
+
+其他收尾:
+1. GA4 换 Vercel Web Analytics(index.html head 注入 /_vercel/insights/script.js)
+   - 删掉被墙的 googletagmanager
+   - gmTrack 事件接 Vercel va()
+2. 报告结尾加表情反馈条(api/feedback.js + buildFeedbackBar, 写 feedback 表)
+3. 清理根目录临时文件(删 4 个 _*.js)
+
+=== 当前最终状态 ===
+- 技术栈: index.html + gutmind-patch.js(65KB) + gutmind-track.js(27KB) + gutmind-auth.js
+- 后端: api/ 11个serverless函数 + lib/supabase.js
+- AI: DeepSeek(deepseek-chat, 已生效, key 已配进 Vercel)
+- 统计: Vercel Web Analytics(需在 Vercel 后台 Analytics 页 Enable)
+- 收款: PayPal(订阅计划) + referral 裂变
+- 数据库: Supabase(11张表 + feedback 表)
+
+=== 关键环境变量(Vercel 后台已配) ===
+- OPENAI_API_KEY = sk-c0...4b1 (已配 Production)
+- OPENAI_BASE_URL = https://api.deepseek.com/v1/chat/completions
+- OPENAI_MODEL = deepseek-chat
+- SUPABASE 三件套 + PAYPAL 两个计划ID
+
+=== 待办(产品之外, 需用户操作) ===
+1. Vercel 后台 Analytics 页点 Enable(启用统计)
+2. 发外链: Reddit/Quora/Pinterest/Medium(素材已给)
+3. Bing sitemap 已提交成功(无需重提)
+
+【第三十三轮: 用户反馈沉淀 + 假评价清理 (2026-12-06)】
+用户指出: 表情反馈"点完就没了", 收不到真实用户声音; 且首页写着"Illustrative example"(示例评价)
+信任感为零。用户能进 Supabase 后台了, 可加字段。
+
+改动:
+1. supabase/schema.sql: feedback 表加 comment text + share_ok boolean default false
+2. api/feedback.js 重写:
+   - POST 存 rating + comment + share_ok (字段缺失时自动降级只存 rating)
+   - GET 返回 share_ok=true 且 rating=good 的留言(最多6条, 带垃圾过滤: 链接/联系方式/过短)
+3. gutmind-patch.js 反馈条升级:
+   - 点表情 -> 展开"可选留一句话(140字) + 允许匿名展示勾选 + Send"
+   - 提交后提示"你的话可能会出现在首页"
+   - 新增 loadRealTestimonials(): 拉 /api/feedback 的真实留言渲染到首页 testimonials
+4. index.html: 删掉 3 条假评价(Illustrative example) -> 换成诚实 Beta 表述"Be one of our first users"
+5. gutmind-patch.js: 删 TESTIMONIALS 数组 + buildTestimonials 函数(假数据源)
+
+TODO(用户, 必须做一次):
+- 去 Supabase 后台 -> SQL Editor 执行:
+  alter table public.feedback add column if not exists comment text;
+  alter table public.feedback add column if not exists share_ok boolean not null default false;
+  (不执行也能跑, 但不会存留言/展示)
+
  恢复进度的动作: 读本文件 + .env.local + git log
 =============================================================
