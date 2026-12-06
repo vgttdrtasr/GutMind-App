@@ -376,5 +376,33 @@ git push 命令被墙(时通时断), 用 GitHub API 推送成功:
 
 结果: 全站只剩 toast/submitLead/copyInviteLink/fallbackCopy 四个有用函数 + patch/track 的核心逻辑
 
+【第十九轮: 会员无限提问兑现 (2026-12-06)】
+用户反馈: 会员也是每天2次免费提问(货不对板), 付费墙承诺"无限"却没给。
+
+修复(方案A: 会员50次/天 + 文案写Unlimited):
+1. api/ask.js:
+   - 免费用户每天2次(不变), 付费会员每天50次(对真人=无限, 防脚本刷)
+   - 复用 subscription.js 的 toPremium 逻辑判断会员身份(isPremium)
+   - PREMIUM_LIMIT=50, 会员跳过额度检查不扣次数
+   - system prompt 加范围限制: 只答健康/报告相关, 无关话题引导回健康
+2. gutmind-patch.js:
+   - updateAskCounter: 会员显示"Unlimited questions — Premium"(不再显示"还剩2个")
+   - askCloud: 会员问完不弹"用完2次"付费墙
+   - 成本: DeepSeek 极便宜, 100会员天天问也就几块钱/天
+
+【第二十轮: 免费小贴士兑现 (2026-12-06)】
+用户反馈: 邮箱框承诺"免费Eastern wellness tips", 但填完邮箱啥也没给(空头支票)。
+
+修复(方案A):
+- index.html 的 submitLead: 填完邮箱后, 不再只弹"谢谢你在名单里",
+  改为弹出"Your free wellness tips"卡片
+- 卡片含3条真实中医小贴士(从30篇博客精选):
+  1. 3am醒来→肝经→11点前睡 (blog/why-do-i-wake-up-at-3am.html)
+  2. 饭后胀气→饭后慢走10分钟 (blog/how-to-debloat-naturally.html)
+  3. 姜茶暖胃 (blog/ginger-tea-benefits.html)
+- 每条带博客链接, 既兑现承诺又导流博客
+- 新增 .gm-tips-overlay/.gm-tips-card CSS
+- 邮箱照常存 Supabase lead 表(留资不断)
+
  恢复进度的动作: 读本文件 + .env.local + git log
 =============================================================

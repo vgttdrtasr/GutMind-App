@@ -156,6 +156,28 @@
         .lead-gen-box {
             margin-top: 30px; padding: 25px; background: #F8F9FA; border-radius: 12px; text-align: center;
         }
+        .gm-tips-overlay {
+            position: fixed; inset: 0; background: rgba(0,0,0,.45);
+            display: none; align-items: center; justify-content: center; padding: 20px; z-index: 10002;
+        }
+        .gm-tips-overlay.is-open { display: flex; }
+        .gm-tips-card {
+            position: relative; background: #fff; border-radius: 18px; padding: 28px 22px 22px;
+            max-width: 400px; width: 100%; text-align: left; box-shadow: 0 24px 60px rgba(0,0,0,.25);
+            animation: gmTipsPop .25s ease-out;
+        }
+        @keyframes gmTipsPop { from { transform: scale(.96); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+        .gm-tips-close {
+            position: absolute; top: 8px; right: 12px; background: none; border: none;
+            font-size: 22px; color: #9CA3AF; cursor: pointer; line-height: 1;
+        }
+        .gm-tips-card h4 { font-size: 18px; color: #003F3C; margin: 0 0 14px; }
+        .gm-tips-item { margin-bottom: 14px; padding-bottom: 14px; border-bottom: 1px solid #F0EFEA; }
+        .gm-tips-item:last-child { border-bottom: none; margin-bottom: 0; padding-bottom: 0; }
+        .gm-tips-item .gm-tips-emoji { font-size: 18px; }
+        .gm-tips-item .gm-tips-title { font-size: 14px; font-weight: 700; color: #003F3C; margin: 2px 0 3px; }
+        .gm-tips-item .gm-tips-desc { font-size: 12.5px; color: #6B7280; line-height: 1.5; }
+        .gm-tips-item a { font-size: 12px; color: #D4A373; text-decoration: underline; }
         .input-group { display: flex; gap: 10px; max-width: 500px; margin: 15px auto 0; }
         .input-group input { flex: 1; padding: 12px 15px; border: 1px solid var(--border-color); border-radius: 8px; outline: none; font-size: 14px;}
         .input-group button { padding: 0 20px; background: var(--text-dark); color: white; border: none; border-radius: 8px; cursor: pointer; font-weight: bold;}
@@ -503,18 +525,39 @@
             })
                 .then(function (r) { return r.json(); })
                 .then(function () {
-                    toast('Thanks! You are on the list.');
+                    openTipsCard();
                     if (input) { input.value = ''; }
                     var btn = document.querySelector('.input-group button');
                     if (btn) { btn.textContent = '\u2713 Sent!'; btn.style.background = '#166534'; setTimeout(function () { btn.textContent = 'Get Free Tips'; btn.style.background = ''; }, 3000); }
                 })
                 .catch(function () {
                     // 本地 file:// 或无后端时，降级为演示成功，不打断用户
-                    toast('Thanks! You are on the list.');
+                    openTipsCard();
                     if (input) { input.value = ''; }
                 });
         }
 
+        // ---- 免费小贴士弹窗（兑现"免费 Eastern wellness tips"承诺）----
+        function openTipsCard() {
+            var existing = document.getElementById('gmTipsOverlay');
+            if (existing) { existing.classList.add('is-open'); return; }
+            var overlay = document.createElement('div');
+            overlay.id = 'gmTipsOverlay';
+            overlay.className = 'gm-tips-overlay';
+            overlay.innerHTML =
+                '<div class="gm-tips-card">' +
+                '<button type="button" class="gm-tips-close" id="gmTipsClose" aria-label="Close">\u00d7</button>' +
+                '<h4>\u{1F381} Your free wellness tips</h4>' +
+                '<div class="gm-tips-item"><span class="gm-tips-emoji">\u{1F319}</span><p class="gm-tips-title">Waking at 3am?</p><p class="gm-tips-desc">In TCM, 1\u20133am links to the Liver. Try winding down before 11pm.</p><a href="blog/why-do-i-wake-up-at-3am.html">Read more &rarr;</a></div>' +
+                '<div class="gm-tips-item"><span class="gm-tips-emoji">\u{1F331}</span><p class="gm-tips-title">Bloated after meals?</p><p class="gm-tips-desc">A slow 10-minute walk after eating helps your stomach settle.</p><a href="blog/how-to-debloat-naturally.html">Read more &rarr;</a></div>' +
+                '<div class="gm-tips-item"><span class="gm-tips-emoji">\u{1F375}</span><p class="gm-tips-title">A warm cup for your stomach</p><p class="gm-tips-desc">Ginger tea is a gentle classic for warmth and comfort.</p><a href="blog/ginger-tea-benefits.html">Read more &rarr;</a></div>' +
+                '</div>';
+            document.body.appendChild(overlay);
+            overlay.addEventListener('click', function (e) { if (e.target === overlay) { overlay.classList.remove('is-open'); } });
+            var close = document.getElementById('gmTipsClose');
+            if (close) { close.addEventListener('click', function () { overlay.classList.remove('is-open'); }); }
+            overlay.classList.add('is-open');
+        }
         // ---- 分享：复制真实链接 ----
         function copyInviteLink() {
             var url = 'https://www.getgutmind.com/';
