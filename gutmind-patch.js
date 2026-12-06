@@ -891,6 +891,7 @@
   /* ============ 7. AI 追问 ============ */
   var ASK_KEY = 'gutmind_ask_v1';
   var ASK_LIMIT = 2;
+  var ASK_PREMIUM_LIMIT = 50;
   var ASK_CLOUD_REMAINING = null;
   var LAST_REPORT = null; // { stress, gut, goal, pattern, summary }
   var IN_REPORT = false;
@@ -960,10 +961,14 @@
             if (pending) { pending.textContent = d.answer; }
             if (typeof d.remaining === 'number') { ASK_CLOUD_REMAINING = d.remaining; }
             updateAskCounter();
-            if (d.remaining === 0) { showToast('That was your last free question today. Upgrade for unlimited.'); }
+            if (d.remaining === 0) {
+              if (isPremium()) { showToast('Daily limit reached — come back tomorrow.'); }
+              else { showToast('That was your last free question today. Upgrade for unlimited.'); }
+            }
           } else if (d && d.error === 'limit') {
             if (pending) { pending.remove(); }
-            openPaywallModal();
+            if (isPremium()) { showToast('Daily limit reached — come back tomorrow.'); }
+            else { openPaywallModal(); }
           } else if (d && d.error === 'Not authenticated') {
             if (pending) { pending.textContent = 'Please sign in again to continue.'; }
             ASK_CLOUD_REMAINING = null; updateAskCounter();
@@ -995,13 +1000,16 @@
     if (!q) { showToast('Type a question first.'); return; }
     var auth = window.GutMindAuth;
     if (auth && auth.isLoggedIn && auth.isLoggedIn()) { askCloud(q, input); return; }
-    // 试用期/会员（未登录）：不限次，走本地回答，不弹付费墙
+    // 试用期/会员（未登录）：本地 50 次/天软顶（对真人=无限），走本地回答，不弹付费墙
     if (isPremium()) {
+      var ps = askState();
+      if (ps.used >= ASK_PREMIUM_LIMIT) { showToast('Daily limit reached — come back tomorrow.'); return; }
+      ps.used += 1; askSave(ps);
       input.value = '';
       bubble('me', q);
       var pending0 = bubble('ai', 'GutMind AI is thinking...');
       setTimeout(function () {
-        if (pending0) { pending0.textContent = CANNED[0]; }
+        if (pending0) { pending0.textContent = CANNED[(ps.used - 1) % CANNED.length]; }
       }, 900);
       return;
     }

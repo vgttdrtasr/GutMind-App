@@ -11,6 +11,7 @@ var OPENAI_URL = process.env.OPENAI_BASE_URL || 'https://api.deepseek.com/v1/cha
 var MODEL = process.env.OPENAI_MODEL || 'deepseek-chat';
 var API_KEY = process.env.OPENAI_API_KEY;
 var LIMIT = 2;
+var PREMIUM_LIMIT = 50;
 
 var BANNED = ['diagnose', 'diagnosis', 'cure', 'treat', 'treatment', 'disease', 'illness', 'patient', 'prescription'];
 var SAFE = { diagnose: 'suggests', diagnosis: 'pattern', cure: 'support', treat: 'support', treatment: 'ritual', disease: 'imbalance', illness: 'imbalance', patient: 'reader', prescription: 'protocol' };
@@ -106,6 +107,17 @@ async function authUser(db, req) {
   } catch (e) { return null; }
 }
 
+async function isPremiumUser(db, userId) {
+  try {
+    var { data: sub } = await db.from('subscription').select('*').eq('user_id', userId).maybeSingle();
+    if (!sub) { return false; }
+    var now = Date.now();
+    var trialOk = sub.trial_ends_at && new Date(sub.trial_ends_at).getTime() > now;
+    var active = sub.status === 'active' || sub.status === 'trial' || sub.status === 'trialing';
+    return !!(active || trialOk);
+  } catch (e) { return false; }
+}
+
 module.exports = async function handler(req, res) {
   if (req.method === 'GET') {
     var db0 = supabase.getClient();
@@ -113,7 +125,9 @@ module.exports = async function handler(req, res) {
     var user0 = await authUser(db0, req);
     if (!user0) { return res.status(401).json({ error: 'Not authenticated' }); }
     var used0 = await readUsed(db0, user0.id);
-    return res.status(200).json({ configured: true, limit: LIMIT, remaining: Math.max(0, LIMIT - used0) });
+    var premium0 = await isPremiumUser(db0, user0.id);
+    var limit0 = premium0 ? PREMIUM_LIMIT : LIMIT;
+    return res.status(200).json({ configured: true, limit: limit0, remaining: Math.max(0, limit0 - used0), premium: premium0 });
   }
 
   if (req.method !== 'POST') { return res.status(405).json({ error: 'Method not allowed' }); }
@@ -134,7 +148,9 @@ module.exports = async function handler(req, res) {
   if (!user) { return res.status(401).json({ error: 'Not authenticated' }); }
 
   var used = await readUsed(db, user.id);
-  if (used >= LIMIT) { return res.status(429).json({ error: 'limit', limit: LIMIT, remaining: 0 }); }
+  var premium = await isPremiumUser(db, user.id);
+  var effLimit = premium ? PREMIUM_LIMIT : LIMIT;
+  if (used >= effLimit) { return res.status(429).json({ error: 'limit', limit: effLimit, remaining: 0 }); }
 
   var answer;
   try { answer = await callAI(q, body.context || null); } catch (e) { console.error('[ask]', e.message); }
