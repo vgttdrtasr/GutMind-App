@@ -1064,6 +1064,16 @@
     if (btn) { btn.classList.toggle('is-disabled', left === 0); }
   }
 
+  var __askBusy = false;
+  function setAskBusy(b) {
+    __askBusy = b;
+    var btn = $('askSend');
+    if (btn) {
+      btn.disabled = b;
+      btn.textContent = b ? 'Thinking…' : 'Ask';
+    }
+  }
+
   function bubble(kind, text) {
     var thread = $('askThread');
     if (!thread) { return null; }
@@ -1078,8 +1088,9 @@
   function askCloud(q, input) {
     var auth = window.GutMindAuth;
     if (!auth || !auth.getToken) { return; }
+    setAskBusy(true);
     auth.getToken().then(function (t) {
-      if (!t) { updateAskCounter(); return; }
+      if (!t) { setAskBusy(false); updateAskCounter(); return; }
       input.value = '';
       bubble('me', q);
       var pending = bubble('ai', 'GutMind AI is thinking...');
@@ -1108,9 +1119,11 @@
           } else {
             if (pending) { pending.textContent = 'Something went wrong. Please try again in a moment.'; }
           }
+          setAskBusy(false);
         })
         .catch(function () {
           if (pending) { pending.textContent = 'Network hiccup - please try again.'; }
+          setAskBusy(false);
         });
     });
   }
@@ -1128,6 +1141,7 @@
   }
 
   function askAI() {
+    if (__askBusy) { return; }
     var input = $('askInput');
     var q = input ? input.value.trim() : '';
     if (!q) { showToast('Type a question first.'); return; }
