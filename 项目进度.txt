@@ -204,5 +204,13 @@ git push 命令被墙(时通时断), 用 GitHub API 推送成功:
 - 用用户新生成的 classic token(ghp_开头, repo权限, 有效期30天)
 - commit a480f3c 已上线, Vercel 自动部署, 线上验证 has_fix=true
 
+【第十轮: 博客返回按钮智能返回 (2026-12-06)】
+用户反馈: 博客文章点"返回"仍跳主页, 期望回到报告页(不重答)。
+- 已修: 所有博客返回按钮加 gmBack() 智能返回
+  - 从站内(getgutmind.com referrer)进入 -> history.back() 秒回报告页(bfcache)
+  - 从外部(搜索引擎等)进入 -> 跳 ../index.html(报告持久化兜底)
+- 31个文件批量改(30篇文章 + blog/index.html): 注入 gmBack script + onclick
+- commit 031e8426 已上线, 线上验证 has_gmBack=true, has_onclick=true
+
  恢复进度的动作: 读本文件 + .env.local + git log
 =============================================================
