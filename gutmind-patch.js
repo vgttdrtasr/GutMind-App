@@ -9,7 +9,21 @@
   if (window.__GM_PATCH__) { return; }
   window.__GM_PATCH__ = true;
 
-  /* ================= 0. 工具 ================= */
+  /* ============================================================
+   * 模块目录（改代码前先看这里定位，配合 Ctrl+F 搜索编号）
+   *   1. 工具函数      $(id) qs qsa store
+   *   2. 样式注入      CSS injectStyles
+   *   3. Toast 提示     showToast
+   *   4. 小熊猫签到    pandaLoad checkInWithPanda pandaRender
+   *   5. 分步问卷引擎  GM_QUIZ_QUESTIONS buildQuiz handleAnalyze
+   *   6. 报告渲染      normalize renderScore renderReport
+   *   7. 付费墙        planHTML applyPaywall startCheckout
+   *   8. AI 追问       askAI fetchAskQuota
+   *   9. DOM 注入      buildPanda buildAsk buildFooter
+   *  10. 初始化        init
+   * ============================================================ */
+
+  /* ============ 1. 工具函数 ============ */
   function $(id) { return document.getElementById(id); }
   function qs(s, r) { return (r || document).querySelector(s); }
   function qsa(s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); }
@@ -22,7 +36,7 @@
     set: function (k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
   };
 
-  /* ================= 1. 样式（仅新增元素） ================= */
+  /* ============ 2. 样式注入 ============ */
   var CSS = [
     '.gm-toast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,16px);background:#003F3C;color:#fff;padding:14px 22px;border-radius:14px;font-size:14px;line-height:1.5;max-width:min(90vw,460px);text-align:center;box-shadow:0 14px 34px rgba(0,63,60,.28);opacity:0;pointer-events:none;transition:all .32s ease;z-index:9999}',
     '.gm-toast.gm-toast--show{opacity:1;transform:translate(-50%,0)}',
@@ -152,7 +166,7 @@
     document.head.appendChild(s);
   }
 
-  /* ================= 2. Toast ================= */
+  /* ============ 3. Toast 提示 ============ */
   var toastTimer = null;
   function showToast(msg) {
     var el = $('gmToast');
@@ -163,7 +177,7 @@
     toastTimer = setTimeout(function () { el.className = 'gm-toast'; }, 3400);
   }
 
-  /* ================= 3. 模块一：小熊猫签到 ================= */
+  /* ============ 4. 小熊猫签到 ============ */
   var PANDA_KEY = 'gutmind_panda_v1';
 
   function pandaLoad() {
@@ -263,7 +277,6 @@
   };
 
   var STAGE_SCALE = { infant: 0.72, teen: 0.86, adolescent: 0.95, adult: 1.0 };
-  var STAGE_NAME = { infant: 'Baby', teen: 'Young', adolescent: 'Growing up', adult: 'Grown-up' };
 
   function pandaStage(total) {
     total = total || 0;
@@ -273,33 +286,7 @@
     return 'adult';
   }
 
-  var EQUIP_KEY = 'gutmind_panda_equip_v1';
-  function equipLoad() {
-    var s = store.get(EQUIP_KEY, null);
-    if (s && s.owned && s.owned.length) { return { owned: s.owned, equipped: s.equipped || null }; }
-    return { owned: [], equipped: null };
-  }
-  function equipSave(e) { store.set(EQUIP_KEY, e); }
-
-  var ACCESSORIES = {
-    bow:    { name: 'Bow', price: 10, svg: "<g class='gm-acc'><path d='M84 30 Q70 14 84 22 Z' fill='#e2607a'/><path d='M116 30 Q130 14 116 22 Z' fill='#e2607a'/><circle cx='100' cy='26' r='5' fill='#c94b63'/></g>" },
-    scarf:  { name: 'Scarf', price: 12, svg: "<g class='gm-acc'><path d='M70 118 Q100 134 130 118 L132 134 Q100 150 68 134 Z' fill='#d9a441'/><path d='M72 120 L66 156 L80 156 L82 134 Z' fill='#d9a441'/><rect x='66' y='156' width='14' height='5' rx='2' fill='#c08a2c'/></g>" },
-    beanie: { name: 'Beanie', price: 15, svg: "<g class='gm-acc'><path d='M50 52 Q50 16 100 16 Q150 16 150 52 Z' fill='#8aa87b'/><rect x='44' y='48' width='112' height='15' rx='7' fill='#6f8f63'/><circle cx='100' cy='14' r='6' fill='#8aa87b'/></g>" },
-    cap:    { name: 'Baseball Cap', price: 15, svg: "<g class='gm-acc'><path d='M52 46 Q50 20 100 20 Q150 20 148 46 Z' fill='#3a5a78'/><path d='M146 46 Q162 44 170 50 Q150 54 144 50 Z' fill='#3a5a78'/><circle cx='100' cy='22' r='3' fill='#3a5a78'/></g>" },
-    shades: { name: 'Sunglasses', price: 15, svg: "<g class='gm-acc'><rect x='58' y='72' width='30' height='20' rx='7' fill='#141416'/><rect x='112' y='72' width='30' height='20' rx='7' fill='#141416'/><path d='M88 80 Q100 74 112 80' stroke='#141416' stroke-width='4' fill='none'/><path d='M58 80 L50 75 M142 80 L150 75' stroke='#141416' stroke-width='3' fill='none'/></g>" },
-    bunny:  { name: 'Bunny Ears', price: 15, svg: "<g class='gm-acc'><ellipse cx='82' cy='16' rx='10' ry='24' fill='#f7f0e6' transform='rotate(-8 82 16)'/><ellipse cx='82' cy='16' rx='5' ry='16' fill='#ffb3c1' transform='rotate(-8 82 16)'/><ellipse cx='118' cy='16' rx='10' ry='24' fill='#f7f0e6' transform='rotate(8 118 16)'/><ellipse cx='118' cy='16' rx='5' ry='16' fill='#ffb3c1' transform='rotate(8 118 16)'/></g>" },
-    flower: { name: 'Flower Crown', price: 20, svg: "<g class='gm-acc'><circle cx='70' cy='38' r='7' fill='#f2a7b9'/><circle cx='70' cy='38' r='3' fill='#f7d06b'/><circle cx='94' cy='30' r='7' fill='#f7d06b'/><circle cx='94' cy='30' r='3' fill='#f2a7b9'/><circle cx='118' cy='30' r='7' fill='#a7c4f2'/><circle cx='118' cy='30' r='3' fill='#f7d06b'/><circle cx='138' cy='38' r='7' fill='#f2a7b9'/><circle cx='138' cy='38' r='3' fill='#f7d06b'/></g>" },
-    party:  { name: 'Party Hat', price: 10, svg: "<g class='gm-acc'><path d='M60 46 L100 2 L140 46 Z' fill='#5aa0c4'/><path d='M60 46 L100 2 L100 46 Z' fill='#f2a7b9'/><circle cx='100' cy='4' r='6' fill='#f7d06b'/><ellipse cx='100' cy='46' rx='40' ry='5' fill='#f2a7b9'/></g>" },
-    top:    { name: 'Top Hat', price: 25, svg: "<g class='gm-acc'><rect x='78' y='4' width='44' height='36' rx='3' fill='#26262a'/><ellipse cx='100' cy='40' rx='46' ry='9' fill='#26262a'/><rect x='78' y='20' width='44' height='6' fill='#d9a441'/></g>" },
-    crown:  { name: 'Crown', price: 30, svg: "<g class='gm-acc'><path d='M70 40 L76 20 L92 36 L100 14 L108 36 L124 20 L130 40 Z' fill='#e6b84c'/><rect x='68' y='40' width='64' height='8' rx='2' fill='#e6b84c'/><circle cx='100' cy='14' r='3' fill='#e6b84c'/></g>" },
-    halo:   { name: 'Halo', price: 25, svg: "<g class='gm-acc'><ellipse cx='100' cy='14' rx='28' ry='6' fill='none' stroke='#e6b84c' stroke-width='5'/></g>" },
-    santa:  { name: 'Santa Hat', price: 30, svg: "<g class='gm-acc'><path d='M52 50 L100 4 L148 50 Q148 58 100 58 Q52 58 52 50 Z' fill='#d8483f'/><rect x='46' y='50' width='108' height='13' rx='6' fill='#f7f0e6'/><circle cx='100' cy='6' r='8' fill='#f7f0e6'/></g>" },
-    witch:  { name: 'Witch Hat', price: 30, svg: "<g class='gm-acc'><ellipse cx='100' cy='52' rx='60' ry='10' fill='#26262a'/><path d='M60 50 Q66 4 100 4 Q134 4 140 50 Z' fill='#26262a'/><rect x='94' y='18' width='12' height='20' rx='2' fill='#d9a441'/></g>" },
-    cloak:  { name: 'Halloween Cloak', price: 30, svg: "<g class='gm-acc'><path d='M62 118 Q60 192 100 196 Q140 192 138 118 Q120 116 100 116 Q80 116 62 118 Z' fill='#5b3a8a'/><path d='M92 118 Q100 128 108 118 L108 132 Q100 140 92 132 Z' fill='#46306b'/></g>" },
-    horns:  { name: 'Devil Horns', price: 30, svg: "<g class='gm-acc'><path d='M74 34 Q66 10 82 8 Q76 24 84 30 Z' fill='#d8483f'/><path d='M126 34 Q134 10 118 8 Q124 24 116 30 Z' fill='#d8483f'/></g>" }
-  };
-
-  function pandaSVG(state, total, accKey) {
+  function pandaSVG(state, total) {
     var base = "" +
       "<ellipse cx=\"100\" cy=\"165\" rx=\"55\" ry=\"32\" fill=\"#1c1c1e\"/>" +
       "<ellipse cx=\"55\" cy=\"150\" rx=\"16\" ry=\"20\" fill=\"#1c1c1e\" transform=\"rotate(20 55 150)\"/>" +
@@ -316,12 +303,10 @@
       "<ellipse cx=\"120\" cy=\"82\" rx=\"14\" ry=\"17\" fill=\"#1c1c1e\" transform=\"rotate(12 120 82)\"/>" +
       "<ellipse cx=\"100\" cy=\"95\" rx=\"6.5\" ry=\"4.5\" fill=\"#1c1c1e\"/>";
     var face = PANDA_FACES[state] || PANDA_FACES.new;
-    var acc = (accKey && ACCESSORIES[accKey]) ? ACCESSORIES[accKey].svg : "";
     var sc = STAGE_SCALE[pandaStage(total)] || 1;
     return "<svg viewBox=\"0 0 200 200\" role=\"img\" aria-label=\"Panda\">" +
       "<g transform=\"translate(100 100) scale(" + sc + ") translate(-100 -100)\">" +
         "<g class=\"gm-panda-body\">" + base + face + "</g>" +
-        acc +
       "</g>" +
     "</svg>";
   }
@@ -393,15 +378,7 @@
     }, 900);
   }
 
-  /* ================= 4. 模块二：合规勾选 + 提交 ================= */
-  function fieldValue() {
-    for (var i = 0; i < arguments.length; i++) {
-      var el = $(arguments[i]);
-      if (el && el.value) { return el.value; }
-    }
-    return '';
-  }
-
+  /* ============ 5. 分步问卷引擎 ============ */
   function showLoading() {
     var ls = $('loadingScreen');
     if (ls) { ls.style.display = 'flex'; }
@@ -421,7 +398,6 @@
     var mw = $('mainWorkspace'); if (mw) { mw.style.display = ''; }
   }
 
-  /* ================= 分步问卷引擎 ================= */
   var GM_QUIZ_QUESTIONS = [
     { key: 'gender', q: 'First — a little about you', sub: 'This helps GutMind personalize your report.', opts: [
       { v: 'female', label: 'Female', emoji: '\uD83D\uDC69' },
@@ -652,6 +628,7 @@
       });
   }
 
+  /* ============ 6. 报告渲染 ============ */
   /* 把遗留的 Diagnosis 医疗措辞软化成养生措辞 */
   function softCleanCopy() {
     var t = $('diagnosisTitle');
@@ -1011,7 +988,7 @@
     box.insertBefore(btn, box.firstChild);
   }
 
-  /* ================= 5. 模块三：付费墙 ================= */
+  /* ============ 7. 付费墙 ============ */
   function planHTML() {
     return '' +
       '<div class="gm-plans">' +
@@ -1026,13 +1003,6 @@
         '</button>' +
       '</div>' +
       '<div class="trust-badges" style="margin-top:12px"><span>\u{1F512} Secure checkout</span> | <span>\u{1F6E1}\u{FE0F} GDPR Compliant</span></div>';
-  }
-
-  function overlayHTML() {
-    return '<div class="gm-lock">\u{1F512}</div>' +
-      '<h3 class="gm-overlay-title">Unlock your full wellness plan</h3>' +
-      '<p class="gm-overlay-sub">Track your scores over time, get unlimited AI guidance, and keep every check-in you make.</p>' +
-      planHTML();
   }
 
   var PREMIUM_CACHED = null; // { premium, plan, status } — 服务端订阅状态缓存
@@ -1101,7 +1071,7 @@
     }
   }
 
-  /* ================= 6. 模块三：AI 追问（每天 2 次） ================= */
+  /* ============ 8. AI 追问 ============ */
   var ASK_KEY = 'gutmind_ask_v1';
   var ASK_LIMIT = 2;
   var ASK_CLOUD_REMAINING = null;
@@ -1235,7 +1205,7 @@
   }
   function closeModal() { var m = $('gmPaywallModal'); if (m) { m.classList.remove('gm-modal--open'); } }
 
-  /* ================= 7. DOM 注入 ================= */
+  /* ============ 9. DOM 注入 ============ */
   function buildPanda() {
     var tracker = qs('.daily-tracker');
     if (!tracker) { return; }
@@ -1316,7 +1286,7 @@
     container.appendChild(d);
   }
 
-  /* ================= 8. 初始化 ================= */
+  /* ============ 10. 初始化 ============ */
   function init() {
     injectStyles();
     document.body.classList.add('gm-view-quiz');
