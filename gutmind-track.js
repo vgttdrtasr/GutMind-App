@@ -134,7 +134,24 @@
     '.gm-track-tongue span{font-size:11.5px;color:#374151;text-align:center;line-height:1.35}',
     '.gm-track-score{font-size:52px;font-weight:800;color:#003F3C;line-height:1}',
     '.gm-track-fb{font-size:13.5px;color:#6B7280;line-height:1.55;margin:12px auto 4px;max-width:300px}',
-    '.gm-track-done-btn{margin-top:16px;background:#003F3C;color:#fff;border:none;border-radius:22px;padding:12px 26px;font-size:14px;font-weight:700;cursor:pointer;font-family:inherit}'
+    '.gm-track-done-btn{margin-top:16px;background:#003F3C;color:#fff;border:none;border-radius:22px;padding:12px 26px;font-size:14px;font-weight:700;cursor:pointer;font-family:inherit}',
+    '.gm-welcome-back{display:flex;align-items:center;justify-content:space-between;gap:12px;background:#FFFCF8;border:1.5px solid #D4A373;border-radius:14px;padding:14px 16px;margin-bottom:18px;font-size:14px;color:#003F3C}',
+    '.gm-welcome-btn{flex:0 0 auto;background:#003F3C;color:#fff;border:none;border-radius:20px;padding:9px 16px;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit;white-space:nowrap}',
+    '.gm-welcome-btn:hover{background:#005a56}',
+    '.gm-track-trend-box{margin:14px auto 0;max-width:320px;text-align:center}',
+    '.gm-track-trend-title{font-size:12px;font-weight:700;color:#003F3C;letter-spacing:.5px;text-transform:uppercase;margin-bottom:6px}',
+    '.gm-track-trend{width:100%;height:56px;display:block}',
+    '.gm-track-upgrade{display:block;width:100%;max-width:320px;margin:14px auto 0;background:#FFF3E0;border:1.5px dashed #D4A373;border-radius:12px;padding:12px 16px;font-size:13px;color:#B45309;cursor:pointer;font-family:inherit;font-weight:600}',
+    '.gm-track-upgrade:hover{background:#FFF8E1}',
+    '.gm-track-upgrade-link{background:none;border:none;padding:0;font-size:12px;color:#B45309;cursor:pointer;font-family:inherit;font-weight:600;text-decoration:underline;margin-top:4px}',
+    '.gm-upgrade-plans{display:flex;flex-direction:column;gap:10px;margin-top:4px}',
+    '.gm-plan{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:16px 14px;border-radius:14px;border:1.5px solid #E9E5D9;background:#FFFCF8;cursor:pointer;font-family:inherit;position:relative;width:100%;box-sizing:border-box}',
+    '.gm-plan:hover{border-color:#D4A373}',
+    '.gm-plan--monthly{border-color:#003F3C}',
+    '.gm-ribbon{position:absolute;top:-10px;left:50%;transform:translateX(-50%);background:#D4A373;color:#fff;font-size:10.5px;font-weight:700;padding:3px 12px;border-radius:12px;white-space:nowrap}',
+    '.gm-plan-price{font-size:24px;font-weight:800;color:#003F3C}',
+    '.gm-plan-per{font-size:13px;font-weight:500;color:#6B7280}',
+    '.gm-plan-sub{font-size:12px;color:#6B7280;margin-top:2px}'
   ].join('');
 
   function injectStyles() {
@@ -261,8 +278,16 @@
     var aM = arrow(prev ? score.mood - prev.mood : 0);
     var fb = feedback(overallDelta, tongueDelta);
 
+    var trendHtml = '';
+    if (window.gmIsPremium && window.gmIsPremium()) {
+      var svg = trendSVG();
+      if (svg) { trendHtml = '<div class="gm-track-trend-box"><p class="gm-track-trend-title">Your trend</p>' + svg + '</div>'; }
+    } else {
+      trendHtml = '<button type="button" class="gm-track-upgrade" id="gmTrackUpgrade">🔒 Unlock your full trend & tongue timeline</button>';
+    }
+
     body.innerHTML =
-      '<p class="gm-track-step">Today\u2019s snapshot</p>' +
+      '<p class="gm-track-step">Today’s snapshot</p>' +
       '<div class="gm-track-score">' + score.overall + '</div>' +
       '<p style="font-size:12px;color:#9CA3AF;margin:2px 0 10px">wellness score</p>' +
       '<div class="gm-track-deltas" style="justify-content:center">' +
@@ -271,7 +296,8 @@
         '<span class="gm-track-delta ' + aM.cls + '">' + aM.sym + ' Mood</span>' +
       '</div>' +
       '<p class="gm-track-fb">' + fb + '</p>' +
-      '<p class="gm-track-streak" style="text-align:center">\u{1F525} ' + streak(load()) + '-day streak</p>' +
+      '<p class="gm-track-streak" style="text-align:center">🔥 ' + streak(load()) + '-day streak</p>' +
+      trendHtml +
       '<button type="button" class="gm-track-done-btn" id="gmTrackDone">Done</button>';
 
     var done = $id('gmTrackDone');
@@ -279,6 +305,13 @@
       done.addEventListener('click', function () {
         closeOverlay();
         refresh();
+      });
+    }
+    var up = $id('gmTrackUpgrade');
+    if (up) {
+      up.addEventListener('click', function () {
+        closeOverlay();
+        openUpgradeModal();
       });
     }
   }
@@ -312,24 +345,34 @@
       var aV = arrow(todayCheck.vitality - (s.baseline.vitality || 0));
       var aD = arrow(todayCheck.digestion - (s.baseline.digestion || 0));
       var aM = arrow(todayCheck.mood - (s.baseline.mood || 0));
+      var trendLink = '';
+      if (window.gmIsPremium && window.gmIsPremium()) {
+        var svg2 = trendSVG();
+        if (svg2) { trendLink = '<div style="width:100%;max-width:220px;margin-top:6px">' + svg2 + '</div>'; }
+      } else {
+        trendLink = '<button type="button" class="gm-track-upgrade-link" id="gmTrackUpgradeLink">🔒 See your full trend</button>';
+      }
       card.innerHTML =
-        '<div class="gm-track-ring is-done">\u2713</div>' +
+        '<div class="gm-track-ring is-done">✓</div>' +
         '<div class="gm-track-info">' +
-          '<p class="gm-track-title">Today\u2019s score: ' + todayCheck.overall + '</p>' +
+          '<p class="gm-track-title">Today’s score: ' + todayCheck.overall + '</p>' +
           '<div class="gm-track-deltas">' +
             '<span class="gm-track-delta ' + aV.cls + '">' + aV.sym + ' QI & Blood</span>' +
             '<span class="gm-track-delta ' + aD.cls + '">' + aD.sym + ' Digestion</span>' +
             '<span class="gm-track-delta ' + aM.cls + '">' + aM.sym + ' Mood</span>' +
           '</div>' +
-          '<p class="gm-track-streak">\u{1F525} ' + st + '-day streak</p>' +
+          '<p class="gm-track-streak">🔥 ' + st + '-day streak</p>' +
+          trendLink +
         '</div>';
+      var ul = $id('gmTrackUpgradeLink');
+      if (ul) { ul.addEventListener('click', openUpgradeModal); }
     } else {
       card.innerHTML =
-        '<div class="gm-track-ring">\u{1F4AD}</div>' +
+        '<div class="gm-track-ring">💭</div>' +
         '<div class="gm-track-info">' +
           '<p class="gm-track-title">How are you today?</p>' +
           '<p class="gm-track-sub">30-second check-in to see your progress.</p>' +
-          '<p class="gm-track-streak">\u{1F525} ' + st + '-day streak</p>' +
+          '<p class="gm-track-streak">🔥 ' + st + '-day streak</p>' +
         '</div>' +
         '<button type="button" class="gm-track-btn" id="gmTrackStart">Check in</button>';
       var btn = $id('gmTrackStart');
@@ -337,20 +380,131 @@
     }
   }
 
+  /* ============ 9.5 趋势 + 欢迎回来 + 升级 ============ */
+  function trendSVG() {
+    var s = load();
+    var checks = s.checks || [];
+    if (checks.length < 2) { return ''; }
+    var w = 300, h = 60, pad = 10;
+    var lo = 40, hi = 100;
+    var pts = checks.map(function (x, i) {
+      var px = pad + (w - pad * 2) * (i / (checks.length - 1));
+      var sc = Math.max(lo, Math.min(hi, x.overall));
+      var py = pad + (h - pad * 2) * (1 - (sc - lo) / (hi - lo));
+      return px.toFixed(1) + ',' + py.toFixed(1);
+    });
+    return '<svg class="gm-track-trend" viewBox="0 0 ' + w + ' ' + h + '" preserveAspectRatio="none">' +
+      '<polyline points="' + pts.join(' ') + '" fill="none" stroke="#2E7D32" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>' +
+      '</svg>';
+  }
+
+  function buildWelcomeEntry() {
+    var s = load();
+    if (!s.baseline) { return; }
+    var quiz = $id('gmQuizRoot');
+    if (!quiz || $id('gmWelcomeBack')) { return; }
+    var today = todayKey();
+    var todayCheck = (s.checks || []).filter(function (c) { return c.date === today; })[0];
+    var entry = document.createElement('div');
+    entry.id = 'gmWelcomeBack';
+    entry.className = 'gm-welcome-back';
+    if (todayCheck) {
+      entry.innerHTML = '<span>👋 Welcome back · today’s score <strong>' + todayCheck.overall + '</strong></span>' +
+        '<button type="button" class="gm-welcome-btn" id="gmWelcomeView">View today</button>';
+    } else {
+      entry.innerHTML = '<span>👋 Welcome back — skip the questions</span>' +
+        '<button type="button" class="gm-welcome-btn" id="gmWelcomeStart">Continue today’s check-in →</button>';
+    }
+    quiz.insertBefore(entry, quiz.firstChild);
+    var btn = $id('gmWelcomeView') || $id('gmWelcomeStart');
+    if (btn) {
+      btn.addEventListener('click', function () {
+        if (todayCheck) { showTodayResult(todayCheck); }
+        else { openSnapshot(); }
+      });
+    }
+  }
+
+  function showTodayResult(check) {
+    ensureOverlay();
+    var o = $id('gmTrackOverlay');
+    o.classList.add('is-open');
+    var s = load();
+    var checks = s.checks || [];
+    var idx = -1;
+    for (var i = 0; i < checks.length; i++) { if (checks[i].date === check.date) { idx = i; } }
+    var prev = null;
+    if (idx > 0) { prev = checks[idx - 1]; }
+    else if (s.baseline) { prev = { vitality: s.baseline.vitality, digestion: s.baseline.digestion, mood: s.baseline.mood, overall: s.baseline.overall, tongue: s.baseline.tongue }; }
+    var score = { vitality: check.vitality, digestion: check.digestion, mood: check.mood, overall: check.overall, tongue: check.tongue };
+    var overallDelta = prev ? score.overall - prev.overall : 0;
+    var tongueDelta = 0;
+    if (prev && prev.tongue && score.tongue) {
+      tongueDelta = (TONGUE_HEALTH[score.tongue] || 3) - (TONGUE_HEALTH[prev.tongue] || 3);
+    }
+    renderResult(score, prev, overallDelta, tongueDelta);
+  }
+
+  function openUpgradeModal() {
+    var m = $id('gmUpgradeModal');
+    if (!m) {
+      m = document.createElement('div');
+      m.id = 'gmUpgradeModal';
+      m.className = 'gm-track-overlay';
+      m.innerHTML = '<div class="gm-track-modal">' +
+        '<button type="button" class="gm-track-close" id="gmUpgradeClose" aria-label="Close">×</button>' +
+        '<div style="font-size:26px;margin-bottom:6px">🔒</div>' +
+        '<h3 style="font-size:17px;color:#003F3C;margin:0 0 4px">Unlock your full wellness picture</h3>' +
+        '<p style="font-size:12.5px;color:#6B7280;margin:0 auto 14px;max-width:300px;line-height:1.5">See your trend over time, tongue timeline, and weekly AI insights.</p>' +
+        '<div class="gm-upgrade-plans">' +
+          '<button type="button" class="gm-plan gm-plan--monthly" data-plan="monthly">' +
+            '<span class="gm-ribbon">Start here</span>' +
+            '<span class="gm-plan-price">$9.90<span class="gm-plan-per">/month</span></span>' +
+            '<span class="gm-plan-sub">Cancel anytime</span>' +
+          '</button>' +
+          '<button type="button" class="gm-plan gm-plan--annual" data-plan="annual">' +
+            '<span class="gm-plan-price">$59.90<span class="gm-plan-per">/year</span></span>' +
+            '<span class="gm-plan-sub">Save 50% · just $4.99/month</span>' +
+          '</button>' +
+        '</div>' +
+        '<div style="margin-top:10px;font-size:11px;color:#9CA3AF">🔒 Secure checkout · GDPR compliant</div>' +
+      '</div>';
+      document.body.appendChild(m);
+      m.addEventListener('click', function (e) { if (e.target === m) { m.classList.remove('is-open'); } });
+      var c = $id('gmUpgradeClose');
+      if (c) { c.addEventListener('click', function () { m.classList.remove('is-open'); }); }
+      var plans = m.querySelectorAll('button[data-plan]');
+      Array.prototype.forEach.call(plans, function (b) {
+        b.addEventListener('click', function () {
+          var plan = b.getAttribute('data-plan');
+          if (window.gmStartCheckout) { window.gmStartCheckout(plan); }
+        });
+      });
+    }
+    m.classList.add('is-open');
+  }
+
   /* ============ 10. 对外接口 ============ */
   function recordBaseline(score) {
     if (!score) { return; }
     var s = load();
     if (s.baseline) { return; } // 基线只记一次
+    var tongue = '';
+    try { if (window.__GM_ANSWERS && window.__GM_ANSWERS.tongue) { tongue = window.__GM_ANSWERS.tongue; } } catch (e) {}
+    var overall = typeof score.overall === 'number' ? score.overall : Math.round(((score.vitality || 0) + (score.digestion || 0) + (score.mood || 0)) / 3);
     s.baseline = {
-      overall: typeof score.overall === 'number' ? score.overall : Math.round(((score.vitality || 0) + (score.digestion || 0) + (score.mood || 0)) / 3),
+      overall: overall,
       vitality: score.vitality || 0,
       digestion: score.digestion || 0,
       mood: score.mood || 0,
-      tongue: ''
+      tongue: tongue
     };
+    // 问卷 = 第一天打卡：把基线同时写入今天的快照记录
+    var today = todayKey();
+    s.checks = [{ date: today, vitality: s.baseline.vitality, digestion: s.baseline.digestion, mood: s.baseline.mood, overall: overall, tongue: tongue }];
     save(s);
   }
+
   function refresh() { buildCard(); }
   function reset() { try { localStorage.removeItem(KEY); } catch (e) {} }
 
@@ -364,6 +518,7 @@
   function init() {
     injectStyles();
     buildCard();
+    buildWelcomeEntry();
   }
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', init);

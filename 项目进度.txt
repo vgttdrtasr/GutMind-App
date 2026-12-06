@@ -302,5 +302,35 @@ git push 命令被墙(时通时断), 用 GitHub API 推送成功:
 - 快照 streak 独立计算, 不依赖熊猫
 - gutmind-patch.js: 65KB -> 54.5KB
 
+【第十六轮: 快照入口+问卷即首日打卡+趋势升级锁 (2026-12-06)】
+按最终商定方案一次性改(不再挤牙膏), 共5件事:
+
+1. 欢迎回来入口(gutmind-track.js buildWelcomeEntry):
+   - 问卷卡片顶部, 仅老用户(有基线)显示
+   - 今天已打卡 -> 显示今日分数 + "View today"(点开看今日结果)
+   - 今天未打卡 -> "Continue today's check-in →"(点开直接打卡, 跳过8题问卷)
+   - 新用户(无基线)不显示, 直接问卷
+
+2. 问卷=第一天打卡(gutmind-track.js recordBaseline):
+   - renderScore 记录基线时, 同时写 checks[0](当天快照)
+   - 舌象从 window.__GM_ANSWERS.tongue 读入基线
+   - 做完8题=完成第一天打卡, 快照卡自动显示"已打卡"
+
+3. 趋势+升级锁:
+   - trendSVG(): 把 checks 画成迷你趋势曲线
+   - renderResult 结算画面: 付费用户看趋势, 免费用户看"🔒解锁完整趋势"按钮
+   - buildCard 已打卡卡: 付费看迷你趋势, 免费看"🔒See your full trend"
+   - openUpgradeModal(): 升级弹窗(主推月付9.9)
+
+4. 付费墙主推月付(gutmind-patch.js planHTML):
+   - 月付$9.9放主位(Start here ribbon), 年付$59.9放旁边(Save 50%)
+
+5. 接口暴露(gutmind-patch.js):
+   - window.gmIsPremium + window.gmStartCheckout 给 track 用
+
+数据模型(gutmind_track_v1): { baseline, checks[] }
+- baseline: 问卷分数+舌象(锁定不变)
+- checks: 每天一条快照(问卷首日+每日打卡)
+
  恢复进度的动作: 读本文件 + .env.local + git log
 =============================================================

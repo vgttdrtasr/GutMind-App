@@ -779,17 +779,17 @@
   function planHTML() {
     return '' +
       '<div class="gm-plans">' +
-        '<button type="button" class="gm-plan gm-plan--annual" data-plan="annual">' +
-          '<span class="gm-ribbon">Save 50% \u00b7 Best Value</span>' +
-          '<span class="gm-plan-price">$59.90<span class="gm-plan-per">/year</span></span>' +
-          '<span class="gm-plan-sub">Just $4.99/month \u00b7 billed yearly</span>' +
-        '</button>' +
         '<button type="button" class="gm-plan gm-plan--monthly" data-plan="monthly">' +
+          '<span class="gm-ribbon">Start here</span>' +
           '<span class="gm-plan-price">$9.90<span class="gm-plan-per">/month</span></span>' +
-          '<span class="gm-plan-sub">Cancel anytime</span>' +
+          '<span class="gm-plan-sub">Cancel anytime · unlock full tracking</span>' +
+        '</button>' +
+        '<button type="button" class="gm-plan gm-plan--annual" data-plan="annual">' +
+          '<span class="gm-plan-price">$59.90<span class="gm-plan-per">/year</span></span>' +
+          '<span class="gm-plan-sub">Save 50% · just $4.99/month</span>' +
         '</button>' +
       '</div>' +
-      '<div class="trust-badges" style="margin-top:12px"><span>\u{1F512} Secure checkout</span> | <span>\u{1F6E1}\u{FE0F} GDPR Compliant</span></div>';
+      '<div class="trust-badges" style="margin-top:12px"><span>🔒 Secure checkout</span> | <span>🛡️ GDPR Compliant</span></div>';
   }
 
   var PREMIUM_CACHED = null; // { premium, plan, status } — 服务端订阅状态缓存
@@ -1118,6 +1118,8 @@
   window.renderReport = renderReport;
   window.unlockPremium = unlockPremium;
   window.askAI = askAI;
+  window.gmIsPremium = isPremium;
+  window.gmStartCheckout = startCheckout;
 
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', init);
