@@ -333,8 +333,10 @@
   function buildCard() {
     var s = load();
     var card = $id('gmTrackCard');
+    var inReport = document.body.classList.contains('gm-view-report');
 
-    if (!s.baseline) {
+    // 今日卡只在报告页显示，问卷页不显示（避免问卷+得分卡并存）
+    if (!s.baseline || !inReport) {
       if (card) { card.style.display = 'none'; }
       return;
     }
