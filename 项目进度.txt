@@ -479,5 +479,30 @@ git push 命令被墙(时通时断), 用 GitHub API 推送成功:
   - 试用标识: 报告页显示"🎁 免费试用第X天, 还剩X天"
   - 到期钩子: 试用过期后付费墙弹窗加"邀请朋友+7天"文案
 
+【第二十五轮: 试用改服务端计时 + 登录绑定 (2026-12-06)】
+用户发现漏洞: 匿名用户试用计时存在本地(localStorage), 清缓存/换设备就重置,
+等于"无限白嫖", 服务端根本不知道用了几天。
+
+修复(方案A: 试用必须登录, 计时放服务端):
+1. api/subscription.js 加 action='start_trial':
+   - 登录用户完成问卷后调用, 设置 trial_ends_at = now + 3天
+   - 若 trial_ends_at 已存在(试用过/试用中)则不重复给(alreadyTrialed)
+   - 清缓存/换设备重登, 服务端仍记得试用状态, 无法重置
+2. gutmind-patch.js:
+   - 删除本地 TRIAL_KEY/trialStart/isLocalTrial/trialDaysLeft
+   - isPremium() 恢复只信服务端 PREMIUM_CACHED.premium
+   - 新增 startTrial(): 登录用户调 /api/subscription?action=start_trial
+   - renderReport 末尾 + gm:auth 事件 调用 startTrial()
+   - renderTrialBadge 改为基于服务端 trialEndsAt 显示剩余天数
+   - applyPaywall 区分状态:
+     * 未登录 -> 付费墙文案"Free 3-day trial, Sign in" + 登录按钮
+     * 已登录非premium -> "Your trial ended" + 邀请7天/付费
+   - updateAskCounter 试用判断改为 PREMIUM_CACHED.trialEndsAt
+
+流程:
+匿名做问卷 -> 看免费部分(评分+体质+观察), 方案区锁 -> "登录免费试用3天"
+登录(注册简单) -> 自动 start_trial 激活3天试用 -> 方案全解锁
+3天后 -> 服务端过期 -> 付费墙: 邀请朋友+7天 或 $9.9/月
+
  恢复进度的动作: 读本文件 + .env.local + git log
 =============================================================

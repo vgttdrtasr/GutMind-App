@@ -378,7 +378,6 @@
   }
 
   function handleAnalyze() {
-    trialStart(); // 完成问卷 = 开始 3 天免费试用
     var ans = window.__GM_ANSWERS || {};
     var payload = {
       gender: ans.gender || '',
@@ -717,14 +716,17 @@
     if (window.GutMindTrack && window.GutMindTrack.refresh) { window.GutMindTrack.refresh(); }
     redeemReferral();
     renderTrialBadge();
+    startTrial();
   }
 
   function renderTrialBadge() {
     var rs = $('resultSection');
     if (!rs) { return; }
     var existing = $('gmTrialBadge');
-    var isRealPremium = !!(PREMIUM_CACHED && PREMIUM_CACHED.premium);
-    if (!isLocalTrial() || isRealPremium) {
+    var sub = PREMIUM_CACHED;
+    // 只有"试用中"（premium 且 trialEndsAt 存在 且 status 不是 active）才显示
+    var isTrial = !!(sub && sub.premium && sub.trialEndsAt && sub.status !== 'active');
+    if (!isTrial) {
       if (existing) { existing.style.display = 'none'; }
       return;
     }
@@ -737,9 +739,9 @@
       else { rs.insertBefore(existing, rs.firstChild); }
     }
     existing.style.display = 'block';
-    var left = trialDaysLeft();
-    var day = TRIAL_DAYS - left + 1;
-    existing.innerHTML = '🎁 <strong>Free trial</strong> — day ' + day + ' of 3 · ' + left + ' day' + (left === 1 ? '' : 's') + ' left';
+    var endMs = new Date(sub.trialEndsAt).getTime();
+    var left = Math.max(0, Math.ceil((endMs - Date.now()) / (24 * 60 * 60 * 1000)));
+    existing.innerHTML = '🎁 <strong>Free trial</strong> — ' + left + ' day' + (left === 1 ? '' : 's') + ' left';
   }
 
   function scrollReport() {
@@ -811,33 +813,23 @@
     });
   }
 
-  var TRIAL_KEY = 'gutmind_trial_v1';
-  var TRIAL_DAYS = 3;
-
-  function trialStart() {
-    try {
-      var t = store.get(TRIAL_KEY, null);
-      if (!t || !t.startedAt) { store.set(TRIAL_KEY, { startedAt: Date.now() }); }
-    } catch (e) {}
-  }
-  function isLocalTrial() {
-    try {
-      var t = store.get(TRIAL_KEY, null);
-      if (!t || !t.startedAt) { return false; }
-      return (Date.now() - t.startedAt) < TRIAL_DAYS * 24 * 60 * 60 * 1000;
-    } catch (e) { return false; }
-  }
-  function trialDaysLeft() {
-    try {
-      var t = store.get(TRIAL_KEY, null);
-      if (!t || !t.startedAt) { return 0; }
-      var leftMs = TRIAL_DAYS * 24 * 60 * 60 * 1000 - (Date.now() - t.startedAt);
-      return Math.max(0, Math.ceil(leftMs / (24 * 60 * 60 * 1000)));
-    } catch (e) { return 0; }
+  function startTrial() {
+    var auth = window.GutMindAuth;
+    if (!auth || !auth.isLoggedIn || !auth.isLoggedIn()) { return; }
+    auth.getToken().then(function (t) {
+      if (!t) { return; }
+      fetch('/api/subscription', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + t },
+        body: JSON.stringify({ action: 'start_trial' })
+      }).then(function (r) { return r.json(); }).then(function () {
+        fetchSubscription().then(function () { applyPaywall(); renderTrialBadge(); });
+      }).catch(function () {});
+    });
   }
 
   function isPremium() {
-    return !!(PREMIUM_CACHED && PREMIUM_CACHED.premium) || isLocalTrial();
+    return !!(PREMIUM_CACHED && PREMIUM_CACHED.premium);
   }
 
   function applyPaywall() {
@@ -853,7 +845,27 @@
       return;
     }
     content.classList.add('gm-premium-locked');
+    var auth = window.GutMindAuth;
+    var loggedIn = !!(auth && auth.isLoggedIn && auth.isLoggedIn());
+    var pw = $('gmPaywallSection');
+    var pwTitle = pw ? qs('h3', pw) : null;
+    var pwSub = pw ? qs('p', pw) : null;
     var plans = $('gmPaywallPlans');
+    if (!loggedIn) {
+      // 未登录：引导登录免费试用 3 天
+      if (pwTitle) { pwTitle.textContent = 'Free 3-day trial'; }
+      if (pwSub) { pwSub.textContent = 'Sign in to unlock your full wellness plan for 3 days — free, no card needed.'; }
+      if (plans && !plans.hasAttribute('data-trial')) {
+        plans.setAttribute('data-trial', '1');
+        plans.innerHTML = '<button type="button" class="gm-plan" id="gmTrialSigninBtn" style="border-color:#003F3C;cursor:pointer;width:100%"><span class="gm-plan-price" style="font-size:17px">Sign in to start</span><span class="gm-plan-sub">3 days free · then $9.90/mo</span></button>';
+        var lb = $('gmTrialSigninBtn');
+        if (lb && auth && auth.open) { lb.addEventListener('click', function () { auth.open(); }); }
+      }
+      return;
+    }
+    // 已登录但非 premium（试用过期/未试用）
+    if (pwTitle) { pwTitle.textContent = 'Unlock your full wellness plan'; }
+    if (pwSub) { pwSub.textContent = 'Your trial ended. Upgrade to reveal your plan — or invite a friend for 7 more free days.'; }
     if (plans && !plans.children.length) {
       plans.innerHTML = planHTML();
     }
@@ -913,7 +925,8 @@
     var loggedIn = !!(auth && auth.isLoggedIn && auth.isLoggedIn());
     // 试用期 / 会员：无限提问，不显示剩余次数
     if (isPremium()) {
-      var label = isLocalTrial() ? 'Unlimited questions — Free trial' : 'Unlimited questions — Premium';
+      var isTrialNow = !!(PREMIUM_CACHED && PREMIUM_CACHED.trialEndsAt && PREMIUM_CACHED.status !== 'active');
+      var label = isTrialNow ? 'Unlimited questions — Free trial' : 'Unlimited questions — Premium';
       txt('askCounter', label);
       var b0 = $('askSend');
       if (b0) { b0.classList.remove('is-disabled'); }
@@ -1148,7 +1161,8 @@
 
     document.addEventListener('gm:auth', function () {
       fetchAskQuota();
-      fetchSubscription().then(function () { applyPaywall(); });
+      startTrial();
+      fetchSubscription().then(function () { applyPaywall(); renderTrialBadge(); });
     });
 
     window.addEventListener('popstate', function (e) {

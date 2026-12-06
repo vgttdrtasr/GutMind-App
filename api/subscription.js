@@ -55,6 +55,21 @@ module.exports = async function handler(req, res) {
     var action = body.action || 'activate';
     var paypalSubId = String(body.paypal_subscription_id || '').slice(0, 80);
     try {
+      if (action === 'start_trial') {
+        // 激活 3 天免费试用（服务端计时，清缓存/换设备都无法重置）
+        var { data: trialSub } = await db.from('subscription').select('*').eq('user_id', userId).maybeSingle();
+        if (trialSub && trialSub.trial_ends_at) {
+          // 已经试用过（或试用中），不重复给
+          return res.status(200).json({ configured: true, premium: toPremium(trialSub), status: trialSub.status, trialEndsAt: trialSub.trial_ends_at, alreadyTrialed: true });
+        }
+        var trialEnd = new Date(Date.now() + 3 * 24 * 60 * 60 * 1000).toISOString();
+        if (trialSub) {
+          await db.from('subscription').update({ trial_ends_at: trialEnd, status: 'trial' }).eq('user_id', userId);
+        } else {
+          await db.from('subscription').insert({ user_id: userId, plan: 'annual', status: 'trial', trial_ends_at: trialEnd });
+        }
+        return res.status(200).json({ configured: true, premium: true, status: 'trial', trialEndsAt: trialEnd });
+      }
       if (action === 'activate' && paypalSubId) {
         // 登记激活（webhook 未配置时的兜底；webhook 配置后由 webhook 权威更新）
         var { data: existing } = await db.from('subscription').select('id').eq('user_id', userId).maybeSingle();
