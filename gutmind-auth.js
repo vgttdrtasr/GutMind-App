@@ -61,11 +61,20 @@
     });
   }
 
+  var _refreshing = null; // 防并发刷新：Supabase refresh_token 是一次性的，并发刷新会导致登录态丢失
   function refresh(s) {
-    return gotrue('/token?grant_type=refresh_token', { method: 'POST', body: { refresh_token: s.refresh_token } })
+    if (_refreshing) { return _refreshing; }
+    _refreshing = gotrue('/token?grant_type=refresh_token', { method: 'POST', body: { refresh_token: s.refresh_token } })
       .then(function (d) {
-        return { access_token: d.access_token, refresh_token: d.refresh_token || s.refresh_token, user: d.user || s.user, at: Date.now() };
+        var ns = { access_token: d.access_token, refresh_token: d.refresh_token || s.refresh_token, user: d.user || s.user, at: Date.now() };
+        _refreshing = null;
+        return ns;
+      })
+      .catch(function (e) {
+        _refreshing = null;
+        throw e;
       });
+    return _refreshing;
   }
 
   function validateAndRestore() {
@@ -86,7 +95,7 @@
       .then(function (u) { session.user = u; saveSession(session); return session.access_token; })
       .catch(function () {
         if (!session.refresh_token) { saveSession(null); return null; }
-        return refresh(session).then(function (ns) { saveSession(ns); return ns.access_token; })
+        return refresh(session).then(function (ns) { session = ns; saveSession(ns); return ns.access_token; })
           .catch(function () { saveSession(null); return null; });
       });
   }
