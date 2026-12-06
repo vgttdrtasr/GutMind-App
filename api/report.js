@@ -68,6 +68,8 @@ var SYSTEM_PROMPT = [
   '  "acupoint": { "name": "one acupressure point with its meridian name", "how": "how to press it, for how long, and what sensation to expect." },',
   '  "diet": { "enjoy": "foods that gently support this pattern", "avoid": "foods to ease off for now" },',
   '  "closing": "One warm, reassuring closing sentence that leaves them feeling hopeful and capable.",',
+  '  "one_thing": "ONE tiny thing to do today, specific and under 5 minutes. Reference their answers. Example: after dinner tonight, walk ten slow minutes and breathe through your nose.",',
+  '  "signals_to_watch": "2-3 gentle things to notice over the coming days, phrased as you-might-notice. Never promise a result, never name a fixed day count. Example: you might notice you feel less heavy after meals.",',
   '  "score": { "overall": 78, "vitality": 82, "digestion": 70, "mood": 65 },',
   '  "score_notes": { "overall": "one human sentence", "vitality": "one human sentence", "digestion": "one human sentence", "mood": "one human sentence" }',
   '}',
@@ -240,6 +242,8 @@ function sanitizeReport(raw, body) {
     },
     closing: sanitizeText(raw.closing || raw.ending || ''),
     headline: sanitizeText(raw.headline || ''),
+    one_thing: sanitizeText(raw.one_thing || ''),
+    signals_to_watch: sanitizeText(raw.signals_to_watch || ''),
     score: scoreFrom(raw.score, body),
     score_notes: scoreNotesFrom(raw.score_notes, body)
   };
@@ -381,6 +385,8 @@ function fallbackReport(body) {
   base.acupoint = base.acupoint || { name: 'Neiguan (PC6)', how: 'On the inner wrist, three finger-widths from the crease. Press gently for a minute and notice the shoulders soften.' };
   base.diet = base.diet || { enjoy: 'Warm, cooked, simple meals and plenty of room-temperature water.', avoid: 'Very cold drinks and heavy, greasy food.' };
   base.closing = base.closing || 'Start small and notice what changes. That is how balance is built.';
+  base.one_thing = base.one_thing || 'Tonight, take ten slow minutes after dinner to walk and breathe through your nose.';
+  base.signals_to_watch = base.signals_to_watch || 'Notice whether you feel less heavy after meals, and whether your tongue coating looks lighter over the next several days.';
   base.score_notes = base.score_notes || {
     overall: 'A gentle, steady place to begin from today.',
     vitality: 'Energy is there to build on with small, consistent habits.',

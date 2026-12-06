@@ -404,6 +404,8 @@
       diet: { enjoy: 'Warm, cooked, simple meals.', avoid: 'Very cold drinks and heavy, greasy food.' },
       closing: 'Start small and notice what changes. That is how balance is built.',
       headline: 'Here is a gentle starting point to notice today.',
+      one_thing: 'Tonight, take ten slow minutes after dinner to walk and breathe through your nose.',
+      signals_to_watch: 'Notice whether you feel less heavy after meals, and whether your tongue coating looks lighter over the next several days.',
       score: { overall: 78, vitality: 80, digestion: 75, mood: 78 },
       score_notes: {
         overall: 'A calm, steady baseline to begin from.',
@@ -522,6 +524,8 @@
       dietAvoid: pick(r.diet, 'avoid', 'skip', 'reduce') || '',
       closing: r.closing || r.ending || '',
       headline: r.headline || '',
+      one_thing: r.one_thing || '',
+      signals_to_watch: r.signals_to_watch || '',
       score: r.score || null,
       score_notes: r.score_notes || null
     };
@@ -731,6 +735,8 @@
     renderScore(r.score);
     renderScoreNotes(r.score_notes);
     txt('visualText', r.observation);
+    txt('oneThing', r.one_thing);
+    txt('signalsToWatch', r.signals_to_watch);
     renderTongueInReport();
     txt('diagnosisTitle', r.pattern_name);
     txt('diagnosisText', r.summary || 'This is a starting point for self-observation, not a medical result.');
