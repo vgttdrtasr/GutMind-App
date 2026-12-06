@@ -147,7 +147,14 @@
     '.gm-tongue-svg svg{width:48px;height:64px;display:block}',
     '.gm-tongue-text{flex:1 1 auto;min-width:0}',
     '.gm-tongue-text b{color:#003F3C;font-size:13.5px;display:block;margin-bottom:3px}',
-    '.gm-tongue-text p{color:#6B7280;font-size:12.5px;line-height:1.5;margin:0}'
+    '.gm-tongue-text p{color:#6B7280;font-size:12.5px;line-height:1.5;margin:0}',
+    '.gm-feedback-bar{display:flex;align-items:center;justify-content:center;gap:14px;margin:26px 0 4px;padding:16px;background:#FFFCF8;border:1px solid #E9E5D9;border-radius:14px;flex-wrap:wrap}',
+    '.gm-feedback-q{font-size:14px;color:#003F3C;font-weight:600}',
+    '.gm-feedback-emojis{display:flex;gap:8px}',
+    '.gm-feedback-emojis button{font-size:24px;background:none;border:none;cursor:pointer;padding:4px 8px;border-radius:10px;transition:all .15s}',
+    '.gm-feedback-emojis button:hover{background:#F0EFEA;transform:scale(1.1)}',
+    '.gm-feedback-emojis button.gm-selected{background:#FFF3E0;border:1px solid #D4A373}',
+    '.gm-feedback-thanks{font-size:13.5px;color:#2E7D32;font-weight:600}'
   ].join('');
 
   function injectStyles() {
@@ -761,6 +768,7 @@
     redeemReferral();
     renderTrialBadge();
     startTrial();
+    buildFeedbackBar();
   }
 
   function renderTrialBadge() {
@@ -854,6 +862,42 @@
         .then(function (r) { return r.ok ? r.json() : null; })
         .then(function (d) { PREMIUM_CACHED = d; return d; })
         .catch(function () { PREMIUM_CACHED = null; return null; });
+    });
+  }
+
+  function buildFeedbackBar() {
+    var rs = $('resultSection');
+    if (!rs || $('gmFeedbackBar')) { return; }
+    var bar = document.createElement('div');
+    bar.id = 'gmFeedbackBar';
+    bar.className = 'gm-feedback-bar';
+    bar.innerHTML = '<span class="gm-feedback-q">Was this report helpful?</span>' +
+      '<div class="gm-feedback-emojis">' +
+        '<button type="button" data-rating="good" title="Helpful">🙂</button>' +
+        '<button type="button" data-rating="ok" title="Okay">😐</button>' +
+        '<button type="button" data-rating="bad" title="Not helpful">🙁</button>' +
+      '</div>';
+    rs.appendChild(bar);
+    var btns = bar.querySelectorAll('button[data-rating]');
+    Array.prototype.forEach.call(btns, function (b) {
+      b.addEventListener('click', function () {
+        var rating = b.getAttribute('data-rating');
+        Array.prototype.forEach.call(btns, function (x) { x.classList.remove('gm-selected'); });
+        b.classList.add('gm-selected');
+        submitFeedback(rating, bar);
+      });
+    });
+  }
+
+  function submitFeedback(rating, bar) {
+    fetch('/api/feedback', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ rating: rating })
+    }).then(function (r) { return r.json(); }).then(function () {
+      bar.innerHTML = '<span class="gm-feedback-thanks">Thanks! Your feedback helps us improve.</span>';
+    }).catch(function () {
+      bar.innerHTML = '<span class="gm-feedback-thanks">Thanks for the feedback!</span>';
     });
   }
 

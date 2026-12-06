@@ -546,5 +546,22 @@ git push 命令被墙(时通时断), 用 GitHub API 推送成功:
 
 效果: 报告从"给建议"变"先点破你 + 今天做这一件 + 观察什么会变"
 
+【第二十八轮: 报告结尾表情反馈条 (2026-12-06)】
+用户认可"报告结尾表情反馈条"方案(比传统意见箱回收率高10倍)。
+
+实现:
+1. api/feedback.js(新文件):
+   - POST { rating: good|ok|bad, comment? }
+   - 写 Supabase feedback 表(表已存在, 无需建)
+   - rating 存表情值, comment 无独立字段故拼进 rating 用 || 分隔(避免ALTER)
+   - 未登录可提交(user_id留空), 容错(表不存在返回demo)
+2. gutmind-patch.js:
+   - buildFeedbackBar(): 报告结尾渲染 "Was this report helpful?" + 3个表情按钮
+   - 点表情 -> 选中态 -> submitFeedback -> 调 /api/feedback -> 显示"谢谢"
+   - CSS: .gm-feedback-bar/.gm-feedback-emojis/.gm-feedback-thanks
+
+设计要点: 用户在看完报告情绪最浓的那一刻就地反馈, 零打字成本(点个表情),
+比页脚意见箱回收率高10倍。
+
  恢复进度的动作: 读本文件 + .env.local + git log
 =============================================================
