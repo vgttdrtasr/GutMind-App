@@ -293,8 +293,8 @@
     var opt = null;
     for (var i = 0; i < GM_TONGUE_OPTS.length; i++) { if (GM_TONGUE_OPTS[i].v === tongue) { opt = GM_TONGUE_OPTS[i]; } }
     if (!opt) { return; }
-    var vf = qs('.visual-findings');
-    if (!vf) { return; }
+    var vf = $('visualText');
+    if (!vf || !vf.parentNode) { return; }
     var existing = $('gmTongueReading');
     if (existing) { existing.parentNode.removeChild(existing); }
     var box = document.createElement('div');
@@ -302,7 +302,7 @@
     box.className = 'gm-tongue-reading';
     box.innerHTML = '<div class="gm-tongue-svg">' + tongueSVG(opt.base, opt.coat, opt.label) + '</div>' +
       '<div class="gm-tongue-text"><b>Your tongue: ' + opt.label + '</b><p>' + (GM_TONGUE_READING[tongue] || '') + '</p></div>';
-    vf.appendChild(box);
+    vf.parentNode.insertBefore(box, vf.nextSibling);
   }
 
   function buildQuiz() {
