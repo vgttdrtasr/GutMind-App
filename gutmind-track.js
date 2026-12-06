@@ -259,6 +259,7 @@
 
   /* ============ 8. 结算 ============ */
   function finishSnapshot() {
+    try { if (window.gmTrack) { window.gmTrack('check_in'); } } catch (e) {}
     var s = load();
     var score = computeScore(__answers);
     var today = todayKey();

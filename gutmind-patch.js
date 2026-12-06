@@ -769,6 +769,7 @@
     renderTrialBadge();
     startTrial();
     buildFeedbackBar();
+    try { if (window.gmTrack) { window.gmTrack('report_generated', { pattern: r.pattern_name || '' }); } } catch (e) {}
   }
 
   function renderTrialBadge() {
@@ -965,6 +966,7 @@
   }
 
   function startCheckout(plan) {
+    try { if (window.gmTrack) { window.gmTrack('begin_checkout', { plan: plan || 'annual' }); } } catch (e) {}
     var auth = window.GutMindAuth;
     if (auth && auth.isLoggedIn && auth.isLoggedIn()) {
       auth.getToken().then(function (t) {

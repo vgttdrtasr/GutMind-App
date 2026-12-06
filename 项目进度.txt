@@ -585,5 +585,22 @@ git push 命令被墙(时通时断), 用 GitHub API 推送成功:
   yellow_thick黄厚腻: 菊花枸杞/薄荷/金银花 + 绿豆/冬瓜/雪梨
   gray_black灰黑: 不给建议, 引导就医
 
+【第三十轮: 装 GA4 统计 (2026-12-06)】
+待办第3项"装统计工具"完成, 选 GA4(免费, 功能全)。
+
+实现:
+1. index.html <head> 埋 GA4 基础代码(gtag.js):
+   - 测量ID用占位符 G-XXXXXXXXXX(用户拿到真实ID后替换即生效)
+   - window.gmTrack(event, params) 辅助函数供 patch/track 调用
+2. 三个关键转化节点埋事件追踪(能看转化漏斗, 不只是访客数):
+   - gutmind-patch.js renderReport -> gmTrack('report_generated', {pattern})
+   - gutmind-patch.js startCheckout -> gmTrack('begin_checkout', {plan})
+   - gutmind-track.js finishSnapshot -> gmTrack('check_in')
+
+TODO(用户):
+- 去 analytics.google.com 创建账号 + 数据流, 拿到 G- 开头的测量ID
+- 把 index.html 里的 G-XXXXXXXXXX 替换成真实ID(2处: gtag src 和 config)
+- 替换后我重新推一次, 统计即生效
+
  恢复进度的动作: 读本文件 + .env.local + git log
 =============================================================
