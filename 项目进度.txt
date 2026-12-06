@@ -602,5 +602,24 @@ TODO(用户):
 - 把 index.html 里的 G-XXXXXXXXXX 替换成真实ID(2处: gtag src 和 config)
 - 替换后我重新推一次, 统计即生效
 
+【第三十一轮: 兜底报告也按舌象精准推荐 (2026-12-06)】
+用户反复说"草本茶/饮食区还是废话"。
+
+根因(关键发现):
+- 线上 /api/report 一直返回兜底报告(不是AI生成), 因为 DeepSeek key
+  没配进 Vercel 环境变量(本地 .env.local 有 key, 但 Vercel 部署不读本地文件)
+- 所以 AI prompt(第29轮)改得再好也没用, AI 根本没被调用
+- 兜底报告 fallbackReport 的 tea/diet 是写死的泛泛内容, 就是用户看到的废话
+
+修复:
+- fallbackReport 加 TONGUE_REMEDY 映射: 按 body.tongue 给精准茶饮+食物
+  (6个舌象各一套, 灰黑舌引导就医)
+- 这样就算 AI 连不上, 兜底内容也是精准的, 不再是"温热易消化"废话
+
+TODO(用户, 关键!):
+- 去 Vercel 后台 Settings→Environment Variables
+- 确认/添加 OPENAI_API_KEY = 本地 .env.local 里的 sk- 开头完整 key
+- 保存后 Redeploy, AI 报告才会真正生效(否则永远是兜底)
+
  恢复进度的动作: 读本文件 + .env.local + git log
 =============================================================

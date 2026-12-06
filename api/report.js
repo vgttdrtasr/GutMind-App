@@ -394,7 +394,29 @@ function fallbackReport(body) {
   var base = map[gut] || map.normal;
   base.headline = base.headline || 'Here is a gentle starting point to notice today.';
   base.acupoint = base.acupoint || { name: 'Neiguan (PC6)', how: 'On the inner wrist, three finger-widths from the crease. Press gently for a minute and notice the shoulders soften.' };
-  base.diet = base.diet || { enjoy: 'Warm, cooked, simple meals and plenty of room-temperature water.', avoid: 'Very cold drinks and heavy, greasy food.' };
+
+  // 舌象 → 精准茶饮 + 食补（兜底也按舌象给，不再泛泛而谈）
+  var tongue = String(body.tongue || '').toLowerCase();
+  var TONGUE_REMEDY = {
+    pink_thin: { tea: { name: 'Light Green or White Tea', why: 'A gentle everyday cup that keeps things simple and steady — your tongue already looks healthy and balanced.' }, diet: { enjoy: 'Balanced meals with plenty of vegetables — nothing specific is needed right now.', avoid: 'Nothing in particular to avoid; keep steady.' } },
+    pale_swollen: { tea: { name: 'Aged Tangerine Peel & Ginger Tea', why: 'Warm and aromatic, it may help your digestion feel less heavy and sluggish.' }, diet: { enjoy: 'Chinese yam and millet porridge, pumpkin, sweet potato — grounding, warming foods.', avoid: 'Very cold drinks and raw, icy foods.' } },
+    red_no_coat: { tea: { name: 'Ophiopogon & Lily Bulb Tea', why: 'A softly moistening cup that may help that dry, overheated feeling settle.' }, diet: { enjoy: 'Snow fungus and lotus seed soup, pears — moistening and cooling.', avoid: 'Spicy, fried, and very drying foods.' } },
+    white_thick_dry: { tea: { name: 'Aged Tangerine Peel & Ginger Tea', why: 'Warming and drying, it may help clear that thick, heavy coated feeling.' }, diet: { enjoy: 'Chinese yam and millet porridge, white hyacinth bean — easy-to-digest warmth.', avoid: 'Cold, raw, and heavy greasy foods.' } },
+    yellow_thick: { tea: { name: 'Chrysanthemum & Goji Tea', why: 'A light, clearing cup that may help you feel cooler and less heavy.' }, diet: { enjoy: 'Mung bean soup, winter melon, pear — cooling, easy foods.', avoid: 'Rich, greasy, and very sweet foods.' } },
+    gray_black: { tea: null, diet: null }
+  };
+  var remedy = TONGUE_REMEDY[tongue] || null;
+  if (remedy && remedy.tea && remedy.diet) {
+    base.tea = base.tea || remedy.tea;
+    base.diet = base.diet || remedy.diet;
+  } else if (tongue === 'gray_black') {
+    // 灰黑舌：不给食补，引导就医
+    base.tea = { name: '', why: '' };
+    base.diet = { enjoy: '', avoid: '' };
+    base.observation = base.observation || 'Your tongue coating looks like it is worth getting checked. Please speak with a healthcare professional soon.';
+  } else {
+    base.diet = base.diet || { enjoy: 'Warm, cooked, simple meals and plenty of room-temperature water.', avoid: 'Very cold drinks and heavy, greasy food.' };
+  }
   base.closing = base.closing || 'Start small and notice what changes. That is how balance is built.';
   base.one_thing = base.one_thing || 'Tonight, take ten slow minutes after dinner to walk and breathe through your nose.';
   base.signals_to_watch = base.signals_to_watch || 'Notice whether you feel less heavy after meals, and whether your tongue coating looks lighter over the next several days.';
