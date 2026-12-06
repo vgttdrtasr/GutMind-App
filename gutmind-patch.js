@@ -141,7 +141,13 @@
     '.photo-hint{display:block;margin-top:10px;font-size:11.5px;color:#9CA3AF;line-height:1.5}',
     '.gm-back-top{display:inline-block;margin:0 0 18px;padding:10px 20px;background:#FFFCF8;color:#003F3C;border:1px solid #E9E5D9;border-radius:22px;font-size:13.5px;font-weight:600;cursor:pointer;transition:all .2s}',
     '.gm-back-top:hover{border-color:#003F3C;background:#003F3C;color:#fff}',
-    '.gm-trial-badge{background:#FFF8E1;border:1px solid #F5D5A8;border-radius:12px;padding:10px 16px;font-size:13px;color:#B45309;text-align:center;margin-bottom:16px}'
+    '.gm-trial-badge{background:#FFF8E1;border:1px solid #F5D5A8;border-radius:12px;padding:10px 16px;font-size:13px;color:#B45309;text-align:center;margin-bottom:16px}',
+    '.gm-tongue-reading{display:flex;align-items:center;gap:14px;margin-top:14px;padding:14px;background:#FFFCF8;border:1px solid #E9E5D9;border-radius:12px}',
+    '.gm-tongue-svg{flex:0 0 auto;width:48px;height:64px}',
+    '.gm-tongue-svg svg{width:48px;height:64px;display:block}',
+    '.gm-tongue-text{flex:1 1 auto;min-width:0}',
+    '.gm-tongue-text b{color:#003F3C;font-size:13.5px;display:block;margin-bottom:3px}',
+    '.gm-tongue-text p{color:#6B7280;font-size:12.5px;line-height:1.5;margin:0}'
   ].join('');
 
   function injectStyles() {
@@ -191,6 +197,15 @@
     { v: 'yellow_thick', label: 'Yellow, thick & greasy coat', base: '#e8c8a8', coat: '#e0c066' },
     { v: 'gray_black', label: 'Gray or black coat', base: '#c9bfb5', coat: '#6e6a66' }
   ];
+
+  var GM_TONGUE_READING = {
+    pink_thin: 'A healthy balance — pale pink with a thin white coat is the classic sign of steady Qi and digestion.',
+    pale_swollen: 'Pale and puffy with teeth marks often points to a Spleen that needs a little support — warm, cooked food and regular meals help.',
+    red_no_coat: 'Red with little coating suggests inner heat and dryness — hydrate well and ease off spicy or fried food.',
+    white_thick_dry: 'A thick, dry white coat can signal cold-dampness or sluggish digestion — warm fluids and light movement help.',
+    yellow_thick: 'A yellow, greasy coat is a classic sign of damp-heat — cut back on rich, greasy food and alcohol.',
+    gray_black: 'A gray or black coat is worth taking seriously — please check in with a healthcare professional.'
+  };
 
   var GM_QUIZ_QUESTIONS = [
     { key: 'gender', q: 'First — a little about you', sub: 'This helps GutMind personalize your report.', opts: [
@@ -266,6 +281,28 @@
   function tongueSVG(base, coat, label) {
     var c = coat ? '<ellipse cx="30" cy="44" rx="18" ry="26" fill="' + coat + '" opacity="0.6"/>' : '';
     return '<svg viewBox="0 0 60 80" role="img" aria-label="' + label + '"><path d="M30 6 Q46 6 50 24 Q53 42 47 58 Q43 72 30 72 Q17 72 13 58 Q7 42 10 24 Q14 6 30 6 Z" fill="' + base + '"/>' + c + '</svg>';
+  }
+
+  function renderTongueInReport() {
+    var tongue = '';
+    try { if (window.__GM_ANSWERS && window.__GM_ANSWERS.tongue) { tongue = window.__GM_ANSWERS.tongue; } } catch (e) {}
+    if (!tongue) {
+      try { var tk = JSON.parse(localStorage.getItem('gutmind_track_v1') || 'null'); if (tk && tk.baseline && tk.baseline.tongue) { tongue = tk.baseline.tongue; } } catch (e) {}
+    }
+    if (!tongue) { return; }
+    var opt = null;
+    for (var i = 0; i < GM_TONGUE_OPTS.length; i++) { if (GM_TONGUE_OPTS[i].v === tongue) { opt = GM_TONGUE_OPTS[i]; } }
+    if (!opt) { return; }
+    var vf = qs('.visual-findings');
+    if (!vf) { return; }
+    var existing = $('gmTongueReading');
+    if (existing) { existing.parentNode.removeChild(existing); }
+    var box = document.createElement('div');
+    box.id = 'gmTongueReading';
+    box.className = 'gm-tongue-reading';
+    box.innerHTML = '<div class="gm-tongue-svg">' + tongueSVG(opt.base, opt.coat, opt.label) + '</div>' +
+      '<div class="gm-tongue-text"><b>Your tongue: ' + opt.label + '</b><p>' + (GM_TONGUE_READING[tongue] || '') + '</p></div>';
+    vf.appendChild(box);
   }
 
   function buildQuiz() {
@@ -694,6 +731,7 @@
     renderScore(r.score);
     renderScoreNotes(r.score_notes);
     txt('visualText', r.observation);
+    renderTongueInReport();
     txt('diagnosisTitle', r.pattern_name);
     txt('diagnosisText', r.summary || 'This is a starting point for self-observation, not a medical result.');
     txt('diagnosisLogic', r.tcm_logic);

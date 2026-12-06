@@ -124,6 +124,16 @@
     '.gm-track-score{font-size:52px;font-weight:800;color:#003F3C;line-height:1}',
     '.gm-track-fb{font-size:13.5px;color:#6B7280;line-height:1.55;margin:12px auto 4px;max-width:300px}',
     '.gm-track-done-btn{margin-top:16px;background:#003F3C;color:#fff;border:none;border-radius:22px;padding:12px 26px;font-size:14px;font-weight:700;cursor:pointer;font-family:inherit}',
+    '.gm-track-tongue-box{display:flex;align-items:center;gap:12px;margin:14px auto 0;max-width:320px;padding:12px 14px;background:#FFFCF8;border:1px solid #E9E5D9;border-radius:12px;text-align:left}',
+    '.gm-track-tongue-box svg{width:40px;height:52px;flex:0 0 auto}',
+    '.gm-track-tongue-info{flex:1 1 auto;min-width:0}',
+    '.gm-track-tongue-info b{color:#003F3C;font-size:13px;display:block;margin-bottom:2px}',
+    '.gm-track-tongue-info p{color:#6B7280;font-size:12px;line-height:1.4;margin:0}',
+    '.gm-track-timeline{margin:14px auto 0;max-width:320px;text-align:center}',
+    '.gm-tl-row{display:flex;gap:6px;justify-content:center;align-items:flex-end;margin-top:6px}',
+    '.gm-tl-item{display:flex;flex-direction:column;align-items:center;gap:3px}',
+    '.gm-tl-item svg{width:28px;height:38px}',
+    '.gm-tl-item span{font-size:10px;color:#9CA3AF}',
     '.gm-welcome-back{display:flex;align-items:center;justify-content:space-between;gap:12px;background:#FFFCF8;border:1.5px solid #D4A373;border-radius:14px;padding:14px 16px;margin-bottom:18px;font-size:14px;color:#003F3C}',
     '.gm-welcome-btn{flex:0 0 auto;background:#003F3C;color:#fff;border:none;border-radius:20px;padding:9px 16px;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit;white-space:nowrap}',
     '.gm-welcome-btn:hover{background:#005a56}',
@@ -290,10 +300,34 @@
     var periodNote = '';
     if (__answers.period === 'yes') { periodNote = '<p style="font-size:12px;color:#B45309;margin:4px auto 0;max-width:300px">🌸 Period day noted — energy & mood dips are normal and won’t count against your trend.</p>'; }
 
+    // 舌象：当天舌象图 + 对比
+    var tongueOpt = null;
+    for (var ti = 0; ti < TONGUE_OPTS.length; ti++) { if (TONGUE_OPTS[ti].v === score.tongue) { tongueOpt = TONGUE_OPTS[ti]; } }
+    var tongueHtml = '';
+    if (tongueOpt) {
+      var tongueNote = '';
+      if (tongueDelta >= 2) { tongueNote = 'Tongue coating lighter than before — a good sign.'; }
+      else if (tongueDelta <= -1) { tongueNote = 'Tongue coating a bit heavier than before — worth watching.'; }
+      else { tongueNote = 'Tongue looks steady — keep it up.'; }
+      tongueHtml = '<div class="gm-track-tongue-box">' + tongueSVG(tongueOpt.base, tongueOpt.coat, tongueOpt.label) + '<div class="gm-track-tongue-info"><b>' + tongueOpt.label + '</b><p>' + tongueNote + '</p></div></div>';
+    }
+
+    // 趋势 + 舌象时间线（付费/试用）
     var trendHtml = '';
     if (window.gmIsPremium && window.gmIsPremium()) {
       var svg = trendSVG();
-      if (svg) { trendHtml = '<div class="gm-track-trend-box"><p class="gm-track-trend-title">Your trend</p>' + svg + '</div>'; }
+      if (svg) { trendHtml += '<div class="gm-track-trend-box"><p class="gm-track-trend-title">Your trend</p>' + svg + '</div>'; }
+      var s = load();
+      var checks = s.checks || [];
+      if (checks.length >= 2) {
+        var items = '';
+        checks.forEach(function (c) {
+          var o = null;
+          for (var i = 0; i < TONGUE_OPTS.length; i++) { if (TONGUE_OPTS[i].v === c.tongue) { o = TONGUE_OPTS[i]; } }
+          if (o) { items += '<div class="gm-tl-item">' + tongueSVG(o.base, o.coat, o.label) + '<span>' + (c.date || '').slice(5) + '</span></div>'; }
+        });
+        trendHtml += '<div class="gm-track-timeline"><p class="gm-track-trend-title">Your tongue timeline</p><div class="gm-tl-row">' + items + '</div></div>';
+      }
     } else {
       trendHtml = '<button type="button" class="gm-track-upgrade" id="gmTrackUpgrade">🔒 Unlock your full trend & tongue timeline</button>';
     }
@@ -307,6 +341,7 @@
         '<span class="gm-track-delta ' + aD.cls + '">' + aD.sym + ' Digestion</span>' +
         '<span class="gm-track-delta ' + aM.cls + '">' + aM.sym + ' Mood</span>' +
       '</div>' +
+      tongueHtml +
       '<p class="gm-track-fb">' + fb + '</p>' +
       periodNote +
       '<p class="gm-track-streak" style="text-align:center">🔥 ' + streak(load()) + '-day streak</p>' +
