@@ -768,6 +768,12 @@
     txt('dietEnjoy', r.dietEnjoy);
     txt('dietAvoid', r.dietAvoid);
     txt('gmClosing', r.closing);
+    var _nc = $('gmNextCheck');
+    if (_nc) {
+      var _d = new Date(); _d.setDate(_d.getDate() + 7);
+      var _m = ['January','February','March','April','May','June','July','August','September','October','November','December'][_d.getMonth()];
+      _nc.textContent = 'Come back around ' + _m + ' ' + _d.getDate() + ' and answer again — you will see whether your tongue and digestion have shifted. That change over time is the whole point.';
+    }
     ensureShareButton();
     applyPaywall();
     updateAskCounter();

@@ -150,6 +150,11 @@
         .highlight { color: var(--accent-gold); font-weight: bold; }
         .gm-one-thing { font-size: 16px; color: #003F3C; font-weight: 600; line-height: 1.7; }
         .gm-signals { font-size: 14.5px; color: #374151; line-height: 1.8; }
+        .gm-next-check { font-size: 14px; color: #15803D; background: #F0FDF4; border: 1px solid #BBF7D0; border-radius: 10px; padding: 12px 16px; margin-top: 14px; line-height: 1.6; }
+        .gm-privacy-note { font-size: 12px; color: #9CA3AF; margin-top: 10px; line-height: 1.6; }
+        .gm-redflags { background: #FFF6F5; border: 1px solid #F3C6C1; border-left: 4px solid #B42318; border-radius: 10px; padding: 16px 18px; margin: 18px 0; }
+        .gm-redflags .gm-redflags-title { font-size: 13px; font-weight: 700; color: #B42318; margin-bottom: 8px; }
+        .gm-redflags p { font-size: 13.5px; color: #4B5563; line-height: 1.7; margin: 0; }
         /* 付费墙区 */
         .paywall-section {
             position: relative; margin-top: 30px; padding: 30px; border: 1px solid var(--accent-gold); border-radius: 12px;
@@ -343,6 +348,7 @@
             <div class="gm-section">
                 <h3 class="gm-section-title"><span class="gm-section-icon">🪞</span>What Your Face &amp; Tongue Reveal</h3>
                 <p id="visualText"></p>
+                <p class="gm-privacy-note">Privacy: your answers are used only to build this report — never saved or shared. We ask you to pick a tongue image, never to upload a photo.</p>
             </div>
             <div class="paywall-section" id="gmPaywallSection">
                 <div class="gm-lock" style="font-size:30px;margin-bottom:8px">🔒</div>
@@ -381,6 +387,12 @@
                 </div>
             </div>
             <div class="gm-closing" id="gmClosing"></div>
+            <div class="gm-next-check" id="gmNextCheck"></div>
+            </div>
+
+            <div class="gm-redflags">
+                <div class="gm-redflags-title">When to check with a doctor</div>
+                <p>GutMind is wellness guidance, not medical care. See a doctor if you notice blood in your stool or vomit, a fever that won't settle, sudden severe pain, unexplained weight loss, or anything that keeps getting worse. If it feels urgent, don't wait.</p>
             </div>
 
             <div class="lead-gen-box">
