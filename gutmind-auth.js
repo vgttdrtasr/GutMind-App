@@ -208,15 +208,19 @@
     var btn = document.getElementById('gmAuthSubmit');
     if (btn) { btn.disabled = true; btn.textContent = MODE === 'in' ? 'Signing in...' : 'Creating account...'; }
     var p = MODE === 'in' ? signIn(email, pass) : signUp(email, pass);
-    p.then(function () {
+    p.then(function (result) {
       closeModal();
       setMode('in');
-      toast(MODE === 'in' ? 'Signed in. Your streak is now saved to the cloud.' : 'Account created - you are signed in.');
+      if (result && result.needsConfirm) {
+        toast('Account created! Check your inbox (and spam folder) to confirm your email, then sign in.');
+      } else {
+        toast('Signed in. Your streak is now saved to the cloud.');
+      }
       if (emailEl) { emailEl.value = ''; }
       if (passEl) { passEl.value = ''; }
     }).catch(function (e) {
       var msg = e && e.message ? e.message : 'Something went wrong.';
-      if (e && e.code === 'exists') {
+      if (/already registered|already exists|already been registered|user_already_exists/i.test(msg)) {
         setErr('This email is already registered. Sign in instead.');
         setMode('in');
       } else if (/not confirmed|confirm your email|email not confirmed/i.test(msg)) {
@@ -230,22 +234,17 @@
   }
 
   function signUp(email, pass) {
-    // 走服务端注册(用 service role 自动确认邮箱)，成功后直接登录拿 session
-    return fetch('/api/auth-signup', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ email: email, password: pass })
-    }).then(function (r) {
-      return r.json().then(function (d) { return { ok: r.ok, d: d }; });
-    }).then(function (res) {
-      if (res.ok && res.d && res.d.ok) {
-        return signIn(email, pass);
-      }
-      var msg = (res.d && res.d.error) || 'Signup failed. Please try again.';
-      var e = new Error(msg);
-      if (res.d && res.d.code === 'exists') { e.code = 'exists'; }
-      throw e;
-    });
+    // 标准注册流程：Supabase 发确认邮件，用户点邮件里的链接确认后才能登录（堵住假邮箱）
+    return gotrue('/signup', { method: 'POST', body: { email: email, password: pass } })
+      .then(function (d) {
+        // 若后台 "Confirm email" 开关关闭，会直接返回 session（自动登录，无验证）
+        if (d && d.session && d.session.access_token) {
+          saveSession({ access_token: d.session.access_token, refresh_token: d.session.refresh_token, user: d.session.user || d.user, at: Date.now() });
+          return { signedIn: true };
+        }
+        // 否则需去邮箱点确认链接
+        return { needsConfirm: true };
+      });
   }
   function signIn(email, pass) {
     return gotrue('/token?grant_type=password', { method: 'POST', body: { email: email, password: pass } })

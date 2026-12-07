@@ -966,7 +966,6 @@
   function applyPaywall() {
     var content = $('gmPremiumContent');
     if (!content) { return; }
-    if (content.classList.contains('gm-unlocked')) { return; }
     // 服务端是权威：只有服务端确认 premium 才解锁
     if (isPremium()) {
       content.classList.remove('gm-premium-locked');
@@ -975,10 +974,12 @@
       if (pw0) { pw0.style.display = 'none'; }
       return;
     }
+    content.classList.remove('gm-unlocked');
     content.classList.add('gm-premium-locked');
     var auth = window.GutMindAuth;
     var loggedIn = !!(auth && auth.isLoggedIn && auth.isLoggedIn());
     var pw = $('gmPaywallSection');
+    if (pw) { pw.style.display = ''; }
     var pwTitle = pw ? qs('h3', pw) : null;
     var pwSub = pw ? qs('p', pw) : null;
     var plans = $('gmPaywallPlans');
@@ -986,18 +987,17 @@
       // 未登录：引导登录免费试用 3 天
       if (pwTitle) { pwTitle.textContent = 'Free 3-day trial'; }
       if (pwSub) { pwSub.textContent = 'Sign in to unlock your full wellness plan for 3 days — free, no card needed.'; }
-      if (plans && !plans.hasAttribute('data-trial')) {
-        plans.setAttribute('data-trial', '1');
-        plans.innerHTML = '<button type="button" class="gm-plan" id="gmTrialSigninBtn" style="border-color:#003F3C;cursor:pointer;width:100%"><span class="gm-plan-price" style="font-size:17px">Sign in to start</span><span class="gm-plan-sub">3 days free · then $9.90/mo</span></button>';
+      if (plans) {
+        plans.innerHTML = '<button type="button" class="gm-trial-signin" id="gmTrialSigninBtn" style="position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;padding:14px 16px;border-radius:12px;cursor:pointer;font-family:inherit;background:#fff;color:#003F3C;border:1.5px solid #D4A373;width:100%;box-sizing:border-box"><span class="gm-plan-price" style="font-size:17px">Sign in to start</span><span class="gm-plan-sub">3 days free · then $9.90/mo</span></button>';
         var lb = $('gmTrialSigninBtn');
-        if (lb && auth && auth.open) { lb.addEventListener('click', function () { auth.open(); }); }
+        if (lb && auth && auth.open) { lb.addEventListener('click', function (e) { if (e) { e.preventDefault(); e.stopPropagation(); } auth.open(); }); }
       }
       return;
     }
     // 已登录但非 premium（试用过期/未试用）
     if (pwTitle) { pwTitle.textContent = 'Unlock your full wellness plan'; }
     if (pwSub) { pwSub.textContent = 'Your trial ended. Upgrade to reveal your plan — or invite a friend for 7 more free days.'; }
-    if (plans && !plans.children.length) {
+    if (plans) {
       plans.innerHTML = planHTML();
     }
   }
@@ -1276,7 +1276,11 @@
     document.addEventListener('click', function (e) {
       var t = e.target;
       while (t && t !== document) {
-        if (t.classList && t.classList.contains('gm-plan')) { startCheckout(t.getAttribute('data-plan')); return; }
+        if (t.classList && t.classList.contains('gm-plan')) {
+          var _plan = t.getAttribute('data-plan');
+          if (_plan) { startCheckout(_plan); }
+          return;
+        }
         t = t.parentNode;
       }
     });
