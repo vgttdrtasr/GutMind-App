@@ -7,9 +7,9 @@
 'use strict';
 var supabase = require('../lib/supabase.js');
 
-var OPENAI_URL = process.env.OPENAI_BASE_URL || 'https://api.deepseek.com/v1/chat/completions';
-var MODEL = process.env.OPENAI_MODEL || 'deepseek-chat';
-var API_KEY = process.env.OPENAI_API_KEY;
+var OPENAI_URL = (process.env.OPENAI_BASE_URL || 'https://api.deepseek.com/v1/chat/completions').replace(/\s+/g, '');
+var MODEL = (process.env.OPENAI_MODEL || 'deepseek-chat').trim();
+var API_KEY = (process.env.OPENAI_API_KEY || '').replace(/\s+/g, '');
 var LIMIT = 2;
 var PREMIUM_LIMIT = 50;
 

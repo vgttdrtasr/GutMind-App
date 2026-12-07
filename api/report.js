@@ -7,9 +7,9 @@
  */
 'use strict';
 
-var OPENAI_URL = (process.env.OPENAI_BASE_URL || 'https://api.deepseek.com/v1/chat/completions').trim();
+var OPENAI_URL = (process.env.OPENAI_BASE_URL || 'https://api.deepseek.com/v1/chat/completions').replace(/\s+/g, '');
 var MODEL = (process.env.OPENAI_MODEL || 'deepseek-chat').trim();
-var API_KEY = (process.env.OPENAI_API_KEY || '').trim();
+var API_KEY = (process.env.OPENAI_API_KEY || '').replace(/\s+/g, '');
 
 /* ---------- 1. 强制合规的词表 ---------- */
 var BANNED = ['diagnose', 'diagnosis', 'cure', 'treat', 'treatment', 'disease', 'illness', 'patient', 'prescription'];
