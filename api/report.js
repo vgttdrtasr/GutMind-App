@@ -76,6 +76,7 @@ var SYSTEM_PROMPT = [
   'The tongue they picked tells you the DIRECTION (clear heat / warm / settle dampness / moisten). Then choose the specific tea and food by folding in their OTHER answers, and say why in one line.',
   'Same tongue, different person, different pick: yellow coat + poor sleep -> a cooling tea with a calming note; yellow coat + heavy bloating -> a cooling tea that also aids digestion. Always choose from the matching pool below, pick the 1-2 items that fit their full picture, and never repeat the same fixed combo twice.',
   'For the tea "why" and diet, write in soft feel-based language only — "may help you feel lighter / cooler / more settled" — never claim a cure, never use words like treat, cure, detox, heal.',
+  'IF the user message contains "TODAY\'S ASSIGNED PICKS", you MUST use exactly those tea/food/acupoint/movement choices — do not substitute or invent your own. Wrap them in warm, personalised language instead.',
   'TONGUE POOLS:',
   '  pink_thin (healthy): tea = plain warm water or a light everyday green/white tea; diet = balanced meals, nothing specific needed. Tell them they are in good shape and just keep steady.',
   '  pale_swollen (puffy, teeth marks = damp/sluggish): tea pool = [aged tangerine peel & ginger tea, astragalus & red date tea, poria & coix seed tea]; food pool = [chinese yam & millet porridge, pumpkin, sweet potato, barley].',
@@ -186,6 +187,49 @@ var HOTCOLD_MAP = {
   normal: 'comfortable, neither cold nor hot'
 };
 
+/* ---- 代码层真随机：LLM 不会真随机，总是选最典型的，导致"每次都一样"。这里从候选池抽，强制指定。 ---- */
+var REMEDY_POOLS = {
+  pink_thin: {
+    teas: ['plain warm water', 'a light green tea', 'a light white tea'],
+    foods: ['balanced meals with vegetables', 'seasonal fruit', 'nothing specific needed'],
+    points: ['no point needed today, keep it simple'],
+    moves: ['keep your usual routine']
+  },
+  pale_swollen: {
+    teas: ['aged tangerine peel & ginger tea', 'astragalus & red date tea', 'poria & coix seed tea', 'warm ginger tea'],
+    foods: ['chinese yam & millet porridge', 'pumpkin soup', 'sweet potato', 'barley congee'],
+    points: ['Stomach 36 (Zusanli)', 'Spleen 6 (Sanyinjiao)', 'Ren 12 (Zhongwan)'],
+    moves: ['a gentle 10-minute walk after meals', 'a slow clockwise belly massage', 'a warm foot soak before bed']
+  },
+  red_no_coat: {
+    teas: ['ophiopogon & lily bulb tea', 'chrysanthemum & goji tea', 'mulberry & black sesame drink'],
+    foods: ['snow fungus & lotus seed soup', 'pear', 'soft tofu', 'black sesame'],
+    points: ['Kidney 3 (Taixi)', 'Heart 7 (Shenmen)', 'Spleen 6 (Sanyinjiao)'],
+    moves: ['slow evening breathing with long exhales', 'a gentle cool-down walk', 'slow neck and shoulder rolls']
+  },
+  white_thick_dry: {
+    teas: ['aged tangerine peel & ginger tea', 'poria & coix seed tea', 'cinnamon & cardamom tea'],
+    foods: ['chinese yam & millet porridge', 'white hyacinth bean', 'winter squash'],
+    points: ['Stomach 36 (Zusanli)', 'Ren 12 (Zhongwan)', 'Stomach 40 (Fenglong)'],
+    moves: ['a brisk 10-minute walk to warm up', 'gentle torso twists', 'a warm foot soak']
+  },
+  yellow_thick: {
+    teas: ['chrysanthemum & goji tea', 'peppermint tea', 'honeysuckle tea', 'dandelion tea'],
+    foods: ['mung bean soup', 'winter melon', 'pear', 'bitter melon'],
+    points: ['Liver 3 (Taichong)', 'Gallbladder 34 (Yanglingquan)', 'Stomach 44 (Neiting)'],
+    moves: ['a cooling walk, not a hard workout', 'slow stretching to release tension', 'belly breathing with long exhales']
+  },
+  gray_black: null
+};
+
+function pickPool(body) {
+  var tongue = String(body.tongue || '').toLowerCase();
+  var pool = REMEDY_POOLS[tongue];
+  if (!pool) { return null; }
+  function r(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+  return { tea: r(pool.teas), food: r(pool.foods), point: r(pool.points), move: r(pool.moves) };
+}
+
 function buildUserMessage(body) {
   var lines = [];
   var gender = String(body.gender || '').toLowerCase();
@@ -204,6 +248,14 @@ function buildUserMessage(body) {
   }
   if (gender === 'male') {
     lines.push('Lower back / knees: ' + (BACK_MAP[String(body.lower_back || '').toLowerCase()] || 'not reported'));
+  }
+  var rx = pickPool(body);
+  if (rx) {
+    lines.push("TODAY'S ASSIGNED PICKS — use these exact ones, do not substitute or invent:");
+    lines.push('- herbal tea: ' + rx.tea);
+    lines.push('- food to enjoy: ' + rx.food);
+    lines.push('- acupressure point: ' + rx.point);
+    lines.push('- movement: ' + rx.move);
   }
   lines.push('');
   lines.push('Write the JSON now.');
