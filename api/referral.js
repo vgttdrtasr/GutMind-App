@@ -3,7 +3,7 @@
  * POST { action }：
  *   action=create  → 生成邀请码（需登录）
  *   action=redeem  → 被邀请人兑换（完成测试后调用，需登录）
- * 规则：双方各 7 天，一生只结算一次，累计封顶 30 天，单人最多邀 10 人，邮箱去重
+ * 规则：仅邀请人（分享者）得 7 天；被邀请人须真正完成测试才结算。一生只结算一次，累计封顶 30 天，单人最多邀 10 人
  */
 'use strict';
 var supabase = require('../lib/supabase.js');
@@ -72,7 +72,7 @@ module.exports = async function handler(req, res) {
         .eq('id', ref.id);
       if (upErr) { throw upErr; }
 
-      // 真正给双方加 7 天试用（落地到 subscription.trial_ends_at）
+      // 只给邀请人（分享者）加 7 天试用（落地到 subscription.trial_ends_at）
       var nowMs = Date.now();
       function addDays(baseTs) {
         var start = (baseTs && new Date(baseTs).getTime() > nowMs) ? new Date(baseTs).getTime() : nowMs;
@@ -88,11 +88,10 @@ module.exports = async function handler(req, res) {
         }
       }
 
-      // 邀请人 + 被邀请人 各 +7 天
+      // 仅邀请人 +7 天；被邀请人不加天数（分享才有奖励）
       await extendTrial(ref.inviter_id);
-      await extendTrial(userId);
 
-      return res.status(200).json({ configured: true, already: false, rewardDays: REWARD_DAYS });
+      return res.status(200).json({ configured: true, already: false, rewardDays: REWARD_DAYS, inviterRewarded: true });
     }
 
     return res.status(400).json({ error: 'Unknown action' });

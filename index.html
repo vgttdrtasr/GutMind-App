@@ -406,7 +406,7 @@
             <!-- 裂变分享区 -->
             <div class="referral-box">
                 <h4 style="color: var(--success-green); font-size: 16px; margin-bottom: 5px;">🎁 Share GutMind with a Friend</h4>
-                <p style="font-size: 13px; color: #15803D; margin-bottom: 10px;">Invite a friend — <strong>you both get 7 free days</strong> when they finish their first check.</p>
+                <p style="font-size: 13px; color: #15803D; margin-bottom: 10px;">Invite a friend — <strong>you get 7 free days</strong> when they finish their first check.</p>
                 <button class="share-btn" onclick="copyInviteLink()">🔗 Copy Invite Link</button>
             </div>
             <div class="footer-links">
@@ -587,7 +587,7 @@
                     body: JSON.stringify({ action: 'create' })
                 }).then(function (r) { return r.json(); }).then(function (d) {
                     var url = d && d.link ? d.link : 'https://www.getgutmind.com/';
-                    var done = function () { toast('Invite link copied! You both get 7 free days when they finish.'); };
+                    var done = function () { toast('Invite link copied! You get 7 free days once they finish their first check.'); };
                     if (navigator.clipboard && navigator.clipboard.writeText) {
                         navigator.clipboard.writeText(url).then(done).catch(function () { fallbackCopy(url, done); });
                     } else { fallbackCopy(url, done); }

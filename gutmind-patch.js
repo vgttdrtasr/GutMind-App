@@ -1293,6 +1293,11 @@
       fetchAskQuota();
       startTrial();
       fetchSubscription().then(function () { applyPaywall(); renderTrialBadge(); });
+      // 邀请：未登录时点进来的邀请码先存着，登录后若已完成测试再补结算
+      try {
+        var _rs = store.get('gutmind_last_report');
+        if (_rs && _rs.report) { redeemReferral(); }
+      } catch (e) {}
     });
 
     window.addEventListener('popstate', function (e) {
@@ -1317,13 +1322,21 @@
   window.startAnalysis = handleAnalyze;
   window.renderReport = renderReport;
   window.unlockPremium = unlockPremium;
-  // ---- 邀请兑换：被邀请人完成测试后自动给双方 +7 天 ----
+  // ---- 邀请兑换：被邀请人完成测试后，给"分享的人"加 7 天（被邀请人不加）----
+  var REF_PENDING_KEY = 'gutmind_ref_pending';
   function redeemReferral() {
     try {
       var m = location.search.match(/[?&]ref=([a-zA-Z0-9]+)/);
-      if (!m) { return; }
-      var code = m[1];
+      var code = '';
+      if (m) {
+        code = m[1];
+        try { localStorage.setItem(REF_PENDING_KEY, code); } catch (e) {}
+      } else {
+        try { code = localStorage.getItem(REF_PENDING_KEY) || ''; } catch (e) {}
+      }
+      if (!code) { return; }
       var auth = window.GutMindAuth;
+      // 未登录：邀请码已存本地，等登录后由 gm:auth 再结算
       if (!auth || !auth.isLoggedIn || !auth.isLoggedIn()) { return; }
       auth.getToken().then(function (t) {
         if (!t) { return; }
@@ -1332,7 +1345,11 @@
           headers: { "Content-Type": "application/json", "Authorization": "Bearer " + t },
           body: JSON.stringify({ action: "redeem", code: code, finished: true })
         }).then(function (r) { return r.json(); }).then(function (d) {
-          if (d && d.rewardDays) { showToast("You and your friend each got " + d.rewardDays + " free days!"); }
+          if (!d || d.error) { return; }
+          try { localStorage.removeItem(REF_PENDING_KEY); } catch (e) {}
+          if (d.rewardDays && !d.already) {
+            showToast("Done — your friend just earned " + d.rewardDays + " free days for sharing. Share your own link to get yours.");
+          }
         }).catch(function () {});
       });
     } catch (e) {}
