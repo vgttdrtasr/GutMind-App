@@ -217,4 +217,10 @@
     <priority>0.8</priority>
   </url>
   <url><loc>https://www.getgutmind.com/blog/why-do-i-always-catch-colds.html</loc><lastmod>2026-12-07</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url>
+    <loc>https://www.getgutmind.com/blog/is-cold-water-bad-for-digestion.html</loc>
+    <lastmod>2026-12-07</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
 </urlset>
