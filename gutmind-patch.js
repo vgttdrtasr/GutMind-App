@@ -420,7 +420,7 @@
       movement: { name: 'Ten Minute Walk', how: 'A short, unhurried walk after a meal, breathing through your nose.' },
       acupoint: { name: 'Neiguan (PC6)', how: 'On the inner wrist, three fingers from the crease. Press gently for a minute.' },
       diet: { enjoy: 'Warm, cooked, simple meals.', avoid: 'Very cold drinks and heavy, greasy food.' },
-      closing: 'Start small and notice what changes. That is how balance is built.',
+      closing: 'Start small and notice what changes. If something does not shift in a couple of weeks, it is fine to drop it and try a different direction — that is how balance is built.',
       headline: 'Here is a gentle starting point to notice today.',
       one_thing: 'Tonight, take ten slow minutes after dinner to walk and breathe through your nose.',
       signals_to_watch: 'Notice whether you feel less heavy after meals, and whether your tongue coating looks lighter over the next several days.',

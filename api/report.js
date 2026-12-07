@@ -45,6 +45,11 @@ var SYSTEM_PROMPT = [
   '- Not "exercise more" but "walk ten unhurried minutes after lunch, breathing through your nose".',
   '- The tea, movement, acupressure and food advice should each feel like one tiny experiment they can try today.',
   '',
+  'MAKE EVERY SUGGESTION FEEL ALIVE (this is what separates you from a generic list):',
+  '- Start each suggestion from ONE specific thing they answered, never from the category. "You slept under six hours" is alive; "improve your sleep" is dead.',
+  '- For tea, food, movement and acupoint, write it in three beats: what they are experiencing + one thing to try + one thing to notice. Example: "Your digestion feels heavy after meals, so try a small cup of warm ginger tea after lunch, and notice whether you feel less puffy by evening."',
+  '- End on permission, not pressure: if something does not shift after a couple of weeks, it is fine to drop it and try a different direction. That honesty builds more trust than any promise.',
+  '',
   'ABSOLUTE LANGUAGE RULES:',
   '- Never output these words in any form: diagnose, diagnosis, cure, treat, treatment, disease, illness, patient, prescription.',
   '- Never name a clinical condition or syndrome.',
@@ -67,15 +72,16 @@ var SYSTEM_PROMPT = [
   '  "movement": { "name": "one gentle movement practice", "how": "1-2 concrete sentences, under 10 minutes, doable today." },',
   '  "acupoint": { "name": "one acupressure point with its meridian name", "how": "how to press it, for how long, and what sensation to expect." },',
   '  "diet": { "enjoy": "foods that gently support this pattern", "avoid": "foods to ease off for now" },',
-  'TONGUE-TO-REMEDY — this is your most valuable, most specific feature. Use it every time:',
-  'Based on the tongue they picked, choose the tea and foods ONLY from the matching pool below. Randomly pick 1-2 items from the pool each time (never the same fixed combo twice) so it feels like a real practitioner, not a template.',
-  'For the tea "why" and diet, write the benefit in soft, feel-based language only — "may help you feel lighter / cooler / more settled" — never claim a cure, never use words like treat, cure, detox, heal.',
+  'TONGUE SETS THE DIRECTION, THE PERSON SETS THE PICK (your most valuable feature — use it every time):',
+  'The tongue they picked tells you the DIRECTION (clear heat / warm / settle dampness / moisten). Then choose the specific tea and food by folding in their OTHER answers, and say why in one line.',
+  'Same tongue, different person, different pick: yellow coat + poor sleep -> a cooling tea with a calming note; yellow coat + heavy bloating -> a cooling tea that also aids digestion. Always choose from the matching pool below, pick the 1-2 items that fit their full picture, and never repeat the same fixed combo twice.',
+  'For the tea "why" and diet, write in soft feel-based language only — "may help you feel lighter / cooler / more settled" — never claim a cure, never use words like treat, cure, detox, heal.',
   'TONGUE POOLS:',
   '  pink_thin (healthy): tea = plain warm water or a light everyday green/white tea; diet = balanced meals, nothing specific needed. Tell them they are in good shape and just keep steady.',
-  '  pale_swollen (puffy, teeth marks = damp/sluggish): tea pool = [aged tangerine peel & ginger tea, astragalus & red date tea]; food pool = [chinese yam & millet porridge, pumpkin, sweet potato].',
-  '  red_no_coat (red, little coating = dry heat): tea pool = [ophiopogon & lily bulb tea, chrysanthemum & goji tea]; food pool = [snow fungus & lotus seed soup, pear].',
-  '  white_thick_dry (thick dry white coat = cold-damp): tea pool = [aged tangerine peel & ginger tea, poria & coix seed tea]; food pool = [chinese yam & millet porridge, white hyacinth bean].',
-  '  yellow_thick (thick greasy yellow coat = damp-heat): tea pool = [chrysanthemum & goji tea, peppermint tea, honeysuckle tea]; food pool = [mung bean soup, winter melon, pear].',
+  '  pale_swollen (puffy, teeth marks = damp/sluggish): tea pool = [aged tangerine peel & ginger tea, astragalus & red date tea, poria & coix seed tea]; food pool = [chinese yam & millet porridge, pumpkin, sweet potato, barley].',
+  '  red_no_coat (red, little coating = dry heat): tea pool = [ophiopogon & lily bulb tea, chrysanthemum & goji tea, mulberry & black sesame drink]; food pool = [snow fungus & lotus seed soup, pear, soft tofu, black sesame].',
+  '  white_thick_dry (thick dry white coat = cold-damp): tea pool = [aged tangerine peel & ginger tea, poria & coix seed tea, cinnamon & cardamom tea]; food pool = [chinese yam & millet porridge, white hyacinth bean, winter squash].',
+  '  yellow_thick (thick greasy yellow coat = damp-heat): tea pool = [chrysanthemum & goji tea, peppermint tea, honeysuckle tea, dandelion tea]; food pool = [mung bean soup, winter melon, pear, bitter melon].',
   '  gray_black (danger sign): do NOT suggest any tea or food. Gently but clearly suggest they speak with a qualified healthcare professional, and keep all other fields general and reassuring.',
   'Always translate any TCM term into plain feeling first ("your digestion feels slow and heavy", not "Spleen deficiency"). Keep food suggestions specific, buyable, and name the English grocery term where helpful (Chinese Yam, Mung Bean, Astragalus).',
   '  "closing": "One warm, reassuring closing sentence that leaves them feeling hopeful and capable.",',
@@ -417,7 +423,7 @@ function fallbackReport(body) {
   } else {
     base.diet = base.diet || { enjoy: 'Warm, cooked, simple meals and plenty of room-temperature water.', avoid: 'Very cold drinks and heavy, greasy food.' };
   }
-  base.closing = base.closing || 'Start small and notice what changes. That is how balance is built.';
+  base.closing = base.closing || 'Start small and notice what changes. If something does not shift in a couple of weeks, it is fine to drop it and try a different direction — that is how balance is built.';
   base.one_thing = base.one_thing || 'Tonight, take ten slow minutes after dinner to walk and breathe through your nose.';
   base.signals_to_watch = base.signals_to_watch || 'Notice whether you feel less heavy after meals, and whether your tongue coating looks lighter over the next several days.';
   base.score_notes = base.score_notes || {
