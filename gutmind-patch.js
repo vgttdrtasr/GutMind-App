@@ -1316,6 +1316,8 @@
 
     fetchAskQuota();
     fetchSubscription().then(function () { applyPaywall(); });
+    // 邀请链接进来先存下邀请码（哪怕还没登录/还没做测试），避免中途跳走丢失
+    try { if (/[?&]ref=/.test(location.search)) { redeemReferral(); } } catch (e) {}
   }
 
   window.handleAnalyze = handleAnalyze;
