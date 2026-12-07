@@ -326,6 +326,30 @@ function scoreNotesFrom(rawNotes, body) {
 }
 
 /* ---------- 5. 调用模型 ---------- */
+// 输出被 max_tokens 截断时，尽力把 JSON 补全（关闭未结束的字符串和括号）
+function repairJson(text) {
+  var s = String(text || '').trim();
+  if (!s) { return null; }
+  var stack = [];
+  var inStr = false, esc = false;
+  for (var i = 0; i < s.length; i++) {
+    var ch = s.charAt(i);
+    if (inStr) {
+      if (esc) { esc = false; }
+      else if (ch === '\\') { esc = true; }
+      else if (ch === '"') { inStr = false; }
+    } else {
+      if (ch === '"') { inStr = true; }
+      else if (ch === '{' || ch === '[') { stack.push(ch); }
+      else if (ch === '}' || ch === ']') { stack.pop(); }
+    }
+  }
+  var t = s;
+  if (inStr) { t += '"'; }
+  for (var j = stack.length - 1; j >= 0; j--) { t += (stack[j] === '{' ? '}' : ']'); }
+  try { return JSON.parse(t); } catch (e) { return null; }
+}
+
 async function callModel(userMessage) {
   if (!API_KEY) { return null; }
   var controller = new AbortController();
@@ -341,7 +365,7 @@ async function callModel(userMessage) {
       body: JSON.stringify({
         model: MODEL,
         temperature: 0.5,
-        max_tokens: 700,
+        max_tokens: 1600,
         messages: [
           { role: 'system', content: SYSTEM_PROMPT },
           { role: 'user', content: userMessage }
@@ -354,7 +378,14 @@ async function callModel(userMessage) {
     if (!content) { throw new Error('empty completion'); }
     // 去掉可能包裹的 markdown 代码围栏
     content = content.replace(/^```json\s*/i, '').replace(/^```\s*/i, '').replace(/\s*```\s*$/, '').trim();
-    return JSON.parse(content);
+    try {
+      return JSON.parse(content);
+    } catch (parseErr) {
+      // 被 max_tokens 截断时，补全括号再试一次
+      var repaired = repairJson(content);
+      if (repaired) { return repaired; }
+      throw parseErr;
+    }
   } finally {
     clearTimeout(timer);
   }
