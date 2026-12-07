@@ -1259,6 +1259,12 @@
     if (__retake) {
       try { localStorage.removeItem('gutmind_last_report'); } catch (e) {}
       if (window.GutMindTrack && window.GutMindTrack.reset) { window.GutMindTrack.reset(); }
+      // 修复：清掉 URL 里的 retake，否则每次刷新都会再次触发"清报告重测"，导致报告丢失回主页
+      try {
+        var _u = new URL(location.href);
+        _u.searchParams.delete('retake');
+        history.replaceState(null, '', _u.pathname + _u.search + _u.hash);
+      } catch (e) {}
     }
     var __saved = __retake ? null : store.get('gutmind_last_report');
     if (__saved && __saved.report) {

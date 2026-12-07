@@ -77,15 +77,22 @@
     return _refreshing;
   }
 
+  // 区分"token 真失效(401)"和"网络抖动"：只有前者才刷新/掉线，网络失败保留现状，避免误掉线
+  function isAuthError(err) {
+    var s = String((err && (err.code || err.message)) || '');
+    return /401|invalid|expired|jwt|bad_jwt|token not found/i.test(s) && !/failed to fetch|networkerror|network error|timeout/i.test(s);
+  }
+
   function validateAndRestore() {
     var s = loadSession();
     if (!s || !s.access_token) { saveSession(null); return Promise.resolve(null); }
     return gotrue('/user', { token: s.access_token })
       .then(function (u) { s.user = u; saveSession(s); return s; })
-      .catch(function () {
+      .catch(function (err) {
+        if (!isAuthError(err)) { return s; } // 网络抖动：保留现状，乐观认为 token 仍有效
         if (!s.refresh_token) { saveSession(null); return Promise.resolve(null); }
         return refresh(s).then(function (ns) { saveSession(ns); return ns; })
-          .catch(function () { saveSession(null); return null; });
+          .catch(function (err2) { if (!isAuthError(err2)) { return s; } saveSession(null); return null; });
       });
   }
 
@@ -93,10 +100,11 @@
     if (!session || !session.access_token) { return Promise.resolve(null); }
     return gotrue('/user', { token: session.access_token })
       .then(function (u) { session.user = u; saveSession(session); return session.access_token; })
-      .catch(function () {
+      .catch(function (err) {
+        if (!isAuthError(err)) { return session.access_token; } // 网络抖动：乐观返回现有 token
         if (!session.refresh_token) { saveSession(null); return null; }
         return refresh(session).then(function (ns) { session = ns; saveSession(ns); return ns.access_token; })
-          .catch(function () { saveSession(null); return null; });
+          .catch(function (err2) { if (!isAuthError(err2)) { return session.access_token; } saveSession(null); return null; });
       });
   }
 
