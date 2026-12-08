@@ -1532,28 +1532,11 @@
     content.classList.add('gm-premium-locked');
     var pw = $('gmPaywallSection');
     if (pw) { pw.style.display = ''; }
-    var pwTitle = pw ? qs('h3', pw) : null;
-    var pwSub = pw ? qs('p', pw) : null;
+    // 付费墙始终显示真实内容（标题/副标题/三项清单是 HTML 写死的，这里不再覆盖）
+    // 只把按钮区换成真实价格；未登录点购买时才在 startCheckout 里提示登录
     var plans = $('gmPaywallPlans');
-    if (!loggedIn) {
-      // 未登录：引导登录免费试用 3 天
-      if (pwTitle) { pwTitle.textContent = 'Free 3-day trial'; }
-      if (pwSub) { pwSub.textContent = 'Sign in to unlock your full wellness plan for 3 days — free, no card needed.'; }
-      if (plans) {
-        plans.innerHTML = '<button type="button" class="gm-trial-signin" id="gmTrialSigninBtn" style="position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;padding:14px 16px;border-radius:12px;cursor:pointer;font-family:inherit;background:#fff;color:#003F3C;border:1.5px solid #D4A373;width:100%;box-sizing:border-box"><span class="gm-plan-price" style="font-size:17px">Sign in to start</span><span class="gm-plan-sub">3 days free · then $9.90/mo</span></button>';
-        var lb = $('gmTrialSigninBtn');
-        if (lb && auth && auth.open) { lb.addEventListener('click', function (e) { if (e) { e.preventDefault(); e.stopPropagation(); } auth.open(); }); }
-      }
-      return;
-    }
-    // 已登录但非 premium（试用过期/未试用）
-    if (pwTitle) { pwTitle.textContent = 'Unlock your full wellness plan'; }
-    if (pwSub) { pwSub.textContent = 'Your trial ended. Upgrade to reveal your plan — or invite a friend for 7 more free days.'; }
-    if (plans) {
-      plans.innerHTML = planHTML();
-    }
+    if (plans) { plans.innerHTML = planHTML(); }
   }
-
   function unlockPremium() {
     // 服务端是权威：重新拉取订阅状态，premium 才解锁（不再只信浏览器本地标记）
     fetchSubscription().then(function () { applyPaywall(); });
