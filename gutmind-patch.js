@@ -209,7 +209,11 @@
     
     '.gm-update-btn{display:inline-block;padding:6px 16px;background:#003F3C;color:#fff;border:none;border-radius:16px;font-size:12.5px;font-weight:600;cursor:pointer;font-family:inherit}',
     '.gm-update-btn:disabled{opacity:.45;cursor:default}',
-    '.gm-update-hint{font-size:11px;color:#9CA3AF;margin-top:6px;line-height:1.5}'
+    '.gm-update-hint{font-size:11px;color:#9CA3AF;margin-top:6px;line-height:1.5}',
+    '.gm-plan-status{border:1px solid #E9E5D9;background:#FBF9F3;border-radius:12px;padding:10px 14px;margin-bottom:18px}',
+    '.gm-plan-status-row{display:flex;align-items:center;justify-content:space-between;gap:10px}',
+    '.gm-plan-status-label{font-size:12.5px;font-weight:600;color:#003F3C;line-height:1.4}',
+    '.gm-plan-status .gm-update-hint{margin-top:4px}',
   ].join('');
 
   function injectStyles() {
@@ -1184,7 +1188,8 @@
     var plan7 = build7DayPlan(raw);
     var tip = buildTipCard();
     // 首次生成不占"当天更新额度"，只有用户主动点"Update"才算
-    var lock = { fp: answerFingerprint(), sleep: sleep, plan7: plan7, tip: tip, updatedAt: markUpdated ? todayStr() : '' };
+    var _prev = loadPlanLock();
+    var lock = { fp: answerFingerprint(), sleep: sleep, plan7: plan7, tip: tip, updatedAt: markUpdated ? todayStr() : '', createdAt: (_prev && _prev.createdAt) || todayStr() };
     savePlanLock(lock);
     return lock;
   }
@@ -1195,8 +1200,16 @@
     return buildAndLockPlan(raw, false);
   }
 
+  function formatPlanDate(d) {
+    var p = String(d || '').split('-');
+    if (p.length !== 3) { return ''; }
+    var m = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][parseInt(p[1], 10) - 1];
+    if (!m) { return ''; }
+    return m + ' ' + p[2];
+  }
+
   function renderUpdateButton(raw) {
-    // 不判断 isPremium：按钮放在付费内容区里，非付费时整块被模糊锁住，天然不可见/不可点
+    // 不判断 isPremium：整块在付费内容区里，非付费时被模糊锁住，天然不可见
     var content = $('gmPremiumContent');
     var host = content || $('resultSection');
     if (!host) { return; }
@@ -1206,26 +1219,32 @@
     var lock = loadPlanLock();
     if (!lock || !lock.sleep) { return; }
 
-    var box = document.createElement('div');
-    box.id = 'gmUpdatePlan';
-    box.className = 'gm-section';
-
     var usedToday = lock.updatedAt === todayStr();
     var changed = lock.fp !== answerFingerprint();
+    var dateStr = formatPlanDate(lock.updatedAt || lock.createdAt);
+
+    var label = '\u{1F504} Your plan';
+    if (usedToday) { label += ' \u00b7 updated today'; }
+    else if (dateStr) { label += ' \u00b7 set ' + dateStr; }
 
     var hintText = usedToday
       ? 'Once per day \u2014 you can update again tomorrow.'
-      : (changed ? 'Your answers changed \u2014 update to match them. Once per day.' : 'Updates your sleep plan, 7-day plan and daily fix to your latest answers. Once per day.');
+      : (changed ? 'Your answers changed \u2014 update to match them.' : 'Updates your sleep plan, 7-day plan and daily fix together.');
 
+    var box = document.createElement('div');
+    box.id = 'gmUpdatePlan';
+    box.className = 'gm-plan-status';
     box.innerHTML =
-      '<h3 class="gm-section-title"><span class="gm-section-icon">\u{1F504}</span>Keep Your Plan Fresh</h3>' +
-      '<div style="text-align:right"><button type="button" class="gm-update-btn" id="gmUpdatePlanBtn"' + (usedToday ? ' disabled' : '') + '>' +
-        (usedToday ? 'Updated today' : 'Update my plan') +
-      '</button></div>' +
+      '<div class="gm-plan-status-row">' +
+        '<span class="gm-plan-status-label">' + label + '</span>' +
+        '<button type="button" class="gm-update-btn" id="gmUpdatePlanBtn"' + (usedToday ? ' disabled' : '') + '>' +
+          (usedToday ? 'Updated today' : 'Update') +
+        '</button>' +
+      '</div>' +
       '<p class="gm-update-hint">' + hintText + '</p>';
 
-    // 放到 7 天计划标题正上方
-    var anchor = $('gmPlan7');
+    // 放在睡眠板块上方（睡眠/7天计划/妙招 三块的共同状态条）
+    var anchor = $('gmSleepSection');
     if (anchor && anchor.parentNode === host) { host.insertBefore(box, anchor); }
     else { host.appendChild(box); }
 
