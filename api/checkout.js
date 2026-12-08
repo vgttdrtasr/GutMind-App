@@ -13,7 +13,7 @@
 'use strict';
 
 var PLAN_FALLBACK = {
-  annual: 'P-1KY60987PN998254TNMJR02I',
+  annual: 'P-1KY60987PN998254TNMJRO2I',
   monthly: 'P-1YJ931972E9361330NMJRV7I'
 };
 
