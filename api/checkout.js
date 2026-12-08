@@ -143,6 +143,21 @@ async function recordPendingSubscription(req, plan, paypalSubId) {
 }
 
 module.exports = async function handler(req, res) {
+  // 临时诊断（查完即删）
+  if (req.query && String(req.query.diag) === '1') {
+    var cidRaw = String(process.env.PAYPAL_CLIENT_ID || '');
+    var secRaw = String(process.env.PAYPAL_SECRET || '');
+    var tk = null, tkErr = '';
+    try { tk = await paypalToken(); } catch (e) { tkErr = e && e.message; }
+    return res.status(200).json({
+      diag: true,
+      hasCid: !!cidRaw, cidLen: cidRaw.length, cidHasSpace: /\s/.test(cidRaw),
+      hasSec: !!secRaw, secLen: secRaw.length, secHasSpace: /\s/.test(secRaw),
+      tokenOk: !!tk, tokenErr: tkErr,
+      annualPlan: planId('annual'),
+      nodeEnv: process.env.VERCEL_ENV || null
+    });
+  }
   if (req.method !== 'POST') { return res.status(405).json({ error: 'Method not allowed' }); }
 
   var body = req.body || {};
