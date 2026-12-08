@@ -213,6 +213,15 @@
     '.gm-plan-status-row{display:flex;align-items:center;justify-content:space-between;gap:10px}',
     '.gm-plan-status-label{font-size:12.5px;font-weight:600;color:#003F3C;line-height:1.4}',
     '.gm-plan-status .gm-update-hint{margin-top:4px}',
+    '.gm-notice{position:fixed;top:0;left:0;right:0;z-index:10000;display:flex;align-items:flex-start;gap:12px;padding:12px 16px;font-size:13.5px;line-height:1.5;box-shadow:0 2px 14px rgba(0,0,0,.1);transform:translateY(-110%);transition:transform .35s ease}',
+    '.gm-notice.is-open{transform:translateY(0)}',
+    '.gm-notice--ok{background:#ECFDF5;color:#065F46;border-bottom:1px solid #A7F3D0}',
+    '.gm-notice--info{background:#FFF7ED;color:#9A3412;border-bottom:1px solid #FED7AA}',
+    '.gm-notice-txt{flex:1;min-width:0}',
+    '.gm-notice-x{background:none;border:0;color:inherit;font-size:20px;line-height:1;padding:0 2px;cursor:pointer;opacity:.55;font-family:inherit}',
+    '.gm-notice-x:hover{opacity:.9}',
+    'body.gm-notice-open{padding-top:82px !important}',
+    '.gm-pending-note{font-size:12px;color:#9A6B3F;background:#FFF7ED;border:1px solid #FED7AA;border-radius:10px;padding:9px 12px;margin:0 0 12px;text-align:center;line-height:1.5}',
   ].join('');
 
   function injectStyles() {
@@ -1492,11 +1501,102 @@
     // 付费墙始终显示真实内容（标题/副标题/三项清单是 HTML 写死的，这里不再覆盖）
     // 只把按钮区换成真实价格；未登录点购买时才在 startCheckout 里提示登录
     var plans = $('gmPaywallPlans');
-    if (plans) { plans.innerHTML = planHTML(); }
+    if (plans) {
+      plans.innerHTML = planHTML();
+      var st = PREMIUM_CACHED && PREMIUM_CACHED.status;
+      if (st === 'pending') {
+        plans.innerHTML = '<p class="gm-pending-note">Your payment is being confirmed — this usually takes a minute. Refresh to check.</p>' + plans.innerHTML;
+      }
+    }
   }
   function unlockPremium() {
     // 服务端是权威：重新拉取订阅状态，premium 才解锁（不再只信浏览器本地标记）
     fetchSubscription().then(function () { applyPaywall(); });
+  }
+
+  /* ---- 付款返回后的确认提示（付完钱跳回站上，必须明确告诉他"开通了"） ---- */
+  var noticeTimer = null;
+  function showNotice(msg, kind) {
+    var el = $('gmNotice');
+    if (!el) {
+      el = document.createElement('div');
+      el.id = 'gmNotice';
+      el.innerHTML = '<span class="gm-notice-txt"></span><button type="button" class="gm-notice-x" aria-label="Dismiss">&times;</button>';
+      document.body.appendChild(el);
+      el.querySelector('.gm-notice-x').addEventListener('click', hideNotice);
+    }
+    el.className = 'gm-notice gm-notice--' + (kind || 'info');
+    var t = el.querySelector('.gm-notice-txt');
+    if (t) { t.textContent = msg; }
+    void el.offsetWidth;
+    el.classList.add('is-open');
+    document.body.classList.add('gm-notice-open');
+    if (noticeTimer) { clearTimeout(noticeTimer); noticeTimer = null; }
+  }
+  function hideNotice() {
+    var el = $('gmNotice');
+    if (el) { el.classList.remove('is-open'); }
+    document.body.classList.remove('gm-notice-open');
+    if (noticeTimer) { clearTimeout(noticeTimer); noticeTimer = null; }
+  }
+  function autoHideNotice(ms) {
+    if (noticeTimer) { clearTimeout(noticeTimer); }
+    noticeTimer = setTimeout(hideNotice, ms || 10000);
+  }
+
+  function handleCheckoutReturn() {
+    var params;
+    try { params = new URLSearchParams(location.search); } catch (e) { return; }
+    var state = params.get('checkout');
+    if (!state && (params.has('subscription_id') || params.has('ba_token') || params.has('PayerID'))) { state = 'success'; }
+    if (!state) { return; }
+
+    // 立刻清掉 URL 参数，刷新时不再重复提示
+    try {
+      var u = new URL(location.href);
+      ['checkout', 'subscription_id', 'ba_token', 'PayerID'].forEach(function (k) { u.searchParams.delete(k); });
+      history.replaceState(null, '', u.pathname + u.search + u.hash);
+    } catch (e) {}
+
+    if (state === 'cancel') {
+      showNotice('No charge was made — you can subscribe anytime.', 'info');
+      autoHideNotice(9000);
+      return;
+    }
+    if (state !== 'success') { return; }
+
+    showNotice('Confirming your subscription…', 'info');
+    var waitTries = 0, premiumTries = 0, MAX_PREMIUM = 15; // 15 次 x 4 秒 ≈ 1 分钟
+    var poll = function () {
+      var a = window.GutMindAuth;
+      if (!a || !a.isLoggedIn || !a.isLoggedIn()) {
+        waitTries++;
+        if (waitTries <= 8) { setTimeout(poll, 1500); return; } // 等登录态恢复，最多约 12 秒
+        showNotice('Thanks for subscribing! Sign in with the same email to unlock your plan.', 'info');
+        autoHideNotice(14000);
+        return;
+      }
+      fetchSubscription().then(function () {
+        if (isPremium()) {
+          applyPaywall();
+          showNotice('Welcome to Premium — your plan is active and everything is unlocked.', 'ok');
+          try { if (window.gmTrack) { window.gmTrack('purchase_complete', {}); } } catch (e) {}
+          autoHideNotice(14000);
+          return;
+        }
+        premiumTries++;
+        if (premiumTries < MAX_PREMIUM) { setTimeout(poll, 4000); return; }
+        applyPaywall();
+        showNotice('Payment received. Your access unlocks within a few minutes — refresh in a minute.', 'info');
+        autoHideNotice(20000);
+      }, function () {
+        premiumTries++;
+        if (premiumTries < MAX_PREMIUM) { setTimeout(poll, 4000); return; }
+        showNotice('Payment received. Refresh the page in a minute to unlock.', 'info');
+        autoHideNotice(20000);
+      });
+    };
+    poll();
   }
 
   function startCheckout(plan) {
@@ -1786,6 +1886,7 @@
 
     fetchAskQuota();
     fetchSubscription().then(function () { applyPaywall(); });
+    handleCheckoutReturn();
     // 邀请链接进来先存下邀请码（哪怕还没登录/还没做测试），避免中途跳走丢失
     try { if (/[?&]ref=/.test(location.search)) { redeemReferral(); } } catch (e) {}
   }
