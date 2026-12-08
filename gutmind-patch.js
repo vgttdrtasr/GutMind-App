@@ -187,7 +187,13 @@
     '.gm-sleep-fit{font-size:13.5px;color:#003F3C;font-weight:600;margin:0 0 6px}',
     '.gm-sleep-why{font-size:12.5px;color:#6B7280;margin:0 0 4px;line-height:1.55}',
     '.gm-sleep-nights{font-size:12px;color:#6B7280;margin:10px 0 0;line-height:1.55}',
-    '.gm-sleep-safety{font-size:11.5px;color:#9A6B3F;margin:10px 0 0;line-height:1.5;padding-top:8px;border-top:1px dashed #E9E5D9}'
+    '.gm-sleep-safety{font-size:11.5px;color:#9A6B3F;margin:10px 0 0;line-height:1.5;padding-top:8px;border-top:1px dashed #E9E5D9}',
+    /* ---- 7 天调理计划 ---- */
+    '.gm-plan7-day{display:flex;gap:10px;align-items:baseline;font-size:13px;color:#374151;line-height:1.55;padding:8px 0;border-bottom:1px dashed #F0EFEA}',
+    '.gm-plan7-day:last-child{border-bottom:none;padding-bottom:2px}',
+    '.gm-plan7-day b{color:#D4A373;white-space:nowrap;font-weight:700;flex:0 0 auto;min-width:46px}',
+    '.gm-plan7-note{font-size:12px;color:#6B7280;margin:10px 0 0;line-height:1.55}',
+    '.gm-plan7-watch{font-size:12.5px;color:#003F3C;margin:12px 0 0;line-height:1.55;background:#F7F5EF;border-radius:10px;padding:10px 12px}'
   ].join('');
 
   function injectStyles() {
@@ -923,9 +929,101 @@
     else { host.appendChild(box); }
   }
 
+  /* ============ 7 天调理计划：按池给渐进步骤，每天一行 ============ */
+  var PLAN7 = {
+    warming: {
+      d2: 'Warm breakfast within an hour of waking \u2014 oats, congee, or sweet potato. Nothing iced, nothing cold on an empty stomach.',
+      d3: 'Same again. This is the step that matters most for a body that runs cold.',
+      d4: 'Warm the feet: socks indoors, and a 15-minute soak before bed.',
+      d5: 'Same soak, add 5\u20136 slices of fresh ginger to the water.',
+      d6: 'Add a 10-minute walk after dinner. Movement warms you more than any tea.',
+      watch: 'whether your hands and feet stay warmer through the day, and whether you wake up less heavy.'
+    },
+    cooling: {
+      d2: 'Swap one sweet drink or one alcoholic drink for water or mint tea.',
+      d3: 'Same swap. Notice whether the 3pm crash is milder.',
+      d4: 'A cool (not cold) shower before bed, three minutes. Keep the bedroom cool.',
+      d5: 'Same. Stop the shower before you start to shiver.',
+      d6: 'Finish dinner three hours before bed. Late, rich meals keep the heat up.',
+      watch: 'whether your tongue coating looks less yellow, and whether you wake less hot.'
+    },
+    neutral: {
+      d2: 'Eat at roughly the same times each day \u2014 including breakfast.',
+      d3: 'Same times. Notice your energy after lunch.',
+      d4: 'Screens off 45 minutes before bed. Lights low, not bright.',
+      d5: 'Same, and add the 15-minute soak from above if you like it.',
+      d6: 'A 10-minute walk after dinner, most evenings.',
+      watch: 'whether you fall asleep faster, and whether the coating on your tongue changes at all.'
+    },
+    plain: {
+      d2: 'Water at every meal, room temperature or warm. Nothing iced.',
+      d3: 'Same, and skip one spicy or fried meal this week.',
+      d4: 'Short lukewarm soak \u2014 10 minutes, plain water, no herbs.',
+      d5: 'Same. Get out before you feel warm all over; you are not trying to sweat.',
+      d6: 'Lights low by 21:30. Screens off at the same time.',
+      watch: 'whether your mouth feels less dry in the morning, and whether your tongue looks less red.'
+    }
+  };
+
+  function build7DayPlan(raw) {
+    var poolKey = sleepPoolFor(window.__GM_ANSWERS || {});
+    if (poolKey === 'flag') { return null; }
+    var p = PLAN7[poolKey] || PLAN7.neutral;
+    var first = '';
+    try { first = (raw && raw.one_thing) ? String(raw.one_thing) : ''; } catch (e) {}
+    if (!first) { first = 'Do the one thing your report put at the top. Just that one.'; }
+    return {
+      pool: poolKey,
+      d1: first,
+      d2: p.d2,
+      d3: p.d3,
+      d4: p.d4,
+      d5: p.d5,
+      d6: p.d6,
+      watch: p.watch
+    };
+  }
+
+  function renderPlan7(plan) {
+    if (!plan) { return; }
+    var content = $('gmPremiumContent');
+    var host = content || $('resultSection');
+    if (!host) { return; }
+    var existing = $('gmPlan7');
+    if (existing) { existing.parentNode.removeChild(existing); }
+
+    var box = document.createElement('div');
+    box.id = 'gmPlan7';
+    box.className = 'gm-section';
+
+    function row(label, text) {
+      return '<div class="gm-plan7-day"><b>' + label + '</b><span>' + text + '</span></div>';
+    }
+
+    box.innerHTML =
+      '<h3 class="gm-section-title"><span class="gm-section-icon">\u{1F4C5}</span>Your 7-Day Plan</h3>' +
+      '<p class="gm-sleep-why">One thing at a time. Do not add the next step until the one before it feels normal.</p>' +
+      '<div class="gm-plan7">' +
+        row('Day 1', plan.d1) +
+        row('Day 2', plan.d2) +
+        row('Day 3', plan.d3) +
+        row('Day 4', plan.d4) +
+        row('Day 5', plan.d5) +
+        row('Day 6', plan.d6) +
+        row('Day 7', '<strong>Don\u2019t add anything.</strong> Look back at the week instead \u2014 and come back and run the check again.') +
+      '</div>' +
+      '<p class="gm-plan7-watch"><strong>What to watch:</strong> ' + plan.watch + '</p>' +
+      '<p class="gm-plan7-note">If a step feels like too much, keep the one before it and skip ahead. A plan you finish beats a plan you abandon.</p>';
+
+    var anchor = $('gmClosing');
+    if (anchor && anchor.parentNode === host) { host.insertBefore(box, anchor); }
+    else { host.appendChild(box); }
+  }
+
   function renderReport(raw) {
     var r = normalize(raw);
     try { if (raw && !raw._sleep) { raw._sleep = buildSleepPlan(); } } catch (e) {}
+    try { if (raw && raw._plan7 === undefined) { raw._plan7 = build7DayPlan(raw); } } catch (e) {}
     try { store.set('gutmind_last_report', { t: Date.now(), report: raw }); } catch (e) {}
     if (LAST_REPORT) { LAST_REPORT.pattern = r.pattern_name || ''; LAST_REPORT.summary = r.summary || r.tcm_logic || ''; }
     var box = $('resultSection');
@@ -951,6 +1049,7 @@
     txt('dietAvoid', r.dietAvoid);
     txt('gmClosing', r.closing);
     renderSleepSection(raw && raw._sleep ? raw._sleep : buildSleepPlan());
+    renderPlan7(raw && raw._plan7 !== undefined ? raw._plan7 : build7DayPlan(raw));
     var _nc = $('gmNextCheck');
     if (_nc) {
       var _d = new Date(); _d.setDate(_d.getDate() + 7);
