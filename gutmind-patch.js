@@ -477,6 +477,17 @@
   }
 
   function handleAnalyze() {
+    // 每天最多 3 次报告（首次 + 2 次重测），防止无限刷 AI
+    var RETAKE_KEY = 'gutmind_analyze_v1';
+    var RETAKE_LIMIT = 3;
+    var _rc = 0;
+    try { var _rs = JSON.parse(localStorage.getItem(RETAKE_KEY) || 'null'); if (_rs && _rs.date === todayKey()) { _rc = _rs.count || 0; } } catch (e) {}
+    if (_rc >= RETAKE_LIMIT) {
+      showToast('You have used all your checks today \u2014 come back tomorrow to check in again.');
+      return;
+    }
+    try { localStorage.setItem(RETAKE_KEY, JSON.stringify({ date: todayKey(), count: _rc + 1 })); } catch (e) {}
+
     var ans = window.__GM_ANSWERS || {};
     try { localStorage.setItem('gutmind_answers_v1', JSON.stringify(ans || {})); } catch (e) {}
     var payload = {
