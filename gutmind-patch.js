@@ -245,7 +245,7 @@
       { v: 'male', label: 'Male', emoji: '\uD83D\uDC68' },
       { v: 'other', label: 'Prefer not to say', emoji: '\uD83C\uDF3F' }
     ]},
-    { key: 'sleep', q: 'How did you sleep last night?', opts: [
+    { key: 'sleep', q: 'On a typical night, how much do you sleep?', opts: [
       { v: 'under6', label: 'Less than 6 hours' },
       { v: 's6_7', label: '6–7 hours' },
       { v: 's7_8', label: '7–8 hours' },
@@ -290,7 +290,8 @@
       { v: 'regular', label: 'Regular' },
       { v: 'early', label: 'Often early' },
       { v: 'late', label: 'Often late' },
-      { v: 'irregular', label: 'Irregular' }
+      { v: 'irregular', label: 'Irregular' },
+      { v: 'no_periods', label: 'I no longer get periods \u2014 menopause, after a baby, or on hormonal birth control' }
     ]},
     { key: 'period_discomfort', q: 'Any discomfort around your period?', opts: [
       { v: 'cramps', label: 'Cramps' },
@@ -398,6 +399,10 @@
           if (g === 'female') { flow = flow.concat(GM_QUIZ_FEMALE); }
           else if (g === 'male') { flow = flow.concat(GM_QUIZ_MALE); }
           __gmFlow = flow;
+        }
+        // 没有月经的人不该被问"经期不适"——四个选项对她全是错的，跳过
+        if (item.key === 'period' && b.getAttribute('data-v') === 'no_periods') {
+          __gmFlow = __gmFlow.filter(function (x) { return x.key !== 'period_discomfort'; });
         }
         __gmStep++;
         renderQuizStep();

@@ -157,7 +157,8 @@ var PERIOD_MAP = {
   regular: 'a regular cycle',
   early: 'a cycle that often comes early',
   late: 'a cycle that often comes late',
-  irregular: 'an irregular cycle'
+  irregular: 'an irregular cycle',
+  no_periods: 'no longer gets periods (menopause, postpartum, or on hormonal birth control) — read this as a perimenopausal / post-menopausal signal, not a missing answer'
 };
 var PDIS_MAP = {
   cramps: 'cramps around the period',
