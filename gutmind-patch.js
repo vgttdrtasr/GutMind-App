@@ -1875,10 +1875,10 @@
       }).then(function (r) { return r.json(); }).then(function (d) {
         if (!d || d.error) { return; }
         if (d.invitedCount > 0) {
-          el.textContent = '\u2705 You have earned ' + d.daysEarned + ' free day' + (d.daysEarned === 1 ? '' : 's') + ' from ' + d.invitedCount + ' friend' + (d.invitedCount === 1 ? '' : 's') + '.';
+          el.textContent = '\u2705 ' + d.invitedCount + ' friend' + (d.invitedCount === 1 ? '' : 's') + ' joined through your link.';
           el.style.color = '#15803D';
         } else {
-          el.textContent = 'You have not earned any free days yet. Share your link — it is added the moment a friend signs up.';
+          el.textContent = 'Share your link — every new member helps GutMind grow.';
         }
       }).catch(function () {});
     });
