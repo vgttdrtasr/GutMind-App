@@ -248,17 +248,33 @@
   }
 
   function signUp(email, pass) {
-    // 标准注册流程：Supabase 发确认邮件，用户点邮件里的链接确认后才能登录（堵住假邮箱）
-    return gotrue('/signup', { method: 'POST', body: { email: email, password: pass } })
-      .then(function (d) {
-        // 若后台 "Confirm email" 开关关闭，会直接返回 session（自动登录，无验证）
-        if (d && d.session && d.session.access_token) {
-          saveSession({ access_token: d.session.access_token, refresh_token: d.session.refresh_token, user: d.session.user || d.user, at: Date.now() });
-          return { signedIn: true };
-        }
-        // 否则需去邮箱点确认链接
-        return { needsConfirm: true };
-      });
+    // 优先走服务端注册：自动确认邮箱，不发确认信、不受 Supabase 发信限额影响
+    // （后台开了 "Confirm email" 时，免费版发信额度只有几封/小时，第 3 个用户就卡住）
+    return fetch('/api/auth-signup', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email: email, password: pass })
+    }).then(function (r) {
+      return r.json().then(function (d) { return { status: r.status, d: d }; })
+        .catch(function () { return { status: r.status, d: {} }; });
+    }).then(function (res) {
+      if (res.status === 200 && res.d && res.d.ok) {
+        return signIn(email, pass).then(function () { return { signedIn: true }; });
+      }
+      // 接口不存在/未配置时，回落到标准发信流程
+      if (res.status === 404 || res.status === 503) {
+        return gotrue('/signup', { method: 'POST', body: { email: email, password: pass } }).then(function (d) {
+          if (d && d.session && d.session.access_token) {
+            saveSession({ access_token: d.session.access_token, refresh_token: d.session.refresh_token, user: d.session.user || d.user, at: Date.now() });
+            return { signedIn: true };
+          }
+          return { needsConfirm: true };
+        });
+      }
+      var e = new Error((res.d && res.d.error) || 'Signup failed. Please try again.');
+      if (res.d && res.d.code) { e.code = res.d.code; }
+      throw e;
+    });
   }
   function signIn(email, pass) {
     return gotrue('/token?grant_type=password', { method: 'POST', body: { email: email, password: pass } })
