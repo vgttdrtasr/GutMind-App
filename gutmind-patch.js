@@ -1021,6 +1021,23 @@
     else { host.appendChild(box); }
   }
 
+  /* 动作区不许出现泡脚 —— 睡眠板块已经专门讲了，否则同一份报告教两遍 */
+  var MOVE_FALLBACKS = [
+    { name: 'A Ten-Minute Walk', how: 'Walk at an easy pace for ten minutes after your largest meal. Arms swinging, phone in your pocket. Notice whether your belly feels less tight afterward.' },
+    { name: 'Shoulder and Neck Rolls', how: 'Sit tall and roll your shoulders slowly back five times, then your neck gently side to side three times each way. Unhurried is the point.' },
+    { name: 'Long-Exhale Breathing', how: 'Six slow breaths: in for four counts, out for six. Let your shoulders drop on each exhale.' },
+    { name: 'Gentle Torso Twists', how: 'Stand with feet hip-width apart and twist slowly left and right, letting your arms swing loose. Five each side, no forcing.' }
+  ];
+
+  function sanitizeMovement(name, how) {
+    var combined = String(name || '') + ' ' + String(how || '');
+    if (!/soak|foot ?bath|\u6ce1\u811a|\u6d78\u6ce1/i.test(combined)) {
+      return { name: name, how: how };
+    }
+    var picked = MOVE_FALLBACKS[Math.floor(Math.random() * MOVE_FALLBACKS.length)];
+    return { name: picked.name, how: picked.how };
+  }
+
   function renderReport(raw) {
     var r = normalize(raw);
     try { if (raw && !raw._sleep) { raw._sleep = buildSleepPlan(); } } catch (e) {}
@@ -1042,8 +1059,9 @@
     txt('diagnosisLogic', r.tcm_logic);
     txt('teaName', r.teaName);
     txt('teaDesc', r.teaWhy);
-    txt('moveName', r.moveName);
-    txt('moveText', r.moveHow);
+    var _mv = sanitizeMovement(r.moveName, r.moveHow);
+    txt('moveName', _mv.name);
+    txt('moveText', _mv.how);
     txt('acuPointName', r.acuName);
     txt('acuPointHow', r.acuHow);
     txt('dietEnjoy', r.dietEnjoy);

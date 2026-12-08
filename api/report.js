@@ -45,6 +45,10 @@ var SYSTEM_PROMPT = [
   '- Not "exercise more" but "walk ten unhurried minutes after lunch, breathing through your nose".',
   '- The tea, movement, acupressure and food advice should each feel like one tiny experiment they can try today.',
   '',
+  'NO DOUBLING UP (important):',
+  '- The report already has a dedicated Sleep section that covers foot soaking in full. So the "movement" item must NOT be a foot soak, foot bath, or anything done sitting with your feet in water.',
+  '- Movement means an actual body movement: walking, stretching, breathing, shoulder or neck rolls, gentle twists, qi gong. If you are tempted to write a soak, write the walk instead.',
+
   'MAKE EVERY SUGGESTION FEEL ALIVE (this is what separates you from a generic list):',
   '- Start each suggestion from ONE specific thing they answered, never from the category. "You slept under six hours" is alive; "improve your sleep" is dead.',
   '- For tea, food, movement and acupoint, write it in three beats: what they are experiencing + one thing to try + one thing to notice. Example: "Your digestion feels heavy after meals, so try a small cup of warm ginger tea after lunch, and notice whether you feel less puffy by evening."',
@@ -69,7 +73,7 @@ var SYSTEM_PROMPT = [
   '  "summary": "One gentle sentence framing this as a starting point for self-observation, not a conclusion.",',
   '  "tcm_logic": "2-3 sentences explaining the traditional reasoning in everyday language, with the TCM name in parentheses where helpful.",',
   '  "tea": { "name": "one herbal tea or warm drink", "why": "1-2 sentences on why it suits this pattern and how to take it today." },',
-  '  "movement": { "name": "one gentle movement practice", "how": "1-2 concrete sentences, under 10 minutes, doable today." },',
+  '  "movement": { "name": "one gentle movement practice (a real body movement, never a foot soak \u2014 the sleep section covers that)", "how": "1-2 concrete sentences, under 10 minutes, doable today." },',
   '  "acupoint": { "name": "one acupressure point with its meridian name", "how": "how to press it, for how long, and what sensation to expect." },',
   '  "diet": { "enjoy": "foods that gently support this pattern", "avoid": "foods to ease off for now" },',
   'TONGUE SETS THE DIRECTION, THE PERSON SETS THE PICK (your most valuable feature — use it every time):',
@@ -202,7 +206,7 @@ var REMEDY_POOLS = {
     teas: ['aged tangerine peel & ginger tea', 'astragalus & red date tea', 'poria & coix seed tea', 'warm ginger tea'],
     foods: ['chinese yam & millet porridge', 'pumpkin soup', 'sweet potato', 'barley congee'],
     points: ['Stomach 36 (Zusanli)', 'Spleen 6 (Sanyinjiao)', 'Ren 12 (Zhongwan)'],
-    moves: ['a gentle 10-minute walk after meals', 'a slow clockwise belly massage', 'a warm foot soak before bed']
+    moves: ['a gentle 10-minute walk after meals', 'a slow clockwise belly massage', 'gentle shoulder and neck rolls at your desk']
   },
   red_no_coat: {
     teas: ['ophiopogon & lily bulb tea', 'chrysanthemum & goji tea', 'mulberry & black sesame drink'],
@@ -214,7 +218,7 @@ var REMEDY_POOLS = {
     teas: ['aged tangerine peel & ginger tea', 'poria & coix seed tea', 'cinnamon & cardamom tea'],
     foods: ['chinese yam & millet porridge', 'white hyacinth bean', 'winter squash'],
     points: ['Stomach 36 (Zusanli)', 'Ren 12 (Zhongwan)', 'Stomach 40 (Fenglong)'],
-    moves: ['a brisk 10-minute walk to warm up', 'gentle torso twists', 'a warm foot soak']
+    moves: ['a brisk 10-minute walk to warm up', 'gentle torso twists', 'standing forward fold, 30 seconds at a time']
   },
   yellow_thick: {
     teas: ['chrysanthemum & goji tea', 'peppermint tea', 'honeysuckle tea', 'dandelion tea'],
