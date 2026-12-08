@@ -1548,7 +1548,8 @@
     var params;
     try { params = new URLSearchParams(location.search); } catch (e) { return; }
     var state = params.get('checkout');
-    if (!state && (params.has('subscription_id') || params.has('ba_token') || params.has('PayerID'))) { state = 'success'; }
+    var subId = params.get('subscription_id') || params.get('ba_token');
+    if (!state && subId) { state = 'success'; }
     if (!state) { return; }
 
     // 立刻清掉 URL 参数，刷新时不再重复提示
@@ -1567,6 +1568,7 @@
 
     showNotice('Confirming your subscription…', 'info');
     var waitTries = 0, premiumTries = 0, MAX_PREMIUM = 15; // 15 次 x 4 秒 ≈ 1 分钟
+    var subIdSent = false;
     var poll = function () {
       var a = window.GutMindAuth;
       if (!a || !a.isLoggedIn || !a.isLoggedIn()) {
@@ -1575,6 +1577,15 @@
         showNotice('Thanks for subscribing! Sign in with the same email to unlock your plan.', 'info');
         autoHideNotice(14000);
         return;
+      }
+      // 关键：把 PayPal 订阅号登记到账户上，后续续费/取消都靠它关联
+      if (subId && !subIdSent) {
+        subIdSent = true;
+        a.getToken().then(function (t) {
+          var h = { 'Content-Type': 'application/json' };
+          if (t) { h['Authorization'] = 'Bearer ' + t; }
+          return fetch('/api/subscription', { method: 'POST', headers: h, body: JSON.stringify({ action: 'activate', paypal_subscription_id: subId }) });
+        }).catch(function () {});
       }
       fetchSubscription().then(function () {
         if (isPremium()) {

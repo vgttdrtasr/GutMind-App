@@ -41,10 +41,14 @@ module.exports = async function handler(req, res) {
       if (bySub && bySub.user_id) { matchedUserId = bySub.user_id; }
     }
 
-    // 2) 用 subscriber email 匹配（email 可能对不上，尽力而为）
+    // 2) 用 subscriber email 匹配（在 auth 用户表里找；自定义 user_profile 表当前为空，不能依赖它）
     if (!matchedUserId && email) {
-      var { data: byEmail } = await db.from('user_profile').select('id').eq('email', email).maybeSingle();
-      if (byEmail && byEmail.id) { matchedUserId = byEmail.id; }
+      try {
+        var { data: au } = await db.auth.admin.getUserByEmail(email);
+        if (au && au.user) { matchedUserId = au.user.id; }
+      } catch (e2) {
+        console.log('[paypal-webhook] email 查找失败: ' + (e2 && e2.message));
+      }
     }
 
     if (!matchedUserId) {
