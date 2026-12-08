@@ -179,7 +179,15 @@
       '.gm-score-card{padding:16px}' +
       '.gm-score-note{font-size:12px;line-height:1.6}' +
       '.gm-share-modal img{max-height:54vh}' +
-    '}'
+    '}',
+    /* ---- 睡眠板块 ---- */
+    '.gm-sleep-timeline{background:#F7F5EF;border:1px solid #E9E5D9;border-radius:12px;padding:12px 14px;margin:10px 0;display:flex;flex-direction:column;gap:8px}',
+    '.gm-sleep-step{display:flex;gap:10px;align-items:baseline;font-size:13px;color:#003F3C;line-height:1.5}',
+    '.gm-sleep-step b{color:#D4A373;font-variant-numeric:tabular-nums;white-space:nowrap;font-weight:700}',
+    '.gm-sleep-fit{font-size:13.5px;color:#003F3C;font-weight:600;margin:0 0 6px}',
+    '.gm-sleep-why{font-size:12.5px;color:#6B7280;margin:0 0 4px;line-height:1.55}',
+    '.gm-sleep-nights{font-size:12px;color:#6B7280;margin:10px 0 0;line-height:1.55}',
+    '.gm-sleep-safety{font-size:11.5px;color:#9A6B3F;margin:10px 0 0;line-height:1.5;padding-top:8px;border-top:1px dashed #E9E5D9}'
   ].join('');
 
   function injectStyles() {
@@ -457,6 +465,7 @@
 
   function handleAnalyze() {
     var ans = window.__GM_ANSWERS || {};
+    try { localStorage.setItem('gutmind_answers_v1', JSON.stringify(ans || {})); } catch (e) {}
     var payload = {
       gender: ans.gender || '',
       sleep_hours: ans.sleep || '',
@@ -780,8 +789,143 @@
       '<p class="gm-score-note">' + lowestBar(score) + ' is your main focus today.</p>';
   }
 
+  /* ============ 睡眠板块：按体质选池，池内随机（代码抽，AI 不参与） ============ */
+  var SLEEP_POOLS = {
+    warming: {
+      title: 'Warmth before sleep',
+      fit: 'You tend to run cold — warm the feet and let the heat rise.',
+      why: [
+        'Warm water at your feet pulls blood away from a busy head and helps your core cool down — that drop in core temperature is one of the strongest signals your body uses to start sleep.',
+        'Heat at the feet relaxes the small blood vessels there and lets your whole body let go of the day — and the letting-go is what carries you into sleep.'
+      ],
+      items: [
+        { name: '5–6 slices of fresh ginger', note: 'warming from the inside' },
+        { name: '1 cinnamon stick, broken in half', note: 'steady, slow warmth' },
+        { name: 'a small sprig of fresh rosemary', note: 'warming and clearing' },
+        { name: 'fresh ginger + a pinch of black pepper', note: 'a stronger kick of heat' },
+        { name: 'fresh ginger + 3 whole cloves', note: 'deep, slow warmth' }
+      ],
+      salt: true, temps: [102, 103, 104], mins: [15, 20]
+    },
+    cooling: {
+      title: 'A cool, fresh soak',
+      fit: 'You tend to run warm — keep the water a touch cooler and stop before you sweat.',
+      why: [
+        'For a body that runs warm, a slightly cooler soak settles the heat without pushing you to sweat — sweating too hard actually drains you.',
+        'Mint and sage give a clean, cooling feel that tells an overheated body to ease down toward sleep.'
+      ],
+      items: [
+        { name: 'a handful of fresh mint leaves', note: 'cooling and clearing' },
+        { name: '1–2 tsp dried sage', note: 'traditionally used for night sweats' },
+        { name: 'a handful of lemon balm', note: 'cooling and calming' },
+        { name: 'half a cup of apple cider vinegar', note: 'fresh and astringent' },
+        { name: 'a few cucumber slices + mint', note: 'light and cooling' }
+      ],
+      salt: false, temps: [100], mins: [10, 15]
+    },
+    neutral: {
+      title: 'A quiet wind-down',
+      fit: 'Your pattern is steadier — use this as a simple nightly signal to slow down.',
+      why: [
+        'The warm water is mostly ceremony: it gives you 15 quiet minutes while your body starts its nightly drop toward sleep.',
+        'A warm soak about an hour before bed is one of the best-supported, zero-cost ways to fall asleep a little faster.'
+      ],
+      items: [
+        { name: '2 chamomile tea bags', note: 'soft and soothing' },
+        { name: 'a handful of dried lavender', note: 'the classic sleep scent' },
+        { name: '2 passionflower tea bags', note: 'for a busy, wakeful mind' },
+        { name: 'dried rose petals + 2 chamomile tea bags', note: 'gentle and pretty' },
+        { name: 'lemon balm + a few drops of lavender oil', note: 'calming and fresh' }
+      ],
+      salt: true, temps: [102, 103, 104], mins: [15, 20]
+    },
+    plain: {
+      title: 'Plain warm water — nothing added',
+      fit: 'Your body tends toward inner dryness and heat, so keep it simple and short.',
+      why: [
+        'For your pattern, heat and herbs work against you — plain, mildly warm water settles you without adding more heat.',
+        'You do not need a stronger soak; a short, lukewarm one does the job without pulling more moisture out of you.'
+      ],
+      items: [
+        { name: 'plain warm water — no herbs, no salt', note: 'that is the whole point' }
+      ],
+      salt: false, temps: [100], mins: [10]
+    }
+  };
+
+  function sleepPoolFor(a) {
+    var tongue = a && a.tongue ? a.tongue : '';
+    var hotcold = a && a.hotcold ? a.hotcold : '';
+    if (tongue === 'gray_black') { return 'flag'; }
+    if (tongue === 'red_no_coat') { return 'plain'; }
+    if (tongue === 'yellow_thick') { return 'cooling'; }
+    if (tongue === 'pale_swollen') { return 'warming'; }
+    if (hotcold === 'hot_palms') { return 'plain'; }
+    if (hotcold === 'hot_sweat') { return 'cooling'; }
+    if (hotcold === 'cold_hands') { return 'warming'; }
+    return 'neutral';
+  }
+
+  function rpick(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+
+  function buildSleepPlan() {
+    var a = window.__GM_ANSWERS || {};
+    var poolKey = sleepPoolFor(a);
+    if (poolKey === 'flag') { return { pool: 'flag' }; }
+    var pool = SLEEP_POOLS[poolKey];
+    var item = rpick(pool.items);
+    var salt = pool.salt && Math.random() < 0.5;
+    return {
+      pool: poolKey,
+      title: pool.title,
+      fit: pool.fit,
+      why: rpick(pool.why),
+      item: item.name,
+      note: item.note,
+      salt: salt,
+      temp: rpick(pool.temps),
+      mins: rpick(pool.mins)
+    };
+  }
+
+  function renderSleepSection(plan) {
+    var content = $('gmPremiumContent');
+    var host = content || $('resultSection');
+    if (!host) { return; }
+    var existing = $('gmSleepSection');
+    if (existing) { existing.parentNode.removeChild(existing); }
+    var anchor = $('gmClosing');
+
+    var box = document.createElement('div');
+    box.id = 'gmSleepSection';
+    box.className = 'gm-section';
+
+    var inner;
+    if (!plan || plan.pool === 'flag') {
+      inner = '<h3 class="gm-section-title"><span class="gm-section-icon">🌙</span>Sleep & Your Pattern</h3>' +
+        '<p class="gm-sleep-fit">Your tongue points to something worth checking with a professional first.</p>' +
+        '<p class="gm-sleep-why">Skip the foot soaks for now — the note at the bottom is the part that matters for you.</p>';
+    } else {
+      inner = '<h3 class="gm-section-title"><span class="gm-section-icon">🛁</span>Sleep · ' + plan.title + '</h3>' +
+        '<p class="gm-sleep-fit">' + plan.fit + '</p>' +
+        '<p class="gm-sleep-why">' + plan.why + '</p>' +
+        '<div class="gm-sleep-timeline">' +
+          '<div class="gm-sleep-step"><b>21:45</b><span>Soak ' + plan.mins + ' min · ' + plan.temp + '°F · ' + plan.item + (plan.salt ? ' + half a cup of Epsom salt' : '') + '</span></div>' +
+          '<div class="gm-sleep-step"><b>22:10</b><span>Dry your feet, put on socks</span></div>' +
+          '<div class="gm-sleep-step"><b>23:00</b><span>Lights out</span></div>' +
+        '</div>' +
+        '<p class="gm-sleep-nights">Give it 3 nights. If nothing shifts by night 7, this is not your lever — look at caffeine after 2pm, then alcohol.</p>' +
+        '<p class="gm-sleep-safety">Test the water with your elbow, not your foot. Skip this if you are pregnant, have varicose veins, open skin, or diabetes with numb feet — or check with your doctor first.</p>';
+    }
+
+    box.innerHTML = inner;
+    if (anchor && anchor.parentNode === host) { host.insertBefore(box, anchor); }
+    else { host.appendChild(box); }
+  }
+
   function renderReport(raw) {
     var r = normalize(raw);
+    try { if (raw && !raw._sleep) { raw._sleep = buildSleepPlan(); } } catch (e) {}
     try { store.set('gutmind_last_report', { t: Date.now(), report: raw }); } catch (e) {}
     if (LAST_REPORT) { LAST_REPORT.pattern = r.pattern_name || ''; LAST_REPORT.summary = r.summary || r.tcm_logic || ''; }
     var box = $('resultSection');
@@ -806,6 +950,7 @@
     txt('dietEnjoy', r.dietEnjoy);
     txt('dietAvoid', r.dietAvoid);
     txt('gmClosing', r.closing);
+    renderSleepSection(raw && raw._sleep ? raw._sleep : buildSleepPlan());
     var _nc = $('gmNextCheck');
     if (_nc) {
       var _d = new Date(); _d.setDate(_d.getDate() + 7);
@@ -1317,6 +1462,15 @@
     buildFooter();
     softCleanCopy();
     loadRealTestimonials();
+
+    // 恢复上次答题（刷新后睡眠板块仍能按体质判池，方子不变）
+    try {
+      var _savedAnswers = JSON.parse(localStorage.getItem('gutmind_answers_v1') || 'null');
+      if (_savedAnswers && (!window.__GM_ANSWERS || !window.__GM_ANSWERS.tongue)) {
+        window.__GM_ANSWERS = _savedAnswers;
+        __gmAnswers = _savedAnswers;
+      }
+    } catch (e) {}
 
     var __retake = false;
     try { __retake = /[?&]retake=1/.test(location.search); } catch (e) {}
