@@ -199,8 +199,12 @@
     '.gm-plan7-why b{color:#D4A373;font-weight:700}',
     '.gm-plan7-nothing{font-size:12px;color:#9A6B3F;line-height:1.5;margin-top:3px}',
     '.gm-plan7-nothing b{font-weight:700}',
-    '.gm-tipcard-img{max-width:420px;margin:10px auto 0}',
-    '.gm-tipcard-img canvas{width:100%;height:auto;border-radius:14px;display:block;box-shadow:0 8px 24px rgba(0,63,60,.18)}'
+    '.gm-tipcard-img{max-width:230px;margin:10px auto 0}',
+    '.gm-tipcard-img canvas{width:100%;height:100%;border-radius:12px;display:block;box-shadow:0 4px 12px rgba(0,63,60,.14)}',
+    '.gm-tipdownload{margin-top:10px;display:inline-block;padding:6px 14px;background:none;border:1px solid #D4A373;border-radius:14px;font-size:12px;font-weight:600;color:#B07A3F;cursor:pointer;font-family:inherit}',
+    '.gm-update-btn{display:inline-block;padding:6px 16px;background:#003F3C;color:#fff;border:none;border-radius:16px;font-size:12.5px;font-weight:600;cursor:pointer;font-family:inherit}',
+    '.gm-update-btn:disabled{opacity:.45;cursor:default}',
+    '.gm-update-hint{font-size:11px;color:#9CA3AF;margin-top:6px;line-height:1.5}'
   ].join('');
 
   function injectStyles() {
@@ -1162,7 +1166,7 @@
       '<p class="gm-sleep-why">One small thing for after your first week. Do it most days \u2014 that is all it asks.</p>' +
       '<div class="gm-tipcard-img" id="gmTipCardImg"></div>' +
       '<div class="gm-sleep-why" style="margin-top:10px"><b>Why:</b> ' + tip.why + '</div>' +
-      '<button type="button" class="gm-plan7-toggle" id="gmTipDownload" style="margin-top:10px">Save this card \u2B07</button>';
+      '<button type="button" class="gm-tipdownload" id="gmTipDownload">Save this card \u2B07</button>';
 
     var anchor = $('gmClosing');
     if (anchor && anchor.parentNode === host) { host.insertBefore(box, anchor); }
@@ -1261,21 +1265,19 @@
     var usedToday = lock.updatedAt === todayStr();
     var changed = lock.fp !== answerFingerprint();
 
-    var hint = '';
-    if (usedToday) {
-      hint = '<p class="gm-sleep-why" style="margin-bottom:8px">Plan updated today \u2014 you can update again tomorrow.</p>';
-    } else if (changed) {
-      hint = '<p class="gm-sleep-why" style="margin-bottom:8px">Your answers have changed. You can update your plan to match them.</p>';
-    }
+    var hintText = usedToday
+      ? 'Once per day \u2014 you can update again tomorrow.'
+      : (changed ? 'Your answers changed \u2014 update to match them. Once per day.' : 'Updates your sleep plan, 7-day plan and daily fix to your latest answers. Once per day.');
 
     box.innerHTML =
       '<h3 class="gm-section-title"><span class="gm-section-icon">\u{1F504}</span>Keep Your Plan Fresh</h3>' +
-      hint +
-      '<button type="button" class="gm-plan7-toggle" id="gmUpdatePlanBtn"' + (usedToday ? ' disabled style="opacity:.5;cursor:default"' : '') + '>' +
-        (usedToday ? 'Updated today \u00b7 once per day' : 'Update my plan \u00b7 once per day') +
-      '</button>';
+      '<button type="button" class="gm-update-btn" id="gmUpdatePlanBtn"' + (usedToday ? ' disabled' : '') + '>' +
+        (usedToday ? 'Updated today' : 'Update my plan') +
+      '</button>' +
+      '<p class="gm-update-hint">' + hintText + '</p>';
 
-    var anchor = $('gmClosing');
+    // 放到 7 天计划上面（睡眠卡之后、7天计划之前）
+    var anchor = $('gmPlan7');
     if (anchor && anchor.parentNode === host) { host.insertBefore(box, anchor); }
     else { host.appendChild(box); }
 
