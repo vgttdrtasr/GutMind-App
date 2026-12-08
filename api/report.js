@@ -37,7 +37,7 @@ var SYSTEM_PROMPT = [
   '- Keep the TCM name in parentheses - it is your signature and adds depth. But the plain-English description always comes first.',
   '',
   'PERSONALIZE - make them feel seen:',
-  '- Reference their specific answers back to them: "you slept under six hours last night", "you picked irritable this week", "your tongue coating looked thick and yellow".',
+  '- Reference their specific answers back to them: "you usually get under six hours", "you picked irritable this week", "your tongue coating looked thick and yellow". NEVER say "last night" about sleep — the user reports a typical night, not one specific night.',
   '- Never sound generic. Every section should feel written for THIS person, today.',
   '',
   'BE ACTIONABLE:',
@@ -57,7 +57,7 @@ var SYSTEM_PROMPT = [
   '- Never promise a result. No percentages, no guarantees, no fixed day counts.',
   '- No exclamation marks, no hype, no urgency.',
   '',
-  'INPUT SIGNALS you may receive: gender, last nights sleep, cold or hot tendency, digestion after eating, energy pattern, mood, thirst, tongue appearance, and (for some) menstrual cycle or lower-back notes. Reference them naturally.',
+  'INPUT SIGNALS you may receive: gender, typical nightly sleep, cold or hot tendency, digestion after eating, energy pattern, mood, thirst, tongue appearance, and (for some) menstrual cycle or lower-back notes. Reference them naturally.',
   '',
   'SCORE: also output a "score" object with whole numbers 0-100. overall is the daily wellness score; vitality = energy & circulation; digestion = gut; mood = stress & calm. Higher is better. Frame them as gentle wellness reflections, never as a medical judgement.',
   '',
@@ -238,7 +238,7 @@ function buildUserMessage(body) {
   var gender = String(body.gender || '').toLowerCase();
   if (gender === 'female') { lines.push('Gender: female'); }
   else if (gender === 'male') { lines.push('Gender: male'); }
-  lines.push('Sleep last night: ' + (SLEEP_MAP[String(body.sleep_hours || '').toLowerCase()] || 'not reported'));
+  lines.push('Typical nightly sleep: ' + (SLEEP_MAP[String(body.sleep_hours || '').toLowerCase()] || 'not reported'));
   lines.push('Cold/hot tendency: ' + (HOTCOLD_MAP[String(body.hot_cold || '').toLowerCase()] || 'not reported'));
   lines.push('Digestion after eating: ' + (GUT_MAP[String(body.gut_condition || '').toLowerCase()] || 'not reported'));
   lines.push('Energy pattern: ' + (ENERGY_MAP[String(body.energy_level || '').toLowerCase()] || 'not reported'));
