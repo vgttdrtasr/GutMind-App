@@ -146,10 +146,12 @@ var MOOD_MAP = {
   calm: 'mostly calm'
 };
 var THIRST_MAP = {
-  cold_drink: 'thirsty and craves cold drinks',
-  warm_drink: 'thirsty and prefers warm drinks',
-  no_thirst: 'rarely thirsty',
-  normal: 'normal thirst'
+  cold_drink: 'drinks mostly iced drinks or iced coffee, even in cold weather',
+  warm_drink: 'drinks mostly hot coffee or hot tea',
+  soda: 'drinks mostly diet soda or sparkling water',
+  dairy: 'drinks mostly milk, smoothies or dairy',
+  no_thirst: 'does not drink much and is rarely thirsty',
+  normal: 'drinks mostly plain water'
 };
 var PERIOD_MAP = {
   regular: 'a regular cycle',

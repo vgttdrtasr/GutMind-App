@@ -275,12 +275,14 @@
       { v: 'racing', label: 'Mind won\u2019t switch off' },
       { v: 'calm', label: 'Mostly calm' }
     ]},
-    { key: 'thirst', q: 'How thirsty are you — and what do you reach for?', opts: [
-      { v: 'cold_drink', label: 'Thirsty, crave cold drinks' },
-      { v: 'warm_drink', label: 'Thirsty, prefer warm' },
-      { v: 'no_thirst', label: 'Rarely thirsty' },
-      { v: 'normal', label: 'Normal' }
-    ]},
+      { key: 'thirst', q: 'On a typical day, what do you drink most?', opts: [
+    { v: 'cold_drink', label: 'Iced drinks or iced coffee \u2014 even in cold weather' },
+    { v: 'warm_drink', label: 'Hot coffee or hot tea' },
+    { v: 'soda', label: 'Diet soda or sparkling water' },
+    { v: 'dairy', label: 'Milk, smoothies or dairy' },
+    { v: 'no_thirst', label: 'I don\u2019t drink much \u2014 I\u2019m rarely thirsty' },
+    { v: 'normal', label: 'Mostly plain water' }
+  ]},
     { key: 'tongue', q: 'Quick look in the mirror — which tongue is closest?', tongue: true, opts: GM_TONGUE_OPTS }
   ];
   var GM_QUIZ_FEMALE = [
