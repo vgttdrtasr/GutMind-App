@@ -98,7 +98,7 @@
     '.gm-diet-enjoy .gm-diet-label{color:#166534}',
     '.gm-diet-avoid .gm-diet-label{color:#C62828}',
     '.gm-diet p{font-size:13.5px;color:#374151;line-height:1.6;margin:0}',
-    '.gm-view-quiz .daily-tracker,.gm-view-quiz .testimonials-section,.gm-view-quiz .insights-section,.gm-view-quiz .result-section{display:none !important}',
+    '.gm-view-quiz .daily-tracker,.gm-view-quiz .insights-section,.gm-view-quiz .result-section{display:none !important}',
     '.gm-quiz{max-width:520px;margin:0 auto;text-align:left}',
     '.gm-quiz-progress{height:6px;background:#E9E5D9;border-radius:6px;overflow:hidden;margin-bottom:22px}',
     '.gm-quiz-bar{height:100%;background:linear-gradient(90deg,#D4A373,#003F3C);border-radius:6px;transition:width .3s ease}',
@@ -1424,7 +1424,7 @@
       '</div>' +
       '<div class="gm-feedback-extra" id="gmFeedbackExtra">' +
         '<input type="text" class="gm-feedback-input" id="gmFeedbackComment" maxlength="500" placeholder="Optional: leave a line for other users">' +
-        '<label class="gm-feedback-share"><input type="checkbox" id="gmFeedbackShare" checked> OK to share anonymously on our homepage</label>' +
+        '<label class="gm-feedback-share"><input type="checkbox" id="gmFeedbackShare" checked> OK to share anonymously</label>' +
         '<button type="button" class="gm-feedback-send" id="gmFeedbackSend">Send</button>' +
       '</div>';
     rs.appendChild(bar);
@@ -1461,7 +1461,7 @@
     }).then(function (r) { return r.json(); }).then(function () {
       var shareOkSaved = !!shareOk && (comment || '').trim().length >= 8;
       bar.innerHTML = '<span class="gm-feedback-thanks">' +
-        (shareOkSaved ? 'Thank you! Your words may appear on our homepage.' : 'Thanks! Your feedback helps us improve.') +
+        (shareOkSaved ? 'Thank you! Your note helps us improve.' : 'Thanks! Your feedback helps us improve.') +
         '</span>';
     }).catch(function () {
       bar.innerHTML = '<span class="gm-feedback-thanks">Thanks for the feedback!</span>';
@@ -1694,36 +1694,6 @@
     updateAskCounter();
   }
 
-  function loadRealTestimonials() {
-    var grid = qs('.testimonials-grid');
-    if (!grid) { return; }
-    fetch('/api/feedback').then(function (r) { return r.json(); }).then(function (d) {
-      var list = (d && d.comments) || [];
-      if (!list.length) { return; }
-      var sub = qs('.testimonials-section .insights-subtitle');
-      var title = qs('.testimonials-section .insights-title');
-      if (title) { title.textContent = 'What early users are saying'; }
-      if (sub) { sub.textContent = 'Real feedback shared with permission.'; }
-      grid.innerHTML = '';
-      list.forEach(function (text) {
-        var card = document.createElement('div');
-        card.className = 'testimonial-card';
-        var p1 = document.createElement('p');
-        p1.className = 'testimonial-text';
-        p1.textContent = '\u201c' + text + '\u201d';
-        var det = document.createElement('div');
-        det.className = 'user-details';
-        var h4 = document.createElement('h4');
-        h4.textContent = 'Beta user';
-        var p2 = document.createElement('p');
-        p2.textContent = 'Shared anonymously';
-        det.appendChild(h4); det.appendChild(p2);
-        card.appendChild(p1); card.appendChild(det);
-        grid.appendChild(card);
-      });
-    }).catch(function () {});
-  }
-
   function buildFooter() {
     if ($('gmFooterDisclaimer')) { return; }
     var container = qs('.container');
@@ -1743,7 +1713,6 @@
     buildAsk();
     buildFooter();
     softCleanCopy();
-    loadRealTestimonials();
 
     // 恢复上次答题（刷新后睡眠板块仍能按体质判池，方子不变）
     try {
