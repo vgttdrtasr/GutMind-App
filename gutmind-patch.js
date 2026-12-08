@@ -213,6 +213,9 @@
     '.gm-plan-status-row{display:flex;align-items:center;justify-content:space-between;gap:10px}',
     '.gm-plan-status-label{font-size:12.5px;font-weight:600;color:#003F3C;line-height:1.4}',
     '.gm-plan-status .gm-update-hint{margin-top:4px}',
+    '.gm-ended-note{display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:#FFF7ED;border:1px solid #FED7AA;border-radius:12px;padding:12px 14px;margin:0 0 16px;font-size:13px;color:#9A3412;line-height:1.5}',
+    '.gm-ended-note span{flex:1;min-width:190px}',
+    '.gm-ended-note button{background:#003F3C;color:#fff;border:0;border-radius:20px;padding:8px 16px;font-size:12.5px;font-weight:700;cursor:pointer;font-family:inherit;white-space:nowrap}',
     '.gm-notice{position:fixed;top:0;left:0;right:0;z-index:10000;display:flex;align-items:flex-start;gap:12px;padding:12px 16px;font-size:13.5px;line-height:1.5;box-shadow:0 2px 14px rgba(0,0,0,.1);transform:translateY(-110%);transition:transform .35s ease}',
     '.gm-notice.is-open{transform:translateY(0)}',
     '.gm-notice--ok{background:#ECFDF5;color:#065F46;border-bottom:1px solid #A7F3D0}',
@@ -498,6 +501,12 @@
   }
 
   function handleAnalyze() {
+    // 到期用户不可以开新一轮检查（复测需续费）
+    if (isExpired()) {
+      showToast('Your plan has ended \u2014 renew to take a new check.');
+      openPaywallModal('renew');
+      return;
+    }
     // 每天最多 3 次报告（首次 + 2 次重测），防止无限刷 AI
     var RETAKE_KEY = 'gutmind_analyze_v1';
     var RETAKE_LIMIT = 3;
@@ -1224,6 +1233,25 @@
     var existing = $('gmUpdatePlan');
     if (existing) { existing.parentNode.removeChild(existing); }
 
+    // 到期用户：报告仍可读，但更新/复测需要续费
+    if (isExpired()) {
+      var boxE = document.createElement('div');
+      boxE.id = 'gmUpdatePlan';
+      boxE.className = 'gm-plan-status';
+      boxE.innerHTML =
+        '<div class="gm-plan-status-row">' +
+          '<span class="gm-plan-status-label">\u{1F504} Your plan</span>' +
+          '<button type="button" class="gm-update-btn" id="gmUpdatePlanBtn">Renew</button>' +
+        '</div>' +
+        '<p class="gm-update-hint">Your plan has ended \u2014 renew to update this plan or take a new check.</p>';
+      var anchorE = $('gmSleepSection');
+      if (anchorE && anchorE.parentNode === host) { host.insertBefore(boxE, anchorE); }
+      else { host.appendChild(boxE); }
+      var btnE = $('gmUpdatePlanBtn');
+      if (btnE) { btnE.addEventListener('click', function () { openPaywallModal('renew'); }); }
+      return;
+    }
+
     var lock = loadPlanLock();
     if (!lock || !lock.sleep) { return; }
 
@@ -1270,6 +1298,7 @@
   }
 
   function renderReport(raw) {
+    window.__GM_LAST_RAW = raw;
     var r = normalize(raw);
     var _lock = currentPlan(raw);
     try { raw._sleep = _lock.sleep; raw._plan7 = _lock.plan7; raw._tip = _lock.tip; } catch (e) {}
@@ -1343,6 +1372,11 @@
   }
 
   function backToCheckin() {
+    if (isExpired()) {
+      showToast('Your plan has ended \u2014 renew to take a new check.');
+      openPaywallModal('renew');
+      return;
+    }
     try { localStorage.removeItem('gutmind_last_report'); } catch (e) {}
     exitReportView();
   }
@@ -1408,7 +1442,7 @@
           PREMIUM_CACHED = d;
           // 成功后写本地缓存（刷新时乐观解锁用）
           try {
-            if (d) { localStorage.setItem(SUB_CACHE_KEY, JSON.stringify({ t: Date.now(), premium: !!d.premium, status: d.status })); }
+            if (d) { localStorage.setItem(SUB_CACHE_KEY, JSON.stringify({ t: Date.now(), premium: !!d.premium, status: d.status, expired: !!d.expired })); }
           } catch (e) {}
           return d;
         })
@@ -1477,13 +1511,58 @@
     });
   }
 
+  // 订阅已到期（曾经有方案，现在不再有效）——报告可读，但更新/复测需续费
+  function cachedExpired() {
+    try {
+      var c = JSON.parse(localStorage.getItem(SUB_CACHE_KEY) || 'null');
+      return !!(c && c.expired && (Date.now() - c.t) < 30 * 60 * 1000);
+    } catch (e) { return false; }
+  }
+
   function isPremium() {
     return !!(PREMIUM_CACHED && PREMIUM_CACHED.premium);
+  }
+
+  function isExpired() {
+    if (PREMIUM_CACHED) { return !!PREMIUM_CACHED.expired; }
+    return cachedExpired();
+  }
+
+  function renderEndedNote() {
+    var rs = $('resultSection');
+    if (!rs || $('gmEndedNote')) { return; }
+    var box = document.createElement('div');
+    box.id = 'gmEndedNote';
+    box.className = 'gm-ended-note';
+    box.innerHTML =
+      '<span>Your plan has ended \u2014 your report stays yours to read. Renew to keep updating.</span>' +
+      '<button type="button" id="gmEndedRenew">Renew</button>';
+    rs.insertBefore(box, rs.firstChild);
+    var b = $('gmEndedRenew');
+    if (b) { b.addEventListener('click', function () { openPaywallModal('renew'); }); }
+  }
+
+  function removeEndedNote() {
+    var n = $('gmEndedNote');
+    if (n && n.parentNode) { n.parentNode.removeChild(n); }
   }
 
   function applyPaywall() {
     var content = $('gmPremiumContent');
     if (!content) { return; }
+
+    // 到期用户：已生成的报告继续可读；只是不能再更新/复测，顶部给一句温和的续费提示
+    if (isExpired()) {
+      content.classList.remove('gm-premium-locked');
+      content.classList.add('gm-unlocked');
+      var pwE = $('gmPaywallSection');
+      if (pwE) { pwE.style.display = 'none'; }
+      renderEndedNote();
+      renderUpdateButton(window.__GM_LAST_RAW || null);
+      return;
+    }
+    removeEndedNote();
+
     var auth = window.GutMindAuth;
     var loggedIn = !!(auth && auth.isLoggedIn && auth.isLoggedIn());
     // 解锁：服务端确认 premium；或（本地有登录缓存 + 订阅缓存显示 premium）——刷新时乐观解锁，避免闪烁
@@ -1760,7 +1839,12 @@
     if (auth && auth.open) { auth.open(); }
   }
 
-  function openPaywallModal() {
+  function openPaywallModal(reason) {
+    var renew = reason === 'renew';
+    var titleTxt = renew ? 'Resume your plan' : 'You used your 2 free questions today';
+    var subTxt = renew
+      ? 'Your plan has ended. Renew to keep updating your report and taking new checks.'
+      : 'Go unlimited and keep asking about your own report.';
     var m = $('gmPaywallModal');
     if (!m) {
       m = document.createElement('div');
@@ -1769,8 +1853,8 @@
       m.innerHTML = '<div class="gm-modal-card">' +
         '<button type="button" class="gm-modal-close" id="gmModalClose" aria-label="Close">\u00d7</button>' +
         '<div class="gm-lock" style="font-size:26px;margin-bottom:6px">\u{1F512}</div>' +
-        '<h3 class="gm-overlay-title" style="font-size:17px;color:#003F3C;margin-bottom:4px">You used your 2 free questions today</h3>' +
-        '<p class="gm-overlay-sub" style="font-size:12.5px;color:#6B7280;margin:0 auto 14px;max-width:300px;line-height:1.5">Go unlimited and keep asking about your own report.</p>' +
+        '<h3 class="gm-overlay-title" style="font-size:17px;color:#003F3C;margin-bottom:4px">' + titleTxt + '</h3>' +
+        '<p class="gm-overlay-sub" style="font-size:12.5px;color:#6B7280;margin:0 auto 14px;max-width:300px;line-height:1.5">' + subTxt + '</p>' +
         planHTML() +
       '</div>';
       document.body.appendChild(m);
@@ -1778,6 +1862,10 @@
       var c = $('gmModalClose');
       if (c) { c.addEventListener('click', closeModal); }
     }
+    var tEl = m.querySelector('.gm-overlay-title');
+    if (tEl) { tEl.textContent = titleTxt; }
+    var sEl = m.querySelector('.gm-overlay-sub');
+    if (sEl) { sEl.textContent = subTxt; }
     m.classList.add('gm-modal--open');
   }
   function closeModal() { var m = $('gmPaywallModal'); if (m) { m.classList.remove('gm-modal--open'); } }
@@ -1836,6 +1924,7 @@
 
     var __retake = false;
     try { __retake = /[?&]retake=1/.test(location.search); } catch (e) {}
+    if (__retake && isExpired()) { __retake = false; } // 到期用户不要清掉旧报告
     if (__retake) {
       try { localStorage.removeItem('gutmind_last_report'); } catch (e) {}
       if (window.GutMindTrack && window.GutMindTrack.reset) { window.GutMindTrack.reset(); }

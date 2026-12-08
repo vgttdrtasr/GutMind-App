@@ -18,12 +18,35 @@ function authUser(db, req) {
   }).catch(function () { return null; });
 }
 
-function toPremium(sub) {
-  if (!sub) { return false; }
+// 订阅状态判定
+// premium=true  → 完整权限
+// expired=true  → 曾经有方案但已结束：旧报告可读，更新/复测需续费
+// 两者都为 false → 从未订阅（正常付费墙）
+function evaluate(sub) {
+  if (!sub) { return { premium: false, expired: false }; }
   var now = Date.now();
-  var trialOk = sub.trial_ends_at && new Date(sub.trial_ends_at).getTime() > now;
-  var active = sub.status === 'active' || sub.status === 'trial' || sub.status === 'trialing';
-  return !!(active || trialOk);
+  var status = String(sub.status || '').toLowerCase();
+  var trialEnd = sub.trial_ends_at ? new Date(sub.trial_ends_at).getTime() : 0;
+  var periodEnd = sub.current_period_end ? new Date(sub.current_period_end).getTime() : 0;
+
+  // 试用：只认时间，不认状态字面值（老数据 status 可能一直停在 trial）
+  if (status === 'trial' || status === 'trialing') {
+    if (trialEnd && trialEnd > now) { return { premium: true, expired: false }; }
+    return { premium: false, expired: true };
+  }
+
+  // 正式订阅：有明确的周期结束时间且已过 → 视为到期（webhook 迟到时的兜底）
+  if (status === 'active') {
+    if (periodEnd && periodEnd <= now) { return { premium: false, expired: true }; }
+    return { premium: true, expired: false };
+  }
+
+  // 付款确认中：既不解锁也不当作已到期
+  if (status === 'pending') { return { premium: false, expired: false }; }
+
+  // cancelled / expired / suspended / 其他：只有曾经付过费或试用过才算"到期"
+  var hadPlan = !!(sub.stripe_sub || trialEnd || periodEnd);
+  return { premium: false, expired: hadPlan };
 }
 
 module.exports = async function handler(req, res) {
@@ -37,12 +60,15 @@ module.exports = async function handler(req, res) {
   if (req.method === 'GET') {
     try {
       var { data: sub } = await db.from('subscription').select('*').eq('user_id', userId).order('created_at', { ascending: false }).limit(1).maybeSingle();
+      var ev = evaluate(sub);
       return res.status(200).json({
         configured: true,
-        premium: toPremium(sub),
+        premium: ev.premium,
+        expired: ev.expired,
         plan: sub ? sub.plan : null,
         status: sub ? sub.status : null,
-        trialEndsAt: sub ? sub.trial_ends_at : null
+        trialEndsAt: sub ? sub.trial_ends_at : null,
+        currentPeriodEnd: sub ? sub.current_period_end : null
       });
     } catch (err) {
       console.error('[subscription]', err && err.message);
@@ -60,7 +86,8 @@ module.exports = async function handler(req, res) {
         var { data: trialSub } = await db.from('subscription').select('*').eq('user_id', userId).order('created_at', { ascending: false }).limit(1).maybeSingle();
         if (trialSub && trialSub.trial_ends_at) {
           // 已经试用过（或试用中），不重复给
-          return res.status(200).json({ configured: true, premium: toPremium(trialSub), status: trialSub.status, trialEndsAt: trialSub.trial_ends_at, alreadyTrialed: true });
+          var evT = evaluate(trialSub);
+          return res.status(200).json({ configured: true, premium: evT.premium, expired: evT.expired, status: trialSub.status, trialEndsAt: trialSub.trial_ends_at, alreadyTrialed: true });
         }
         var trialEnd = new Date(Date.now() + 3 * 24 * 60 * 60 * 1000).toISOString();
         if (trialSub) {
