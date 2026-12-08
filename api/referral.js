@@ -4,8 +4,9 @@
  *   action=create  → 生成邀请码（需登录）
  *   action=redeem  → 被邀请人兑换（注册成功后立即调用，需登录）
  *   action=me      → 查询我的邀请码 + 已获得天数（需登录）
- * 规则：仅邀请人（分享者）得 7 天；被邀请人注册成功即结算（不要求完成测试，避免"承诺了拿不到"）。
- *       一生只结算一次，累计封顶 30 天，单人最多邀 10 人
+ * 规则：仅邀请人（分享者）得 7 天；被邀请人注册成功即结算（不要求完成测试）。
+ *       分享者的链接永久有效、可反复给不同朋友用；每个新用户一生只触发一次奖励；
+ *       分享者累计封顶 30 天（约 4 人）、最多 10 人。
  */
 'use strict';
 var supabase = require('../lib/supabase.js');
@@ -94,18 +95,29 @@ module.exports = async function handler(req, res) {
       // 结算时机：被邀请人注册成功后立即结算
       // （旧逻辑要求"完成测试"，但多数人注册后不做题，导致邀请人永远拿不到 7 天 → 失信）
 
-      // 找这条邀请
+      // 找分享者的常驻邀请码
       var { data: ref } = await db.from('referral').select('*').eq('code', refCode).maybeSingle();
       if (!ref) { return res.status(404).json({ error: 'Invalid code' }); }
-      if (ref.inviter_id === userId) { return res.status(400).json({ error: 'Cannot invite yourself' }); }
-      if (ref.status === 'rewarded') { return res.status(200).json({ configured: true, already: true }); }
+      var inviterId = ref.inviter_id;
+      if (inviterId === userId) { return res.status(400).json({ error: 'Cannot invite yourself' }); }
 
-      // 邮箱去重：同一被邀请邮箱只算一次（通过 invitee_id 已绑定判断）
-      // 一生只结算一次 → status 更新为 rewarded
-      var { error: upErr } = await db.from('referral')
-        .update({ status: 'rewarded', invitee_id: userId })
-        .eq('id', ref.id);
-      if (upErr) { throw upErr; }
+      // 每个新用户一生只能触发一次奖励（防止同一个人反复兑换）
+      var { count: alreadyRewarded } = await db.from('referral')
+        .select('*', { count: 'exact', head: true })
+        .eq('invitee_id', userId).eq('status', 'rewarded');
+      if (alreadyRewarded > 0) {
+        return res.status(200).json({ configured: true, already: true });
+      }
+
+      // 分享者奖励上限：最多 10 人，且总天数不超过 MAX_TOTAL（30 天 = 约 4 人）
+      var { count: rewardedCount } = await db.from('referral')
+        .select('*', { count: 'exact', head: true })
+        .eq('inviter_id', inviterId).eq('status', 'rewarded');
+      var capByDays = Math.floor(MAX_TOTAL / REWARD_DAYS);
+      var cap = Math.min(MAX_INVITES, capByDays > 0 ? capByDays : MAX_INVITES);
+      if ((rewardedCount || 0) >= cap) {
+        return res.status(200).json({ configured: true, capped: true, rewardDays: 0, limit: cap * REWARD_DAYS });
+      }
 
       // 只给邀请人（分享者）加 7 天试用（落地到 subscription.trial_ends_at）
       var nowMs = Date.now();
@@ -123,8 +135,13 @@ module.exports = async function handler(req, res) {
         }
       }
 
-      // 仅邀请人 +7 天；被邀请人不加天数（分享才有奖励）
-      await extendTrial(ref.inviter_id);
+      // 记一条"已奖励"记录（新行），保持分享者的常驻码不变 —— 同一个链接可以反复给不同朋友用
+      var { error: insErr } = await db.from('referral').insert({
+        inviter_id: inviterId, invitee_id: userId, invitee_email: '', code: code(), status: 'rewarded'
+      });
+      if (insErr) { throw insErr; }
+
+      await extendTrial(inviterId);
 
       return res.status(200).json({ configured: true, already: false, rewardDays: REWARD_DAYS, inviterRewarded: true });
     }
