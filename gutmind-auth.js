@@ -139,15 +139,18 @@
     if (!btn) { return; }
     if (!CONFIGURED) { btn.style.display = 'none'; return; }
     btn.style.display = 'inline-block';
+    var narrow = false;
+    try { narrow = window.innerWidth <= 600; } catch (e) {}
     if (session && session.user && session.user.email) {
       var em = session.user.email;
       var name = em.split('@')[0];
-      if (name.length > 16) { name = name.slice(0, 16) + '\u2026'; }
-      btn.textContent = name + ' \u00b7 Sign out';
+      var maxLen = narrow ? 10 : 16;
+      if (name.length > maxLen) { name = name.slice(0, maxLen) + '\u2026'; }
+      btn.textContent = narrow ? 'Sign out' : (name + ' \u00b7 Sign out');
       btn.style.background = '#fff';
       btn.style.color = '#003F3C';
     } else {
-      btn.textContent = 'Sign in · Save your progress';
+      btn.textContent = narrow ? 'Sign in' : 'Sign in \u00b7 Save your progress';
       btn.style.background = '#003F3C';
       btn.style.color = '#fff';
     }
