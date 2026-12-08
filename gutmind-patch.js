@@ -1386,11 +1386,11 @@
         '<button type="button" class="gm-plan gm-plan--monthly" data-plan="monthly">' +
           '<span class="gm-ribbon">Start here</span>' +
           '<span class="gm-plan-price">$9.90<span class="gm-plan-per">/month</span></span>' +
-          '<span class="gm-plan-sub">Cancel anytime · unlock full tracking</span>' +
+          '<span class="gm-plan-sub">Cancel anytime · unlock everything</span>' +
         '</button></div>' +
         '<button type="button" class="gm-plan gm-plan--annual" data-plan="annual">' +
           '<span class="gm-plan-price">$59.90<span class="gm-plan-per">/year</span></span>' +
-          '<span class="gm-plan-sub">Save 50% · just $4.99/month</span>' +
+          '<span class="gm-plan-sub">About $5 a month · billed yearly</span>' +
         '</button></div>' +
       '</div>' +
       '<div class="trust-badges" style="margin-top:12px"><span>🔒 Secure checkout</span> | <span>🛡️ GDPR Compliant</span></div>';

@@ -189,6 +189,13 @@
         }
         .unlock-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(0,63,60,0.3); }
         .trust-badges { font-size: 11px; color: #888; margin-top: 10px; display: flex; justify-content: center; gap: 10px; }
+        .gm-paywall-list { list-style: none; margin: 0 auto 18px; padding: 0; max-width: 380px; text-align: left; display: flex; flex-direction: column; gap: 11px; }
+        .gm-paywall-list li { display: flex; gap: 10px; align-items: flex-start; font-size: 13px; color: var(--text-dark); line-height: 1.4; }
+        .gm-paywall-list li > span { font-size: 16px; line-height: 1.35; flex: 0 0 auto; }
+        .gm-paywall-list li b { display: block; font-weight: 700; }
+        .gm-paywall-list li em { display: block; font-style: normal; font-size: 12px; color: #6B7280; margin-top: 1px; }
+        .gm-paywall-refund { font-size: 11.5px; color: #9A6B3F; margin: 12px auto 0; max-width: 360px; line-height: 1.55; }
+        .gm-premium-note { font-size: 11.5px; color: #9CA3AF; line-height: 1.6; margin: 0 0 18px; padding-bottom: 12px; border-bottom: 1px dashed var(--border-color); }
         /* 留邮箱与AI问答 */
         .lead-gen-box {
             margin-top: 30px; padding: 25px; background: #F8F9FA; border-radius: 12px; text-align: center;
@@ -371,13 +378,20 @@
                 <p class="gm-privacy-note">Privacy: your answers are used only to build this report — never saved or shared. We ask you to pick a tongue image, never to upload a photo.</p>
             </div>
             <div class="paywall-section" id="gmPaywallSection">
-                <div class="gm-lock" style="font-size:30px;margin-bottom:8px">🔒</div>
-                <h3 style="font-size:19px;color:#003F3C;margin-bottom:6px">Unlock your full wellness plan</h3>
-                <p style="font-size:13.5px;color:#6B7280;max-width:380px;margin:0 auto 16px;line-height:1.6">Your pattern is ready. Upgrade to reveal your personalized tea, movement, acupressure and food plan — and track your scores over time.</p>
+                <div class="gm-lock" style="font-size:26px;margin-bottom:6px">🔒</div>
+                <h3 style="font-size:19px;color:#003F3C;margin-bottom:6px">Unlock your full plan</h3>
+                <p style="font-size:13.5px;color:#6B7280;max-width:400px;margin:0 auto 16px;line-height:1.6">Your pattern is ready. One subscription unlocks everything below — and keeps it matched to your body as it changes.</p>
+                <ul class="gm-paywall-list">
+                    <li><span>🌙</span><div><b>Tonight's wind-down</b><em>A sleep routine built for your pattern</em></div></li>
+                    <li><span>📅</span><div><b>Your 7-day plan</b><em>One small step a day, not a list</em></div></li>
+                    <li><span>🍀</span><div><b>Your daily little fix</b><em>One thing, chosen for you</em></div></li>
+                </ul>
                 <div id="gmPaywallPlans"></div>
-                <div class="trust-badges" style="margin-top:12px"><span>🔒 Secure checkout</span> | <span>🛡️ GDPR Compliant</span></div>
+                <p class="gm-paywall-refund">Not for you? Email us within 7 days and we refund it — no questions asked.</p>
+                <div class="trust-badges" style="margin-top:8px"><span>🔒 Secure checkout</span> | <span>🛡️ GDPR Compliant</span></div>
             </div>
             <div id="gmPremiumContent" class="gm-premium-content">
+            <p class="gm-premium-note">Wellness guidance, not medical advice. The red flags at the bottom of this report still apply.</p>
             <div class="gm-section">
                 <h3 class="gm-section-title"><span class="gm-section-icon">🍵</span>Herbal Tea</h3>
                 <h4 id="teaName" class="highlight"></h4>
