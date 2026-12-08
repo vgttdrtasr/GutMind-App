@@ -82,7 +82,7 @@
     '.gm-share-btn:hover{background:#c08a2c}',
     '.gm-share-modal{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;align-items:center;justify-content:center;padding:20px;z-index:10000}',
     '.gm-share-modal img{max-width:90vw;max-height:64vh;border-radius:14px;box-shadow:0 20px 50px rgba(0,0,0,.35)}',
-    '.gm-share-actions{display:flex;gap:10px;justify-content:center;margin-top:14px}',
+    '.gm-share-actions{display:flex;gap:10px;justify-content:center;margin-top:14px;flex-wrap:wrap}',
     '.gm-view-report .main-workspace{display:none !important}',
     '.gm-section{background:#fff;border:1px solid #E9E5D9;border-radius:12px;padding:12px 14px;margin-bottom:10px;text-align:left}',
     '.gm-section-title{display:flex;align-items:center;gap:7px;font-size:10.5px;font-weight:700;color:#B45309;letter-spacing:.8px;text-transform:uppercase;margin-bottom:8px}',
@@ -165,7 +165,21 @@
     '.gm-feedback-share input{width:15px;height:15px;accent-color:#003F3C;cursor:pointer}',
     '.gm-feedback-send{align-self:flex-start;background:#003F3C;color:#fff;border:none;border-radius:20px;padding:9px 20px;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit}',
     '.gm-feedback-send:hover{background:#005a56}',
-    '.gm-feedback-skip{align-self:flex-start;background:none;border:none;color:#9CA3AF;font-size:12px;cursor:pointer;padding:2px;font-family:inherit;text-decoration:underline}'
+    '.gm-feedback-skip{align-self:flex-start;background:none;border:none;color:#9CA3AF;font-size:12px;cursor:pointer;padding:2px;font-family:inherit;text-decoration:underline}',
+    /* ---- 手机端：分数卡改为上下排列，避免量表被挤成一坨 ---- */
+    '@media (max-width:768px){' +
+      '.gm-score-layout{flex-direction:column;align-items:stretch;gap:14px}' +
+      '.gm-ring{width:84px;height:84px;align-self:center}' +
+      '.gm-score-side{width:100%}' +
+      '.gm-score-grade{text-align:center;margin:0 0 12px;display:block}' +
+      '.gm-score-bars{gap:11px}' +
+      '.gm-score-bar-row{gap:7px}' +
+      '.gm-score-bar-name{width:92px;font-size:10.5px;line-height:1.25;white-space:normal}' +
+      '.gm-score-bar-val{width:24px;font-size:11.5px}' +
+      '.gm-score-card{padding:16px}' +
+      '.gm-score-note{font-size:12px;line-height:1.6}' +
+      '.gm-share-modal img{max-height:54vh}' +
+    '}'
   ].join('');
 
   function injectStyles() {
@@ -634,9 +648,26 @@
     modal.appendChild(img);
     var actions = document.createElement('div');
     actions.className = 'gm-share-actions';
-    var dl = document.createElement('a');
-    dl.href = img.src; dl.download = 'gutmind-wellness.png'; dl.textContent = 'Download'; dl.className = 'gm-share-btn'; dl.style.width = 'auto'; dl.style.padding = '10px 24px'; dl.style.margin = '0';
-    actions.appendChild(dl);
+
+    // 微信 / QQ / 微博等内置浏览器会拦截下载，直接点"Download"会弹"可在浏览器打开此网页来下载文件"
+    var _ua = '';
+    try { _ua = navigator.userAgent || ''; } catch (e) {}
+    var _inApp = /MicroMessenger|QQ\/|Weibo|AlipayClient|DingTalk|baiduboxapp/i.test(_ua);
+
+    if (_inApp) {
+      var hint = document.createElement('p');
+      hint.textContent = 'Long-press the image above and choose "Save Image" to keep it.';
+      hint.style.cssText = 'color:#fff;font-size:13px;line-height:1.6;margin:0 0 10px;text-align:center;max-width:280px';
+      modal.appendChild(hint);
+      var dl2 = document.createElement('a');
+      dl2.href = img.src; dl2.download = 'gutmind-wellness.png'; dl2.textContent = 'Open image'; dl2.className = 'gm-share-btn';
+      dl2.style.width = 'auto'; dl2.style.padding = '10px 24px'; dl2.style.margin = '0';
+      actions.appendChild(dl2);
+    } else {
+      var dl = document.createElement('a');
+      dl.href = img.src; dl.download = 'gutmind-wellness.png'; dl.textContent = 'Download'; dl.className = 'gm-share-btn'; dl.style.width = 'auto'; dl.style.padding = '10px 24px'; dl.style.margin = '0';
+      actions.appendChild(dl);
+    }
     var close = document.createElement('button');
     close.textContent = 'Close'; close.className = 'gm-share-btn'; close.style.width = 'auto'; close.style.padding = '10px 24px'; close.style.background = '#6B7280'; close.style.margin = '0';
     close.addEventListener('click', function () { modal.style.display = 'none'; });
