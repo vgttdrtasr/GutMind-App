@@ -165,7 +165,7 @@
       '<div style="position:relative;background:#fff;border-radius:18px;padding:30px 24px 22px;max-width:360px;width:100%;text-align:left;box-shadow:0 24px 60px rgba(0,0,0,.22)">' +
         '<button type="button" id="gmAuthClose" aria-label="Close" style="position:absolute;top:8px;right:12px;background:none;border:none;font-size:22px;color:#9CA3AF;cursor:pointer;line-height:1">&times;</button>' +
         '<h3 id="gmAuthTitle" style="font-size:17px;color:#003F3C;margin:0 0 4px">Welcome back</h3>' +
-        '<p id="gmAuthSub" style="font-size:12.5px;color:#6B7280;margin:0 0 16px">Sign in to sync your panda streak across devices and unlock real AI follow-ups.</p>' +
+        '<p id="gmAuthSub" style="font-size:12.5px;color:#6B7280;margin:0 0 16px">Sign in to save your daily check-ins across devices and unlock AI follow-ups.</p>' +
         '<label style="display:block;font-size:12.5px;color:#6B7280;margin:0 0 6px">Email</label>' +
         '<input id="gmAuthEmail" type="email" autocomplete="email" style="width:100%;padding:11px 14px;border:1px solid #E9E5D9;border-radius:10px;font-size:14px;outline:none;margin-bottom:12px;box-sizing:border-box" placeholder="you@example.com">' +
         '<label style="display:block;font-size:12.5px;color:#6B7280;margin:0 0 6px">Password</label>' +
@@ -237,6 +237,8 @@
         setMode('in');
       } else if (/not confirmed|confirm your email|email not confirmed/i.test(msg)) {
         setErr('Please confirm your email first (check your inbox).');
+      } else if (/rate limit|too many|over_email_send_rate_limit|exceeded/i.test(msg)) {
+        setErr('Too many sign-up emails were sent in the last hour. Please try again later, or sign in if you already have an account.');
       } else {
         setErr(msg);
       }
