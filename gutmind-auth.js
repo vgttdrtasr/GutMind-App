@@ -269,6 +269,35 @@
     toast('Signed out.');
   }
 
+  /* ---- 邮箱确认回跳：点邮件链接后自动登录，不用再登一次 ---- */
+  function handleEmailConfirmation() {
+    var hash = '';
+    try { hash = location.hash || ''; } catch (e) { return false; }
+
+    // 错误回跳（链接过期/已被使用）
+    var errRaw = hash + '&' + (location.search || '');
+    var em = /error_description=([^&]+)/.exec(errRaw);
+    if (em) {
+      try { toast('This confirmation link has expired or was already used. Please sign in.'); } catch (e) {}
+      try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
+      return false;
+    }
+
+    if (hash.indexOf('access_token=') < 0) { return false; }
+
+    var p = {};
+    hash.replace(/^#/, '').split('&').forEach(function (kv) {
+      var i = kv.indexOf('=');
+      if (i > 0) { p[kv.slice(0, i)] = decodeURIComponent(kv.slice(i + 1).replace(/\+/g, ' ')); }
+    });
+    if (!p.access_token) { return false; }
+
+    saveSession({ access_token: p.access_token, refresh_token: p.refresh_token || '', user: null, at: Date.now() });
+    // 清掉地址栏里的 token，避免刷新重复处理、也避免 token 留在历史记录
+    try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
+    return true;
+  }
+
   /* ---- 初始化 ---- */
   function init() {
     ensureUI();
@@ -279,7 +308,13 @@
           URL = String(cfg.supabaseUrl).trim().replace(/\/$/, '');
           ANON = String(cfg.supabaseAnonKey).trim();
           CONFIGURED = true;
-          return validateAndRestore();
+          var _justConfirmed = handleEmailConfirmation();
+          return validateAndRestore().then(function (s) {
+            if (_justConfirmed && s) {
+              try { toast('Email confirmed — you are signed in. Welcome!'); } catch (e) {}
+            }
+            return s;
+          });
         }
         CONFIGURED = false;
         return null;
