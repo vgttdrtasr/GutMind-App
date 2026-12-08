@@ -985,12 +985,13 @@
   }
 
   function renderPlan7(plan) {
-    if (!plan) { return; }
     var content = $('gmPremiumContent');
     var host = content || $('resultSection');
     if (!host) { return; }
+    // 先清掉旧卡片：flag 型（灰黑舌）不该留下上一份计划
     var existing = $('gmPlan7');
     if (existing) { existing.parentNode.removeChild(existing); }
+    if (!plan) { return; }
 
     var box = document.createElement('div');
     box.id = 'gmPlan7';
