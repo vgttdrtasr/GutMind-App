@@ -1216,11 +1216,12 @@
     return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate();
   }
 
-  function buildAndLockPlan(raw) {
+  function buildAndLockPlan(raw, markUpdated) {
     var sleep = buildSleepPlan();
     var plan7 = build7DayPlan(raw);
     var tip = buildTipCard();
-    var lock = { fp: answerFingerprint(), sleep: sleep, plan7: plan7, tip: tip, updatedAt: todayStr() };
+    // 首次生成不占"当天更新额度"，只有用户主动点"Update"才算
+    var lock = { fp: answerFingerprint(), sleep: sleep, plan7: plan7, tip: tip, updatedAt: markUpdated ? todayStr() : '' };
     savePlanLock(lock);
     return lock;
   }
@@ -1228,7 +1229,7 @@
   function currentPlan(raw) {
     var lock = loadPlanLock();
     if (lock && lock.sleep) { return lock; }
-    return buildAndLockPlan(raw);
+    return buildAndLockPlan(raw, false);
   }
 
   function renderUpdateButton(raw) {
@@ -1270,7 +1271,7 @@
     var btn = $('gmUpdatePlanBtn');
     if (btn && !usedToday) {
       btn.addEventListener('click', function () {
-        var newLock = buildAndLockPlan(raw);
+        var newLock = buildAndLockPlan(raw, true);
         renderSleepSection(newLock.sleep);
         renderPlan7(newLock.plan7);
         renderTipCard(newLock.tip);
