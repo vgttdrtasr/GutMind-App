@@ -199,9 +199,14 @@
     '.gm-plan7-why b{color:#D4A373;font-weight:700}',
     '.gm-plan7-nothing{font-size:12px;color:#9A6B3F;line-height:1.5;margin-top:3px}',
     '.gm-plan7-nothing b{font-weight:700}',
-    '.gm-tipcard-img{max-width:230px;margin:10px auto 0}',
-    '.gm-tipcard-img canvas{width:100%;height:100%;border-radius:12px;display:block;box-shadow:0 4px 12px rgba(0,63,60,.14)}',
-    '.gm-tipdownload{margin-top:10px;display:inline-block;padding:6px 14px;background:none;border:1px solid #D4A373;border-radius:14px;font-size:12px;font-weight:600;color:#B07A3F;cursor:pointer;font-family:inherit}',
+    '.gm-tip-fix{display:flex;align-items:flex-start;gap:10px;margin-top:12px}',
+    '.gm-tip-fix .gm-tip-emoji{font-size:22px;line-height:1.2}',
+    '.gm-tip-fix .gm-tip-body{flex:1;min-width:0}',
+    '.gm-tip-title{font-size:15px;font-weight:700;color:#003F3C;line-height:1.3}',
+    '.gm-tip-do{font-size:13px;color:#D4A373;margin-top:3px;line-height:1.5}',
+    '.gm-tip-why{font-size:12.5px;color:#6B7280;margin-top:5px;line-height:1.55}',
+    '.gm-tip-watch{font-size:12px;color:#9A6B3F;margin-top:5px;line-height:1.5}',
+    
     '.gm-update-btn{display:inline-block;padding:6px 16px;background:#003F3C;color:#fff;border:none;border-radius:16px;font-size:12.5px;font-weight:600;cursor:pointer;font-family:inherit}',
     '.gm-update-btn:disabled{opacity:.45;cursor:default}',
     '.gm-update-hint{font-size:11px;color:#9CA3AF;margin-top:6px;line-height:1.5}'
@@ -1104,51 +1109,6 @@
     return { pool: poolKey, title: card.title, doLine: card.do, watchLine: card.watch, why: card.why };
   }
 
-  function wrapTipText(ctx, text, maxWidth) {
-    var words = text.split(' ');
-    var lines = [];
-    var line = '';
-    for (var i = 0; i < words.length; i++) {
-      var test = line ? line + ' ' + words[i] : words[i];
-      if (ctx.measureText(test).width > maxWidth && line) { lines.push(line); line = words[i]; }
-      else { line = test; }
-    }
-    if (line) { lines.push(line); }
-    return lines;
-  }
-
-  function drawTipCard(card) {
-    var c = document.createElement('canvas');
-    c.width = 1000; c.height = 1500;
-    var x = c.getContext('2d');
-    x.fillStyle = '#003F3C'; x.fillRect(0, 0, 1000, 1500);
-    x.fillStyle = '#D4A373'; x.fillRect(0, 0, 1000, 12); x.fillRect(0, 1488, 1000, 12);
-    x.textAlign = 'center';
-    x.fillStyle = '#D4A373'; x.font = 'bold 30px sans-serif'; x.fillText('GUTMIND', 500, 92);
-    x.fillStyle = '#FFFFFF'; x.font = '22px sans-serif'; x.fillText('A little daily fix', 500, 134);
-    x.strokeStyle = '#D4A373'; x.lineWidth = 2;
-    x.beginPath(); x.moveTo(400, 162); x.lineTo(600, 162); x.stroke();
-
-    x.fillStyle = '#FFFFFF'; x.font = 'bold 74px sans-serif';
-    var titleLines = wrapTipText(x, card.title, 820);
-    var ty = 330;
-    for (var i = 0; i < titleLines.length; i++) { x.fillText(titleLines[i], 500, ty); ty += 98; }
-
-    x.fillStyle = '#D4A373'; x.font = '34px sans-serif';
-    var doLines = wrapTipText(x, card.doLine, 740);
-    ty += 70;
-    for (var j = 0; j < doLines.length; j++) { x.fillText(doLines[j], 500, ty); ty += 54; }
-
-    x.fillStyle = '#E8DCC8'; x.font = '28px sans-serif';
-    var watchLines = wrapTipText(x, card.watchLine, 740);
-    ty += 66;
-    for (var k = 0; k < watchLines.length; k++) { x.fillText(watchLines[k], 500, ty); ty += 46; }
-
-    x.fillStyle = '#D4A373'; x.font = '24px sans-serif';
-    x.fillText('getgutmind.com', 500, 1422);
-    return c;
-  }
-
   function renderTipCard(tip) {
     var content = $('gmPremiumContent');
     var host = content || $('resultSection');
@@ -1163,31 +1123,19 @@
 
     box.innerHTML =
       '<h3 class="gm-section-title"><span class="gm-section-icon">\u{1F340}</span>Your Daily Little Fix</h3>' +
-      '<p class="gm-sleep-why">One small thing for after your first week. Do it most days \u2014 that is all it asks.</p>' +
-      '<div class="gm-tipcard-img" id="gmTipCardImg"></div>' +
-      '<div class="gm-sleep-why" style="margin-top:10px"><b>Why:</b> ' + tip.why + '</div>' +
-      '<button type="button" class="gm-tipdownload" id="gmTipDownload">Save this card \u2B07</button>';
+      '<div class="gm-tip-fix">' +
+        '<span class="gm-tip-emoji">\u{2728}</span>' +
+        '<div class="gm-tip-body">' +
+          '<div class="gm-tip-title">' + tip.title + '</div>' +
+          '<div class="gm-tip-do">' + tip.doLine + '</div>' +
+          '<div class="gm-tip-why">' + tip.why + '</div>' +
+          '<div class="gm-tip-watch">' + tip.watchLine + '</div>' +
+        '</div>' +
+      '</div>';
 
     var anchor = $('gmClosing');
     if (anchor && anchor.parentNode === host) { host.insertBefore(box, anchor); }
     else { host.appendChild(box); }
-
-    var canvas = drawTipCard(tip);
-    var imgEl = $('gmTipCardImg');
-    if (imgEl) {
-      imgEl.appendChild(canvas);
-    }
-    var dl = $('gmTipDownload');
-    if (dl) {
-      dl.addEventListener('click', function () {
-        var a = document.createElement('a');
-        a.href = canvas.toDataURL('image/png');
-        a.download = 'gutmind-daily-fix.png';
-        document.body.appendChild(a);
-        a.click();
-        document.body.removeChild(a);
-      });
-    }
   }
 
   /* 动作区不许出现泡脚 —— 睡眠板块已经专门讲了，否则同一份报告教两遍 */
@@ -1271,12 +1219,12 @@
 
     box.innerHTML =
       '<h3 class="gm-section-title"><span class="gm-section-icon">\u{1F504}</span>Keep Your Plan Fresh</h3>' +
-      '<button type="button" class="gm-update-btn" id="gmUpdatePlanBtn"' + (usedToday ? ' disabled' : '') + '>' +
+      '<div style="text-align:right"><button type="button" class="gm-update-btn" id="gmUpdatePlanBtn"' + (usedToday ? ' disabled' : '') + '>' +
         (usedToday ? 'Updated today' : 'Update my plan') +
-      '</button>' +
+      '</button></div>' +
       '<p class="gm-update-hint">' + hintText + '</p>';
 
-    // 放到 7 天计划上面（睡眠卡之后、7天计划之前）
+    // 放到 7 天计划标题正上方
     var anchor = $('gmPlan7');
     if (anchor && anchor.parentNode === host) { host.insertBefore(box, anchor); }
     else { host.appendChild(box); }
@@ -1420,11 +1368,11 @@
           '<span class="gm-ribbon">Start here</span>' +
           '<span class="gm-plan-price">$9.90<span class="gm-plan-per">/month</span></span>' +
           '<span class="gm-plan-sub">Cancel anytime · unlock full tracking</span>' +
-        '</button>' +
+        '</button></div>' +
         '<button type="button" class="gm-plan gm-plan--annual" data-plan="annual">' +
           '<span class="gm-plan-price">$59.90<span class="gm-plan-per">/year</span></span>' +
           '<span class="gm-plan-sub">Save 50% · just $4.99/month</span>' +
-        '</button>' +
+        '</button></div>' +
       '</div>' +
       '<div class="trust-badges" style="margin-top:12px"><span>🔒 Secure checkout</span> | <span>🛡️ GDPR Compliant</span></div>';
   }
