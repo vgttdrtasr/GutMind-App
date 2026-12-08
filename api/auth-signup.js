@@ -29,6 +29,36 @@ function isBlockedDomain(email) {
   return false;
 }
 
+// 处理"注册过但从未确认"的账号：确认邮箱 + 重置为本次输入的密码
+// 返回 'claimed'（已接管）/ 'confirmed'（已有真实用户，别动）/ 'none'（没找到）
+async function claimUnconfirmedAccount(db, email, password) {
+  try {
+    var page = 1;
+    for (var i = 0; i < 10; i++) {
+      var list = await db.auth.admin.listUsers({ page: page, perPage: 200 });
+      var users = (list && list.data && list.data.users) || [];
+      if (!users.length) { return 'none'; }
+      var hit = null;
+      for (var k = 0; k < users.length; k++) {
+        if (String(users[k].email || '').toLowerCase() === email) { hit = users[k]; break; }
+      }
+      if (hit) {
+        if (hit.email_confirmed_at) { return 'confirmed'; }
+        var upd = await db.auth.admin.updateUserById(hit.id, { password: password, email_confirm: true });
+        if (upd && upd.error) { return 'none'; }
+        console.log('[auth-signup] claimed unconfirmed account', email);
+        return 'claimed';
+      }
+      if (users.length < 200) { return 'none'; }
+      page++;
+    }
+    return 'none';
+  } catch (e) {
+    console.error('[auth-signup] claim failed', e && e.message);
+    return 'none';
+  }
+}
+
 module.exports = async function handler(req, res) {
   if (req.method !== 'POST') { return res.status(405).json({ error: 'Method not allowed' }); }
 
@@ -58,6 +88,15 @@ module.exports = async function handler(req, res) {
     if (r && r.error) {
       var msg = r.error.message || '';
       if (/already|registered|exists|duplicate|unique/i.test(msg)) {
+        // 迁移兜底：该邮箱在"需要邮件确认"的窗口期注册过、但从未确认。
+        // 这类账号密码登录不了、也收不到信，会变成死路 —— 这里直接确认并重置密码，放行。
+        var claimed = await claimUnconfirmedAccount(db, email, password);
+        if (claimed === 'claimed') {
+          return res.status(200).json({ ok: true, email: email, claimed: true });
+        }
+        if (claimed === 'confirmed') {
+          return res.status(409).json({ error: 'This email is already registered. Please sign in instead.', code: 'exists' });
+        }
         return res.status(409).json({ error: 'This email is already registered. Please sign in instead.', code: 'exists' });
       }
       if (/rate limit|too many/i.test(msg)) {
@@ -72,3 +111,4 @@ module.exports = async function handler(req, res) {
     return res.status(500).json({ error: 'Signup failed. Please try again.', code: 'server_error' });
   }
 };
+
