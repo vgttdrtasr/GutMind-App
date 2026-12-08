@@ -1232,7 +1232,7 @@
   }
 
   function renderUpdateButton(raw) {
-    if (!isPremium()) { return; }
+    // 不判断 isPremium：按钮放在付费内容区里，非付费时整块被模糊锁住，天然不可见/不可点
     var content = $('gmPremiumContent');
     var host = content || $('resultSection');
     if (!host) { return; }
