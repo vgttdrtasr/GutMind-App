@@ -1192,11 +1192,98 @@
     return { name: picked.name, how: picked.how };
   }
 
+  /* ============ 方案锁：睡眠/7天计划/妙招 默认锁死，只有点"Update my plan"才换 ============ */
+  var PLAN_LOCK_KEY = 'gutmind_plan_lock_v1';
+
+  function answerFingerprint() {
+    var a = window.__GM_ANSWERS || {};
+    var keys = ['gender', 'sleep', 'hotcold', 'digestion', 'energy', 'mood', 'thirst', 'tongue', 'period', 'period_discomfort', 'lower_back'];
+    var parts = [];
+    for (var i = 0; i < keys.length; i++) { parts.push(keys[i] + '=' + (a[keys[i]] || '')); }
+    return parts.join('|');
+  }
+
+  function loadPlanLock() {
+    try { return JSON.parse(localStorage.getItem(PLAN_LOCK_KEY) || 'null'); } catch (e) { return null; }
+  }
+
+  function savePlanLock(lock) {
+    try { localStorage.setItem(PLAN_LOCK_KEY, JSON.stringify(lock)); } catch (e) {}
+  }
+
+  function todayStr() {
+    var d = new Date();
+    return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate();
+  }
+
+  function buildAndLockPlan(raw) {
+    var sleep = buildSleepPlan();
+    var plan7 = build7DayPlan(raw);
+    var tip = buildTipCard();
+    var lock = { fp: answerFingerprint(), sleep: sleep, plan7: plan7, tip: tip, updatedAt: todayStr() };
+    savePlanLock(lock);
+    return lock;
+  }
+
+  function currentPlan(raw) {
+    var lock = loadPlanLock();
+    if (lock && lock.sleep) { return lock; }
+    return buildAndLockPlan(raw);
+  }
+
+  function renderUpdateButton(raw) {
+    if (!isPremium()) { return; }
+    var content = $('gmPremiumContent');
+    var host = content || $('resultSection');
+    if (!host) { return; }
+    var existing = $('gmUpdatePlan');
+    if (existing) { existing.parentNode.removeChild(existing); }
+
+    var lock = loadPlanLock();
+    if (!lock || !lock.sleep) { return; }
+
+    var box = document.createElement('div');
+    box.id = 'gmUpdatePlan';
+    box.className = 'gm-section';
+
+    var usedToday = lock.updatedAt === todayStr();
+    var changed = lock.fp !== answerFingerprint();
+
+    var hint = '';
+    if (usedToday) {
+      hint = '<p class="gm-sleep-why" style="margin-bottom:8px">Plan updated today \u2014 you can update again tomorrow.</p>';
+    } else if (changed) {
+      hint = '<p class="gm-sleep-why" style="margin-bottom:8px">Your answers have changed. You can update your plan to match them.</p>';
+    }
+
+    box.innerHTML =
+      '<h3 class="gm-section-title"><span class="gm-section-icon">\u{1F504}</span>Keep Your Plan Fresh</h3>' +
+      hint +
+      '<button type="button" class="gm-plan7-toggle" id="gmUpdatePlanBtn"' + (usedToday ? ' disabled style="opacity:.5;cursor:default"' : '') + '>' +
+        (usedToday ? 'Updated today \u00b7 once per day' : 'Update my plan \u00b7 once per day') +
+      '</button>';
+
+    var anchor = $('gmClosing');
+    if (anchor && anchor.parentNode === host) { host.insertBefore(box, anchor); }
+    else { host.appendChild(box); }
+
+    var btn = $('gmUpdatePlanBtn');
+    if (btn && !usedToday) {
+      btn.addEventListener('click', function () {
+        var newLock = buildAndLockPlan(raw);
+        renderSleepSection(newLock.sleep);
+        renderPlan7(newLock.plan7);
+        renderTipCard(newLock.tip);
+        renderUpdateButton(raw);
+        try { if (window.gmTrack) { window.gmTrack('plan_updated', {}); } } catch (e) {}
+      });
+    }
+  }
+
   function renderReport(raw) {
     var r = normalize(raw);
-    try { if (raw && !raw._sleep) { raw._sleep = buildSleepPlan(); } } catch (e) {}
-    try { if (raw && raw._plan7 === undefined) { raw._plan7 = build7DayPlan(raw); } } catch (e) {}
-    try { if (raw && raw._tip === undefined) { raw._tip = buildTipCard(); } } catch (e) {}
+    var _lock = currentPlan(raw);
+    try { raw._sleep = _lock.sleep; raw._plan7 = _lock.plan7; raw._tip = _lock.tip; } catch (e) {}
     try { store.set('gutmind_last_report', { t: Date.now(), report: raw }); } catch (e) {}
     if (LAST_REPORT) { LAST_REPORT.pattern = r.pattern_name || ''; LAST_REPORT.summary = r.summary || r.tcm_logic || ''; }
     var box = $('resultSection');
@@ -1222,9 +1309,10 @@
     txt('dietEnjoy', r.dietEnjoy);
     txt('dietAvoid', r.dietAvoid);
     txt('gmClosing', r.closing);
-    renderSleepSection(raw && raw._sleep ? raw._sleep : buildSleepPlan());
-    renderPlan7(raw && raw._plan7 !== undefined ? raw._plan7 : build7DayPlan(raw));
-    renderTipCard(raw && raw._tip !== undefined ? raw._tip : buildTipCard());
+    renderSleepSection(raw._sleep);
+    renderPlan7(raw._plan7);
+    renderTipCard(raw._tip);
+    renderUpdateButton(raw);
     var _nc = $('gmNextCheck');
     if (_nc) {
       var _d = new Date(); _d.setDate(_d.getDate() + 7);
