@@ -23,9 +23,13 @@
     try { if (s) { localStorage.setItem(KEY, JSON.stringify(s)); } else { localStorage.removeItem(KEY); } } catch (e) {}
     emit();
   }
+  var _lastEmitted = null; // 上次广播的登录状态：只在真正变化时广播，避免 getToken→saveSession→gm:auth 无限循环
   function emit() {
     renderBtn();
-    try { document.dispatchEvent(new CustomEvent('gm:auth', { detail: { loggedIn: isLoggedIn() } })); } catch (e) {}
+    var _now = isLoggedIn();
+    if (_now === _lastEmitted) { return; }
+    _lastEmitted = _now;
+    try { document.dispatchEvent(new CustomEvent('gm:auth', { detail: { loggedIn: _now } })); } catch (e) {}
   }
 
   /* ---- toast（内联样式，不依赖补丁 CSS） ---- */
@@ -96,10 +100,15 @@
       });
   }
 
+  function saveSessionSilent(s) {
+    session = s;
+    try { if (s) { localStorage.setItem(KEY, JSON.stringify(s)); } else { localStorage.removeItem(KEY); } } catch (e) {}
+  }
+
   function getToken() {
     if (!session || !session.access_token) { return Promise.resolve(null); }
     return gotrue('/user', { token: session.access_token })
-      .then(function (u) { session.user = u; saveSession(session); return session.access_token; })
+      .then(function (u) { session.user = u; saveSessionSilent(session); return session.access_token; })
       .catch(function (err) {
         if (!isAuthError(err)) { return session.access_token; } // 网络抖动：乐观返回现有 token
         if (!session.refresh_token) { saveSession(null); return null; }

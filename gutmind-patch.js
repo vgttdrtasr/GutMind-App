@@ -1314,7 +1314,11 @@
       if (!document.hidden) { updateAskCounter(); }
     });
 
+    var _lastAuthRun = 0;
     document.addEventListener('gm:auth', function () {
+      var _t = Date.now();
+      if (_t - _lastAuthRun < 1500) { return; } // 防抖：1.5 秒内重复广播直接忽略
+      _lastAuthRun = _t;
       fetchAskQuota();
       startTrial();
       fetchSubscription().then(function () { applyPaywall(); renderTrialBadge(); });
