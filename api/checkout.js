@@ -56,7 +56,7 @@ async function recordPendingSubscription(req, plan) {
     var { data: ud, error: ue } = await db.auth.getUser(token);
     if (ue || !ud || !ud.user) { return; }
     var userId = ud.user.id;
-    var { data: existing } = await db.from('subscription').select('id').eq('user_id', userId).maybeSingle();
+    var { data: existing } = await db.from('subscription').select('id').eq('user_id', userId).order('created_at', { ascending: false }).limit(1).maybeSingle();
     if (existing) {
       await db.from('subscription').update({ plan: plan, status: 'pending', updated_at: new Date().toISOString() }).eq('user_id', userId);
     } else {

@@ -36,7 +36,7 @@ module.exports = async function handler(req, res) {
 
   if (req.method === 'GET') {
     try {
-      var { data: sub } = await db.from('subscription').select('*').eq('user_id', userId).maybeSingle();
+      var { data: sub } = await db.from('subscription').select('*').eq('user_id', userId).order('created_at', { ascending: false }).limit(1).maybeSingle();
       return res.status(200).json({
         configured: true,
         premium: toPremium(sub),
@@ -57,7 +57,7 @@ module.exports = async function handler(req, res) {
     try {
       if (action === 'start_trial') {
         // 激活 3 天免费试用（服务端计时，清缓存/换设备都无法重置）
-        var { data: trialSub } = await db.from('subscription').select('*').eq('user_id', userId).maybeSingle();
+        var { data: trialSub } = await db.from('subscription').select('*').eq('user_id', userId).order('created_at', { ascending: false }).limit(1).maybeSingle();
         if (trialSub && trialSub.trial_ends_at) {
           // 已经试用过（或试用中），不重复给
           return res.status(200).json({ configured: true, premium: toPremium(trialSub), status: trialSub.status, trialEndsAt: trialSub.trial_ends_at, alreadyTrialed: true });
@@ -72,7 +72,7 @@ module.exports = async function handler(req, res) {
       }
       if (action === 'activate' && paypalSubId) {
         // 登记激活（webhook 未配置时的兜底；webhook 配置后由 webhook 权威更新）
-        var { data: existing } = await db.from('subscription').select('id').eq('user_id', userId).maybeSingle();
+        var { data: existing } = await db.from('subscription').select('id').eq('user_id', userId).order('created_at', { ascending: false }).limit(1).maybeSingle();
         if (existing) {
           await db.from('subscription').update({
             status: 'active', stripe_sub: paypalSubId

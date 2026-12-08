@@ -79,7 +79,7 @@ module.exports = async function handler(req, res) {
         return new Date(start + REWARD_DAYS * 24 * 60 * 60 * 1000).toISOString();
       }
       async function extendTrial(uid) {
-        var { data: sub } = await db.from('subscription').select('*').eq('user_id', uid).maybeSingle();
+        var { data: sub } = await db.from('subscription').select('*').eq('user_id', uid).order('created_at', { ascending: false }).limit(1).maybeSingle();
         var newEnd = addDays(sub ? sub.trial_ends_at : null);
         if (sub) {
           await db.from('subscription').update({ trial_ends_at: newEnd, status: 'trial' }).eq('user_id', uid);
