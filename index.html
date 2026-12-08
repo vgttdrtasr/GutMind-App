@@ -401,7 +401,7 @@
                 <h4 style="color: var(--text-dark); font-size: 16px;">Not ready for a subscription?</h4>
                 <p style="font-size: 13px; color: var(--text-light); margin-top: 5px;">No worries. Enter your email for our free Eastern wellness tips.</p>
                 <div class="input-group">
-                    <input type="email" id="leadEmail" placeholder="Your email address">
+                    <input type="email" id="leadEmail" name="gm_tips_email" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Your email address">
                     <button onclick="submitLead()">Get Free Tips</button>
                 </div>
             </div>
@@ -552,6 +552,27 @@
                     if (input) { input.value = ''; }
                 });
         }
+
+        // ---- 防止浏览器把上次填过的邮箱自动补进输入框（观感上像"已登录"）----
+        (function () {
+            function clearLeadAutofill() {
+                var el = document.getElementById('leadEmail');
+                if (!el) { return; }
+                if (el.value && !el.__gmTyped) { el.value = ''; }
+            }
+            document.addEventListener('input', function (e) {
+                if (e.target && e.target.id === 'leadEmail') { e.target.__gmTyped = true; }
+            }, true);
+            function schedule() {
+                clearLeadAutofill();
+                setTimeout(clearLeadAutofill, 300);
+                setTimeout(clearLeadAutofill, 1200);
+            }
+            if (document.readyState === 'loading') {
+                document.addEventListener('DOMContentLoaded', schedule);
+            } else { schedule(); }
+            window.addEventListener('pageshow', function () { setTimeout(clearLeadAutofill, 200); });
+        })();
 
         // ---- 免费小贴士弹窗（兑现"免费 Eastern wellness tips"承诺）----
         function openTipsCard() {
