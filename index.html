@@ -236,6 +236,7 @@
         .share-btn:disabled { opacity: .6; cursor: default; }
         .invite-link-preview { font-size: 11.5px; color: #15803D; margin: 10px 0 0; word-break: break-all; font-family: ui-monospace, Consolas, monospace; line-height: 1.5; }
         .invite-rules { font-size: 11.5px; color: #6B7280; margin: 10px 0 0; line-height: 1.6; }
+        .invite-stats { font-size: 12px; color: #15803D; font-weight: 600; margin: 10px 0 0; line-height: 1.5; }
         .footer-links { font-size: 12px; color: var(--text-light); text-align: center; margin-top: 20px; }
         .footer-links a { color: var(--text-light); text-decoration: underline; cursor: pointer; }
         /* 降维对比区 */
@@ -426,10 +427,11 @@
             <!-- 裂变分享区 -->
             <div class="referral-box">
                 <h4 style="color: var(--success-green); font-size: 16px; margin-bottom: 5px;">🎁 Share GutMind with a Friend</h4>
-                <p style="font-size: 13px; color: #15803D; margin-bottom: 10px;">Invite a friend — <strong>you get 7 free days</strong> when they finish their first check.</p>
+                <p style="font-size: 13px; color: #15803D; margin-bottom: 10px;">Invite a friend — <strong>you get 7 free days</strong> the moment they sign up with your link.</p>
                 <button class="share-btn" onclick="copyInviteLink()">🔗 Copy Invite Link</button>
                 <p class="invite-link-preview" id="inviteLinkPreview"></p>
-                <p class="invite-rules">One link works for all your friends — you don't need a new one each time. Your 7 free days are added when a friend finishes their first check. Your friend doesn't need to sign up with a different email.</p>
+                <p class="invite-stats" id="inviteStats"></p>
+                <p class="invite-rules">One link works for all your friends — no need to create a new one. Free days are added to your account automatically when a friend signs up through your link.</p>
             </div>
             <div class="footer-links">
                 * This analysis is for wellness purposes only and is not intended to diagnose, treat, or cure any medical condition. <br><br>
@@ -636,7 +638,7 @@
             var done = function () {
                 restore();
                 showInvitePreview(url);
-                toast('Invite link copied! You get 7 free days once they finish their first check.');
+                toast('Invite link copied! You get 7 free days as soon as a friend signs up.');
             };
             if (navigator.clipboard && navigator.clipboard.writeText) {
                 navigator.clipboard.writeText(url).then(done).catch(function () { fallbackCopy(url, done); });

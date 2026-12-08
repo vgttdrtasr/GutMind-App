@@ -2,8 +2,10 @@
  * /api/referral.js — 分享裂变
  * POST { action }：
  *   action=create  → 生成邀请码（需登录）
- *   action=redeem  → 被邀请人兑换（完成测试后调用，需登录）
- * 规则：仅邀请人（分享者）得 7 天；被邀请人须真正完成测试才结算。一生只结算一次，累计封顶 30 天，单人最多邀 10 人
+ *   action=redeem  → 被邀请人兑换（注册成功后立即调用，需登录）
+ *   action=me      → 查询我的邀请码 + 已获得天数（需登录）
+ * 规则：仅邀请人（分享者）得 7 天；被邀请人注册成功即结算（不要求完成测试，避免"承诺了拿不到"）。
+ *       一生只结算一次，累计封顶 30 天，单人最多邀 10 人
  */
 'use strict';
 var supabase = require('../lib/supabase.js');
@@ -64,12 +66,33 @@ module.exports = async function handler(req, res) {
       return res.status(200).json({ configured: true, code: c, link: 'https://www.getgutmind.com/?ref=' + c, reused: false });
     }
 
+    if (action === 'me') {
+      var { data: myPending } = await db.from('referral')
+        .select('code').eq('inviter_id', userId).eq('status', 'pending')
+        .order('created_at', { ascending: false }).limit(1).maybeSingle();
+      var { count: rewardedCount } = await db.from('referral')
+        .select('*', { count: 'exact', head: true })
+        .eq('inviter_id', userId).eq('status', 'rewarded');
+      var { data: mySub } = await db.from('subscription')
+        .select('trial_ends_at,status').eq('user_id', userId)
+        .order('created_at', { ascending: false }).limit(1).maybeSingle();
+      var n = rewardedCount || 0;
+      return res.status(200).json({
+        configured: true,
+        code: myPending ? myPending.code : '',
+        link: myPending ? 'https://www.getgutmind.com/?ref=' + myPending.code : '',
+        invitedCount: n,
+        daysEarned: n * REWARD_DAYS,
+        trialEndsAt: mySub ? mySub.trial_ends_at : null
+      });
+    }
+
     if (action === 'redeem') {
       var refCode = String(body.code || '');
       if (!refCode) { return res.status(400).json({ error: 'Missing code' }); }
 
-      // 有效性校验：必须完成测试才结算（防批量注册刷）
-      if (body.finished !== true) { return res.status(400).json({ error: 'Complete the quiz first' }); }
+      // 结算时机：被邀请人注册成功后立即结算
+      // （旧逻辑要求"完成测试"，但多数人注册后不做题，导致邀请人永远拿不到 7 天 → 失信）
 
       // 找这条邀请
       var { data: ref } = await db.from('referral').select('*').eq('code', refCode).maybeSingle();

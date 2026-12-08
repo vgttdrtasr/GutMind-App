@@ -783,6 +783,7 @@
     scrollReport();
     if (window.GutMindTrack && window.GutMindTrack.refresh) { window.GutMindTrack.refresh(); }
     redeemReferral();
+    renderInviteStats();
     renderTrialBadge();
     startTrial();
     buildFeedbackBar();
@@ -1322,11 +1323,9 @@
       fetchAskQuota();
       startTrial();
       fetchSubscription().then(function () { applyPaywall(); renderTrialBadge(); });
-      // 邀请：未登录时点进来的邀请码先存着，登录后若已完成测试再补结算
-      try {
-        var _rs = store.get('gutmind_last_report');
-        if (_rs && _rs.report) { redeemReferral(); }
-      } catch (e) {}
+      // 邀请：登录/注册成功后立即结算（不要求先做完测试）
+      redeemReferral();
+      renderInviteStats();
     });
 
     window.addEventListener('popstate', function (e) {
@@ -1378,12 +1377,38 @@
         }).then(function (r) { return r.json(); }).then(function (d) {
           if (!d || d.error) { return; }
           try { localStorage.removeItem(REF_PENDING_KEY); } catch (e) {}
-          if (d.rewardDays && !d.already) {
-            showToast("Done — your friend just earned " + d.rewardDays + " free days for sharing. Share your own link to get yours.");
-          }
+          // 被邀请人本身不获得天数（奖励只给分享者），所以这里不弹"你获得了"的提示
+          renderInviteStats();
         }).catch(function () {});
       });
     } catch (e) {}
+  }
+
+  // 分享区显示"已获得多少天"——让奖励可见、可验证（避免用户以为没给）
+  function renderInviteStats() {
+    var el = $('inviteStats');
+    if (!el) { return; }
+    var auth = window.GutMindAuth;
+    if (!auth || !auth.isLoggedIn || !auth.isLoggedIn()) {
+      el.textContent = 'Sign in to get your personal invite link and start earning free days.';
+      return;
+    }
+    auth.getToken().then(function (t) {
+      if (!t) { return; }
+      fetch('/api/referral', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + t },
+        body: JSON.stringify({ action: 'me' })
+      }).then(function (r) { return r.json(); }).then(function (d) {
+        if (!d || d.error) { return; }
+        if (d.invitedCount > 0) {
+          el.textContent = '\u2705 You have earned ' + d.daysEarned + ' free day' + (d.daysEarned === 1 ? '' : 's') + ' from ' + d.invitedCount + ' friend' + (d.invitedCount === 1 ? '' : 's') + '.';
+          el.style.color = '#15803D';
+        } else {
+          el.textContent = 'You have not earned any free days yet. Share your link — it is added the moment a friend signs up.';
+        }
+      }).catch(function () {});
+    });
   }
 
   window.askAI = askAI;
