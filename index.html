@@ -216,6 +216,8 @@
             border-radius: 10px; font-weight: bold; cursor: pointer; transition: all 0.3s;
         }
         .share-btn:hover { background-color: var(--success-green); color: white; }
+        .share-btn:disabled { opacity: .6; cursor: default; }
+        .invite-link-preview { font-size: 11.5px; color: #15803D; margin: 10px 0 0; word-break: break-all; font-family: ui-monospace, Consolas, monospace; line-height: 1.5; }
         .footer-links { font-size: 12px; color: var(--text-light); text-align: center; margin-top: 20px; }
         .footer-links a { color: var(--text-light); text-decoration: underline; cursor: pointer; }
         /* 降维对比区 */
@@ -408,6 +410,7 @@
                 <h4 style="color: var(--success-green); font-size: 16px; margin-bottom: 5px;">🎁 Share GutMind with a Friend</h4>
                 <p style="font-size: 13px; color: #15803D; margin-bottom: 10px;">Invite a friend — <strong>you get 7 free days</strong> when they finish their first check.</p>
                 <button class="share-btn" onclick="copyInviteLink()">🔗 Copy Invite Link</button>
+                <p class="invite-link-preview" id="inviteLinkPreview"></p>
             </div>
             <div class="footer-links">
                 * This analysis is for wellness purposes only and is not intended to diagnose, treat, or cure any medical condition. <br><br>
@@ -572,6 +575,33 @@
             overlay.classList.add('is-open');
         }
         // ---- 分享：复制真实链接 ----
+        // 邀请链接：本地缓存，第二次点击秒复制；并在按钮下方显示邀请码
+        function inviteCacheKey() {
+            var u = window.GutMindAuth && window.GutMindAuth.getUser ? window.GutMindAuth.getUser() : null;
+            return 'gutmind_invite_link_' + ((u && u.email) || 'anon');
+        }
+        function readInviteCache() {
+            try {
+                var c = JSON.parse(localStorage.getItem(inviteCacheKey()) || 'null');
+                return (c && c.url) ? c : null;
+            } catch (e) { return null; }
+        }
+        function showInvitePreview(url) {
+            var el = document.getElementById('inviteLinkPreview');
+            if (!el) { return; }
+            var m = /[?&]ref=([a-zA-Z0-9]+)/.exec(url || '');
+            el.textContent = m ? 'Your invite code: ' + m[1] + ' — ' + url : '';
+        }
+        function doCopy(url, restore) {
+            var done = function () {
+                restore();
+                showInvitePreview(url);
+                toast('Invite link copied! You get 7 free days once they finish their first check.');
+            };
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(url).then(done).catch(function () { fallbackCopy(url, done); });
+            } else { fallbackCopy(url, done); }
+        }
         function copyInviteLink() {
             var auth = window.GutMindAuth;
             var btn = document.querySelector('.share-btn');
@@ -581,7 +611,11 @@
                 if (auth && auth.open) { auth.open(); }
                 return;
             }
-            if (btn) { btn.disabled = true; btn.textContent = 'Copying...'; }
+            // 1) 本地已有邀请码 -> 立即复制，不等网络
+            var cached = readInviteCache();
+            if (cached) { doCopy(cached.url, restore); return; }
+            // 2) 第一次 -> 向服务端要一个（服务端会复用已有的，不重复插入）
+            if (btn) { btn.disabled = true; btn.textContent = 'Preparing your link...'; }
             auth.getToken().then(function (t) {
                 if (!t) { toast('Sign in to earn your free days.'); restore(); return; }
                 fetch('/api/referral', {
@@ -589,12 +623,14 @@
                     headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + t },
                     body: JSON.stringify({ action: 'create' })
                 }).then(function (r) { return r.json(); }).then(function (d) {
-                    if (!d || d.error) { restore(); toast('Could not create your link. Please try again.'); return; }
+                    if (!d || d.error) {
+                        restore();
+                        toast(d && d.error === 'Invite limit reached' ? 'You have reached the invite limit.' : 'Could not create your link. Please try again.');
+                        return;
+                    }
                     var url = d.link ? d.link : 'https://www.getgutmind.com/';
-                    var done = function () { restore(); toast('Invite link copied! You get 7 free days once they finish their first check.'); };
-                    if (navigator.clipboard && navigator.clipboard.writeText) {
-                        navigator.clipboard.writeText(url).then(done).catch(function () { fallbackCopy(url, done); });
-                    } else { fallbackCopy(url, done); }
+                    try { localStorage.setItem(inviteCacheKey(), JSON.stringify({ url: url, t: Date.now() })); } catch (e) {}
+                    doCopy(url, restore);
                 }).catch(function () {
                     restore(); toast('Could not create your link. Please try again.');
                 });

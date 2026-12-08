@@ -35,6 +35,18 @@ module.exports = async function handler(req, res) {
     var userId = userData.user.id;
 
     if (action === 'create') {
+      // 复用已有的待用邀请码：重复点击不再插新行、也不会撞上限额
+      var { data: existingRef } = await db.from('referral')
+        .select('code')
+        .eq('inviter_id', userId)
+        .eq('status', 'pending')
+        .order('created_at', { ascending: false })
+        .limit(1)
+        .maybeSingle();
+      if (existingRef && existingRef.code) {
+        return res.status(200).json({ configured: true, code: existingRef.code, link: 'https://www.getgutmind.com/?ref=' + existingRef.code, reused: true });
+      }
+
       // 单人最多邀 10 人
       var { count, error: cErr } = await db.from('referral')
         .select('*', { count: 'exact', head: true }).eq('inviter_id', userId);
@@ -49,7 +61,7 @@ module.exports = async function handler(req, res) {
       });
       if (error) { throw error; }
 
-      return res.status(200).json({ configured: true, code: c, link: 'https://www.getgutmind.com/?ref=' + c });
+      return res.status(200).json({ configured: true, code: c, link: 'https://www.getgutmind.com/?ref=' + c, reused: false });
     }
 
     if (action === 'redeem') {
