@@ -574,25 +574,29 @@
         // ---- 分享：复制真实链接 ----
         function copyInviteLink() {
             var auth = window.GutMindAuth;
+            var btn = document.querySelector('.share-btn');
+            function restore() { if (btn) { btn.disabled = false; btn.textContent = '\u{1F517} Copy Invite Link'; } }
             if (!auth || !auth.isLoggedIn || !auth.isLoggedIn()) {
                 toast('Sign in to earn your free days.');
                 if (auth && auth.open) { auth.open(); }
                 return;
             }
+            if (btn) { btn.disabled = true; btn.textContent = 'Copying...'; }
             auth.getToken().then(function (t) {
-                if (!t) { toast('Sign in to earn your free days.'); return; }
+                if (!t) { toast('Sign in to earn your free days.'); restore(); return; }
                 fetch('/api/referral', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + t },
                     body: JSON.stringify({ action: 'create' })
                 }).then(function (r) { return r.json(); }).then(function (d) {
-                    var url = d && d.link ? d.link : 'https://www.getgutmind.com/';
-                    var done = function () { toast('Invite link copied! You get 7 free days once they finish their first check.'); };
+                    if (!d || d.error) { restore(); toast('Could not create your link. Please try again.'); return; }
+                    var url = d.link ? d.link : 'https://www.getgutmind.com/';
+                    var done = function () { restore(); toast('Invite link copied! You get 7 free days once they finish their first check.'); };
                     if (navigator.clipboard && navigator.clipboard.writeText) {
                         navigator.clipboard.writeText(url).then(done).catch(function () { fallbackCopy(url, done); });
                     } else { fallbackCopy(url, done); }
                 }).catch(function () {
-                    toast('Could not create your link. Please try again.');
+                    restore(); toast('Could not create your link. Please try again.');
                 });
             });
         }

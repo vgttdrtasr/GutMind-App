@@ -870,16 +870,41 @@
   }
 
   var PREMIUM_CACHED = null; // { premium, plan, status } — 服务端订阅状态缓存
+  var SUB_CACHE_KEY = 'gutmind_sub_cache_v1';
+
+  // 本地是否有登录 session 缓存（auth 模块可能尚未完成恢复）
+  function hasSessionCache() {
+    try {
+      var s = JSON.parse(localStorage.getItem('gutmind_auth_v1') || 'null');
+      return !!(s && s.access_token);
+    } catch (e) { return false; }
+  }
+
+  // 本地订阅缓存：上次成功拿到的 premium 状态（30 分钟内有效）
+  // 用于刷新时订阅/登录尚未加载完成前，乐观保持解锁，避免付费墙闪烁
+  function cachedPremium() {
+    try {
+      var c = JSON.parse(localStorage.getItem(SUB_CACHE_KEY) || 'null');
+      return !!(c && c.premium && (Date.now() - c.t) < 30 * 60 * 1000);
+    } catch (e) { return false; }
+  }
 
   function fetchSubscription() {
     var auth = window.GutMindAuth;
     if (!auth || !auth.isLoggedIn || !auth.isLoggedIn()) { PREMIUM_CACHED = null; return Promise.resolve(null); }
     return auth.getToken().then(function (t) {
-      if (!t) { PREMIUM_CACHED = null; return null; }
+      if (!t) { return null; }
       return fetch('/api/subscription', { headers: { 'Authorization': 'Bearer ' + t } })
         .then(function (r) { return r.ok ? r.json() : null; })
-        .then(function (d) { PREMIUM_CACHED = d; return d; })
-        .catch(function () { PREMIUM_CACHED = null; return null; });
+        .then(function (d) {
+          PREMIUM_CACHED = d;
+          // 成功后写本地缓存（刷新时乐观解锁用）
+          try {
+            if (d) { localStorage.setItem(SUB_CACHE_KEY, JSON.stringify({ t: Date.now(), premium: !!d.premium, status: d.status })); }
+          } catch (e) {}
+          return d;
+        })
+        .catch(function () { return null; }); // 失败保留 PREMIUM_CACHED，不置 null 避免误锁
     });
   }
 
@@ -966,8 +991,10 @@
   function applyPaywall() {
     var content = $('gmPremiumContent');
     if (!content) { return; }
-    // 服务端是权威：只有服务端确认 premium 才解锁
-    if (isPremium()) {
+    var auth = window.GutMindAuth;
+    var loggedIn = !!(auth && auth.isLoggedIn && auth.isLoggedIn());
+    // 解锁：服务端确认 premium；或（本地有登录缓存 + 订阅缓存显示 premium）——刷新时乐观解锁，避免闪烁
+    if (isPremium() || ((loggedIn || hasSessionCache()) && cachedPremium())) {
       content.classList.remove('gm-premium-locked');
       content.classList.add('gm-unlocked');
       var pw0 = $('gmPaywallSection');
@@ -976,8 +1003,6 @@
     }
     content.classList.remove('gm-unlocked');
     content.classList.add('gm-premium-locked');
-    var auth = window.GutMindAuth;
-    var loggedIn = !!(auth && auth.isLoggedIn && auth.isLoggedIn());
     var pw = $('gmPaywallSection');
     if (pw) { pw.style.display = ''; }
     var pwTitle = pw ? qs('h3', pw) : null;
