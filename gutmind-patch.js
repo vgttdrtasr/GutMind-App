@@ -141,8 +141,7 @@
     '.photo-hint{display:block;margin-top:10px;font-size:11.5px;color:#9CA3AF;line-height:1.5}',
     '.gm-back-top{display:inline-block;margin:0 0 18px;padding:10px 20px;background:#FFFCF8;color:#003F3C;border:1px solid #E9E5D9;border-radius:22px;font-size:13.5px;font-weight:600;cursor:pointer;transition:all .2s}',
     '.gm-back-top:hover{border-color:#003F3C;background:#003F3C;color:#fff}',
-    '.gm-trial-badge{background:#FFF8E1;border:1px solid #F5D5A8;border-radius:12px;padding:10px 16px;font-size:13px;color:#B45309;text-align:center;margin-bottom:16px}',
-    '.gm-tongue-reading{display:flex;align-items:center;gap:14px;margin-top:14px;padding:14px;background:#FFFCF8;border:1px solid #E9E5D9;border-radius:12px}',
+        '.gm-tongue-reading{display:flex;align-items:center;gap:14px;margin-top:14px;padding:14px;background:#FFFCF8;border:1px solid #E9E5D9;border-radius:12px}',
     '.gm-tongue-svg{flex:0 0 auto;width:48px;height:64px}',
     '.gm-tongue-svg svg{width:48px;height:64px;display:block}',
     '.gm-tongue-text{flex:1 1 auto;min-width:0}',
@@ -1310,35 +1309,8 @@
     if (window.GutMindTrack && window.GutMindTrack.refresh) { window.GutMindTrack.refresh(); }
     redeemReferral();
     renderInviteStats();
-    renderTrialBadge();
-    startTrial();
     buildFeedbackBar();
     try { if (window.gmTrack) { window.gmTrack('report_generated', { pattern: r.pattern_name || '' }); } } catch (e) {}
-  }
-
-  function renderTrialBadge() {
-    var rs = $('resultSection');
-    if (!rs) { return; }
-    var existing = $('gmTrialBadge');
-    var sub = PREMIUM_CACHED;
-    // 只有"试用中"（premium 且 trialEndsAt 存在 且 status 不是 active）才显示
-    var isTrial = !!(sub && sub.premium && sub.trialEndsAt && sub.status !== 'active');
-    if (!isTrial) {
-      if (existing) { existing.style.display = 'none'; }
-      return;
-    }
-    if (!existing) {
-      existing = document.createElement('div');
-      existing.id = 'gmTrialBadge';
-      existing.className = 'gm-trial-badge';
-      var hdr = rs.querySelector('.report-header');
-      if (hdr && hdr.parentNode) { hdr.parentNode.insertBefore(existing, hdr); }
-      else { rs.insertBefore(existing, rs.firstChild); }
-    }
-    existing.style.display = 'block';
-    var endMs = new Date(sub.trialEndsAt).getTime();
-    var left = Math.max(0, Math.ceil((endMs - Date.now()) / (24 * 60 * 60 * 1000)));
-    existing.innerHTML = '🎁 <strong>Free trial</strong> — ' + left + ' day' + (left === 1 ? '' : 's') + ' left';
   }
 
   function scrollReport() {
@@ -1496,21 +1468,6 @@
     });
   }
 
-  function startTrial() {
-    var auth = window.GutMindAuth;
-    if (!auth || !auth.isLoggedIn || !auth.isLoggedIn()) { return; }
-    auth.getToken().then(function (t) {
-      if (!t) { return; }
-      fetch('/api/subscription', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + t },
-        body: JSON.stringify({ action: 'start_trial' })
-      }).then(function (r) { return r.json(); }).then(function () {
-        fetchSubscription().then(function () { applyPaywall(); renderTrialBadge(); });
-      }).catch(function () {});
-    });
-  }
-
   function isPremium() {
     return !!(PREMIUM_CACHED && PREMIUM_CACHED.premium);
   }
@@ -1586,8 +1543,7 @@
     var loggedIn = !!(auth && auth.isLoggedIn && auth.isLoggedIn());
     // 试用期 / 会员：无限提问，不显示剩余次数
     if (isPremium()) {
-      var isTrialNow = !!(PREMIUM_CACHED && PREMIUM_CACHED.trialEndsAt && PREMIUM_CACHED.status !== 'active');
-      var label = isTrialNow ? 'Unlimited questions — Free trial' : 'Unlimited questions — Premium';
+      var label = 'Unlimited questions — Premium';
       txt('askCounter', label);
       var b0 = $('askSend');
       if (b0) { b0.classList.remove('is-disabled'); }
@@ -1689,7 +1645,7 @@
     var auth = window.GutMindAuth;
     if (auth && auth.isLoggedIn && auth.isLoggedIn()) { askCloud(q, input); return; }
     // 未登录：引导登录。登录后追问走真 AI（试用期无限、免费每天2次）。
-    showToast('Sign in to ask GutMind AI — your free trial includes unlimited questions.');
+    showToast('Sign in to ask GutMind AI.');
     if (auth && auth.open) { auth.open(); }
   }
 
@@ -1839,8 +1795,7 @@
       if (_t - _lastAuthRun < 1500) { return; } // 防抖：1.5 秒内重复广播直接忽略
       _lastAuthRun = _t;
       fetchAskQuota();
-      startTrial();
-      fetchSubscription().then(function () { applyPaywall(); renderTrialBadge(); });
+      fetchSubscription().then(function () { applyPaywall(); });
       // 邀请：登录/注册成功后立即结算（不要求先做完测试）
       redeemReferral();
       renderInviteStats();
