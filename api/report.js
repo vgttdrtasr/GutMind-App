@@ -246,8 +246,12 @@ function buildUserMessage(body) {
   lines.push('Thirst: ' + (THIRST_MAP[String(body.thirst || '').toLowerCase()] || 'not reported'));
   lines.push('Tongue: ' + (TONGUE_MAP[String(body.tongue || '').toLowerCase()] || 'not reported'));
   if (gender === 'female') {
-    lines.push('Menstrual cycle: ' + (PERIOD_MAP[String(body.period || '').toLowerCase()] || 'not reported'));
-    lines.push('Period discomfort: ' + (PDIS_MAP[String(body.period_discomfort || '').toLowerCase()] || 'not reported'));
+    var _periodKey = String(body.period || '').toLowerCase();
+    lines.push('Menstrual cycle: ' + (PERIOD_MAP[_periodKey] || 'not reported'));
+    // 没有月经的人不会被问"经期不适"，整行不出现，避免无意义的 not reported
+    if (_periodKey !== 'no_periods') {
+      lines.push('Period discomfort: ' + (PDIS_MAP[String(body.period_discomfort || '').toLowerCase()] || 'not reported'));
+    }
   }
   if (gender === 'male') {
     lines.push('Lower back / knees: ' + (BACK_MAP[String(body.lower_back || '').toLowerCase()] || 'not reported'));
