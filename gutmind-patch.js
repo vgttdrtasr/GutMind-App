@@ -1345,8 +1345,6 @@
     ensureBackButton();
     scrollReport();
     if (window.GutMindTrack && window.GutMindTrack.refresh) { window.GutMindTrack.refresh(); }
-    redeemReferral();
-    renderInviteStats();
     buildFeedbackBar();
     try { if (window.gmTrack) { window.gmTrack('report_generated', { pattern: r.pattern_name || '' }); } } catch (e) {}
   }
@@ -1965,9 +1963,6 @@
       _lastAuthRun = _t;
       fetchAskQuota();
       fetchSubscription().then(function () { applyPaywall(); });
-      // 邀请：登录/注册成功后立即结算（不要求先做完测试）
-      redeemReferral();
-      renderInviteStats();
     });
 
     window.addEventListener('popstate', function (e) {
@@ -1987,73 +1982,12 @@
     fetchAskQuota();
     fetchSubscription().then(function () { applyPaywall(); });
     handleCheckoutReturn();
-    // 邀请链接进来先存下邀请码（哪怕还没登录/还没做测试），避免中途跳走丢失
-    try { if (/[?&]ref=/.test(location.search)) { redeemReferral(); } } catch (e) {}
   }
 
   window.handleAnalyze = handleAnalyze;
   window.startAnalysis = handleAnalyze;
   window.renderReport = renderReport;
   window.unlockPremium = unlockPremium;
-  // ---- 邀请兑换：被邀请人完成测试后，给"分享的人"加 7 天（被邀请人不加）----
-  var REF_PENDING_KEY = 'gutmind_ref_pending';
-  function redeemReferral() {
-    try {
-      var m = location.search.match(/[?&]ref=([a-zA-Z0-9]+)/);
-      var code = '';
-      if (m) {
-        code = m[1];
-        try { localStorage.setItem(REF_PENDING_KEY, code); } catch (e) {}
-      } else {
-        try { code = localStorage.getItem(REF_PENDING_KEY) || ''; } catch (e) {}
-      }
-      if (!code) { return; }
-      var auth = window.GutMindAuth;
-      // 未登录：邀请码已存本地，等登录后由 gm:auth 再结算
-      if (!auth || !auth.isLoggedIn || !auth.isLoggedIn()) { return; }
-      auth.getToken().then(function (t) {
-        if (!t) { return; }
-        fetch("/api/referral", {
-          method: "POST",
-          headers: { "Content-Type": "application/json", "Authorization": "Bearer " + t },
-          body: JSON.stringify({ action: "redeem", code: code, finished: true })
-        }).then(function (r) { return r.json(); }).then(function (d) {
-          if (!d || d.error) { return; }
-          try { localStorage.removeItem(REF_PENDING_KEY); } catch (e) {}
-          // 被邀请人本身不获得天数（奖励只给分享者），所以这里不弹"你获得了"的提示
-          renderInviteStats();
-        }).catch(function () {});
-      });
-    } catch (e) {}
-  }
-
-  // 分享区显示"已获得多少天"——让奖励可见、可验证（避免用户以为没给）
-  function renderInviteStats() {
-    var el = $('inviteStats');
-    if (!el) { return; }
-    var auth = window.GutMindAuth;
-    if (!auth || !auth.isLoggedIn || !auth.isLoggedIn()) {
-      el.textContent = 'Sign in to get your personal invite link and start earning free days.';
-      return;
-    }
-    auth.getToken().then(function (t) {
-      if (!t) { return; }
-      fetch('/api/referral', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + t },
-        body: JSON.stringify({ action: 'me' })
-      }).then(function (r) { return r.json(); }).then(function (d) {
-        if (!d || d.error) { return; }
-        if (d.invitedCount > 0) {
-          el.textContent = '\u2705 ' + d.invitedCount + ' friend' + (d.invitedCount === 1 ? '' : 's') + ' joined through your link.';
-          el.style.color = '#15803D';
-        } else {
-          el.textContent = 'Share your link — every new member helps GutMind grow.';
-        }
-      }).catch(function () {});
-    });
-  }
-
   window.askAI = askAI;
   window.gmIsPremium = isPremium;
   window.gmStartCheckout = startCheckout;

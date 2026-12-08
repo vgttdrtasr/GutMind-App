@@ -22,6 +22,13 @@ module.exports = async function handler(req, res) {
   var subscriber = resource.subscriber || {};
   var email = String(subscriber.email || '').trim().toLowerCase();
 
+  // 防伪造（轻量）：PayPal webhook 一定带传输头；缺了就拒。完整证书验签待后续加（需 raw body）。
+  var transId = String((req.headers && req.headers['paypal-transmission-id']) || '');
+  var transSig = String((req.headers && req.headers['paypal-transmission-sig']) || '');
+  if (!transId || !transSig) {
+    return res.status(401).json({ received: false, error: 'missing PayPal transmission headers' });
+  }
+
   try {
     if (!eventType) { return res.status(200).json({ received: true, skipped: 'no event_type' }); }
 
@@ -32,6 +39,12 @@ module.exports = async function handler(req, res) {
 
     if (!isActivate && !isCancel) {
       return res.status(200).json({ received: true, skipped: eventType });
+    }
+
+    // 激活必须有合法的 PayPal 订阅 ID（I- 开头），否则拒绝（防伪造"已付款"）
+    if (isActivate && !/^I-[A-Z0-9]+$/.test(subId)) {
+      console.log('[paypal-webhook] 拒绝非法订阅 ID: ' + subId);
+      return res.status(200).json({ received: true, skipped: 'invalid subscription id' });
     }
 
     // 1) 用 PayPal 订阅 ID（存 stripe_sub）匹配

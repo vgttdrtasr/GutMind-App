@@ -228,20 +228,6 @@
         .ai-qa-box { margin-top: 20px; display: flex; gap: 10px; max-width: 600px; margin-left: auto; margin-right: auto;}
         .ai-qa-box input { flex: 1; padding: 12px 15px; border: 1px solid #ccc; border-radius: 20px; outline: none; font-size: 14px; }
         .ai-qa-box button { padding: 0 20px; background: var(--accent-gold); color: white; border: none; border-radius: 20px; cursor: pointer; font-weight: bold;}
-        /* 裂变分享区 */
-        .referral-box {
-            margin-top: 30px; padding: 20px; background: #F0FDF4; border: 1px solid #BBF7D0; border-radius: 12px; text-align: center;
-        }
-        .share-btn {
-            display: inline-block; width: 100%; max-width: 300px; text-align: center; margin-top: 15px; padding: 12px;
-            background-color: white; border: 1px solid var(--success-green); color: var(--success-green);
-            border-radius: 10px; font-weight: bold; cursor: pointer; transition: all 0.3s;
-        }
-        .share-btn:hover { background-color: var(--success-green); color: white; }
-        .share-btn:disabled { opacity: .6; cursor: default; }
-        .invite-link-preview { font-size: 11.5px; color: #15803D; margin: 10px 0 0; word-break: break-all; font-family: ui-monospace, Consolas, monospace; line-height: 1.5; }
-        .invite-rules { font-size: 11.5px; color: #6B7280; margin: 10px 0 0; line-height: 1.6; }
-        .invite-stats { font-size: 12px; color: #15803D; font-weight: 600; margin: 10px 0 0; line-height: 1.5; }
         .footer-links { font-size: 12px; color: var(--text-light); text-align: center; margin-top: 20px; }
         .footer-links a { color: var(--text-light); text-decoration: underline; cursor: pointer; }
         /* 降维对比区 */
@@ -433,15 +419,6 @@
                     <button onclick="submitLead()">Get Free Tips</button>
                 </div>
             </div>
-            <!-- 裂变分享区 -->
-            <div class="referral-box">
-                <h4 style="color: var(--success-green); font-size: 16px; margin-bottom: 5px;">🎁 Share GutMind with a Friend</h4>
-                <p style="font-size: 13px; color: #15803D; margin-bottom: 10px;">Know someone who would enjoy GutMind? <strong>Share it with them.</strong></p>
-                <button class="share-btn" onclick="copyInviteLink()">🔗 Copy Invite Link</button>
-                <p class="invite-link-preview" id="inviteLinkPreview"></p>
-                <p class="invite-stats" id="inviteStats"></p>
-                <p class="invite-rules">One link works for all your friends — no need to create a new one.</p>
-            </div>
             <div class="footer-links">
                 * This analysis is for wellness purposes only and is not intended to diagnose, treat, or cure any medical condition. <br><br>
                 <a href="about.html">About</a> | <a href="how-score-works.html">How Your Score Works</a> | <a href="privacy.html">Privacy Policy</a> | <a href="terms.html">Terms of Service</a>
@@ -608,79 +585,6 @@
             if (close) { close.addEventListener('click', function () { overlay.classList.remove('is-open'); }); }
             overlay.classList.add('is-open');
         }
-        // ---- 分享：复制真实链接 ----
-        // 邀请链接：本地缓存，第二次点击秒复制；并在按钮下方显示邀请码
-        function inviteCacheKey() {
-            var u = window.GutMindAuth && window.GutMindAuth.getUser ? window.GutMindAuth.getUser() : null;
-            return 'gutmind_invite_link_' + ((u && u.email) || 'anon');
-        }
-        function readInviteCache() {
-            try {
-                var c = JSON.parse(localStorage.getItem(inviteCacheKey()) || 'null');
-                return (c && c.url) ? c : null;
-            } catch (e) { return null; }
-        }
-        function showInvitePreview(url) {
-            var el = document.getElementById('inviteLinkPreview');
-            if (!el) { return; }
-            var m = /[?&]ref=([a-zA-Z0-9]+)/.exec(url || '');
-            el.textContent = m ? 'Your invite code: ' + m[1] + ' — ' + url : '';
-        }
-        function doCopy(url, restore) {
-            var done = function () {
-                restore();
-                showInvitePreview(url);
-                toast('Invite link copied — thanks for sharing!');
-            };
-            if (navigator.clipboard && navigator.clipboard.writeText) {
-                navigator.clipboard.writeText(url).then(done).catch(function () { fallbackCopy(url, done); });
-            } else { fallbackCopy(url, done); }
-        }
-        function copyInviteLink() {
-            var auth = window.GutMindAuth;
-            var btn = document.querySelector('.share-btn');
-            function restore() { if (btn) { btn.disabled = false; btn.textContent = '\u{1F517} Copy Invite Link'; } }
-            if (!auth || !auth.isLoggedIn || !auth.isLoggedIn()) {
-                toast('Sign in to earn your free days.');
-                if (auth && auth.open) { auth.open(); }
-                return;
-            }
-            // 1) 本地已有邀请码 -> 立即复制，不等网络
-            var cached = readInviteCache();
-            if (cached) { doCopy(cached.url, restore); return; }
-            // 2) 第一次 -> 向服务端要一个（服务端会复用已有的，不重复插入）
-            if (btn) { btn.disabled = true; btn.textContent = 'Preparing your link...'; }
-            auth.getToken().then(function (t) {
-                if (!t) { toast('Sign in to earn your free days.'); restore(); return; }
-                fetch('/api/referral', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + t },
-                    body: JSON.stringify({ action: 'create' })
-                }).then(function (r) { return r.json(); }).then(function (d) {
-                    if (!d || d.error) {
-                        restore();
-                        toast(d && d.error === 'Invite limit reached' ? 'You have reached the invite limit.' : 'Could not create your link. Please try again.');
-                        return;
-                    }
-                    var url = d.link ? d.link : 'https://www.getgutmind.com/';
-                    try { localStorage.setItem(inviteCacheKey(), JSON.stringify({ url: url, t: Date.now() })); } catch (e) {}
-                    doCopy(url, restore);
-                }).catch(function () {
-                    restore(); toast('Could not create your link. Please try again.');
-                });
-            });
-        }
-        function fallbackCopy(text, cb) {
-            var ta = document.createElement('textarea');
-            ta.value = text;
-            ta.style.position = 'fixed';
-            ta.style.opacity = '0';
-            document.body.appendChild(ta);
-            ta.select();
-            try { document.execCommand('copy'); cb(); } catch (e) { toast('Copy link manually: ' + text); }
-            document.body.removeChild(ta);
-        }
-
     </script>
     <script src="gutmind-auth.js"></script>
     <script src="gutmind-patch.js?v=20261209c"></script>
