@@ -198,7 +198,9 @@
     '.gm-plan7-why{font-size:12.5px;color:#6B7280;line-height:1.55;margin-top:4px}',
     '.gm-plan7-why b{color:#D4A373;font-weight:700}',
     '.gm-plan7-nothing{font-size:12px;color:#9A6B3F;line-height:1.5;margin-top:3px}',
-    '.gm-plan7-nothing b{font-weight:700}'
+    '.gm-plan7-nothing b{font-weight:700}',
+    '.gm-tipcard-img{max-width:420px;margin:10px auto 0}',
+    '.gm-tipcard-img canvas{width:100%;height:auto;border-radius:14px;display:block;box-shadow:0 8px 24px rgba(0,63,60,.18)}'
   ].join('');
 
   function injectStyles() {
@@ -1037,6 +1039,142 @@
     }
   }
 
+  /* ============ 随机小妙招：按体质选池、池内随机，生成可保存的牌子图 ============ */
+  var TIP_CARDS = {
+    warming: [
+      { title: 'Ten Minutes of Morning Light', do: '9\u201310am \u00b7 on your back, sleeves up', watch: 'Watch: sleepier by your usual hour', why: 'Morning light sets your body clock better than any supplement.' },
+      { title: 'Socks Before the Cold Floor', do: 'Dry, socks on \u2014 before you walk anywhere', watch: 'Watch: warmer feet under the covers', why: 'Feet lose heat through a cold floor faster than through air.' },
+      { title: 'Eat the Warm Part First', do: 'Hot food first, salad last', watch: 'Watch: less bloat after mixed meals', why: 'Warmth arriving first helps the middle do its work.' },
+      { title: 'Keep the Draft Off Your Neck', do: 'Scarf, or sleep with the air on your back', watch: 'Watch: a looser neck in the morning', why: 'Cold air on the neck makes the muscles guard all night.' },
+      { title: 'Cover Neck and Ankles First', do: 'The first two layers when it gets cold', watch: 'Watch: fewer chills this week', why: 'Both spots have thin skin and lose heat fastest.' },
+      { title: 'Morning Light, Then Warm Water', do: '10 min of sun, then a warm glass', watch: 'Watch: energy that holds until noon', why: 'Light and warmth together set the day\u2019s rhythm.' }
+    ],
+    cooling: [
+      { title: 'Stand Two Minutes After Eating', do: 'Clear a plate, rinse a cup \u2014 then sit', watch: 'Watch: a smaller 3pm bloat', why: 'Sitting immediately slows the stomach emptying.' },
+      { title: 'Barley Water for the 3pm Cup', do: 'Pearl barley, simmered, room temperature', watch: 'Watch: waking less at 2\u20134am', why: 'Something to sip at 3pm that is not caffeine.' },
+      { title: 'Bedroom One Degree Cooler', do: 'Fan on low, pointed away from your face', watch: 'Watch: waking less hot', why: 'Core temperature has to fall for sleep to start.' },
+      { title: 'Phone Sleeps in Another Room', do: 'Charge it in the kitchen, cheap alarm clock', watch: 'Watch: falling asleep faster', why: 'The phone is the biggest reason lights stay on late.' }
+    ],
+    plain: [
+      { title: 'A Shorter, Cooler Shower', do: '5 minutes, lukewarm, 30 sec cool at the end', watch: 'Watch: less tight skin, less dry mouth', why: 'Hot water strips the skin\u2019s oils and adds heat.' },
+      { title: 'Water at the Table, Not After', do: 'A warm glass, sipped through the meal', watch: 'Watch: a less dry throat by evening', why: 'Fluids with food are easier for the body to use.' },
+      { title: 'Skip One Spicy or Fried Meal', do: 'One swap this week \u2014 steamed instead', watch: 'Watch: cooler palms that night', why: 'Spice and fried food add heat and use up moisture.' },
+      { title: 'Moisture for the Bedroom', do: 'Humidifier at 40\u201350%, cleaned weekly', watch: 'Watch: no dry mouth on waking', why: 'Dry air pulls moisture out of your skin all night.' },
+      { title: 'A Few Drops of Olive Oil', do: 'On damp skin, arms and legs, not the face', watch: 'Watch: skin less tight by evening', why: 'It traps the water already on your skin.' },
+      { title: 'Steam for a Scratchy Nose', do: '5 minutes over hot water, not boiling', watch: 'Watch: a clearer nose after', why: 'Moisture settles the dry feeling in the nose.' }
+    ],
+    neutral: [
+      { title: 'Chew Each Bite Twenty Times', do: 'Fork down between bites, first 5 minutes', watch: 'Watch: feeling full sooner', why: 'Slower eating is one of the few reliable de-bloaters.' },
+      { title: 'Two Minutes Every Fifty', do: 'Stand, roll shoulders back five times', watch: 'Watch: lighter legs by evening', why: 'Long sitting pools blood in the legs.' },
+      { title: 'A Warm Cloth on Your Eyes', do: '5 minutes, eyes closed, contacts out', watch: 'Watch: less gritty eyes next morning', why: 'Warmth relaxes the muscles around the eyes.' },
+      { title: 'Wall Sit, Five Minutes Total', do: '30\u201360 sec \u00d7 3 rounds, breathe normally', watch: 'Watch: a looser lower back', why: 'It builds the legs and takes load off the back.' },
+      { title: 'Three or Four Prunes, Morning', do: 'With a glass of water, first thing', watch: 'Watch: things moving easier in days', why: 'Sorbitol plus fibre \u2014 a well-supported food fix.' },
+      { title: 'Legs Up for Ten Minutes', do: 'On your back, legs up the wall', watch: 'Watch: lighter calves by evening', why: 'It helps blood return from legs that feel heavy.' },
+      { title: 'Dry Between Your Toes', do: 'After a shower, between each toe', watch: 'Watch: less itching or flaking', why: 'Moisture between the toes is where skin problems start.' },
+      { title: 'Warm Salt Water Gargle', do: 'Half a teaspoon in warm water, 30 sec', watch: 'Watch: a settled throat', why: 'One of the few traditional rinses with modern support.' }
+    ],
+    female: [
+      { title: 'Warmth on the Lower Belly', do: 'Hot water bottle, over clothing, 15\u201320 min', watch: 'Watch: cramping that eases', why: 'Heat is one of the better-supported non-drug helps for cramps.' }
+    ]
+  };
+
+  function buildTipCard() {
+    var a = window.__GM_ANSWERS || {};
+    var poolKey = sleepPoolFor(a);
+    if (poolKey === 'flag') { return null; }
+    var pool = TIP_CARDS[poolKey] || TIP_CARDS.neutral;
+    var candidates = pool.slice();
+    if (a.gender === 'female') { candidates = candidates.concat(TIP_CARDS.female); }
+    var card = candidates[Math.floor(Math.random() * candidates.length)];
+    return { pool: poolKey, title: card.title, doLine: card.do, watchLine: card.watch, why: card.why };
+  }
+
+  function wrapTipText(ctx, text, maxWidth) {
+    var words = text.split(' ');
+    var lines = [];
+    var line = '';
+    for (var i = 0; i < words.length; i++) {
+      var test = line ? line + ' ' + words[i] : words[i];
+      if (ctx.measureText(test).width > maxWidth && line) { lines.push(line); line = words[i]; }
+      else { line = test; }
+    }
+    if (line) { lines.push(line); }
+    return lines;
+  }
+
+  function drawTipCard(card) {
+    var c = document.createElement('canvas');
+    c.width = 1000; c.height = 1500;
+    var x = c.getContext('2d');
+    x.fillStyle = '#003F3C'; x.fillRect(0, 0, 1000, 1500);
+    x.fillStyle = '#D4A373'; x.fillRect(0, 0, 1000, 12); x.fillRect(0, 1488, 1000, 12);
+    x.textAlign = 'center';
+    x.fillStyle = '#D4A373'; x.font = 'bold 30px sans-serif'; x.fillText('GUTMIND', 500, 92);
+    x.fillStyle = '#FFFFFF'; x.font = '22px sans-serif'; x.fillText('A little daily fix', 500, 134);
+    x.strokeStyle = '#D4A373'; x.lineWidth = 2;
+    x.beginPath(); x.moveTo(400, 162); x.lineTo(600, 162); x.stroke();
+
+    x.fillStyle = '#FFFFFF'; x.font = 'bold 74px sans-serif';
+    var titleLines = wrapTipText(x, card.title, 820);
+    var ty = 330;
+    for (var i = 0; i < titleLines.length; i++) { x.fillText(titleLines[i], 500, ty); ty += 98; }
+
+    x.fillStyle = '#D4A373'; x.font = '34px sans-serif';
+    var doLines = wrapTipText(x, card.doLine, 740);
+    ty += 70;
+    for (var j = 0; j < doLines.length; j++) { x.fillText(doLines[j], 500, ty); ty += 54; }
+
+    x.fillStyle = '#E8DCC8'; x.font = '28px sans-serif';
+    var watchLines = wrapTipText(x, card.watchLine, 740);
+    ty += 66;
+    for (var k = 0; k < watchLines.length; k++) { x.fillText(watchLines[k], 500, ty); ty += 46; }
+
+    x.fillStyle = '#D4A373'; x.font = '24px sans-serif';
+    x.fillText('getgutmind.com', 500, 1422);
+    return c;
+  }
+
+  function renderTipCard(tip) {
+    var content = $('gmPremiumContent');
+    var host = content || $('resultSection');
+    if (!host) { return; }
+    var existing = $('gmTipCard');
+    if (existing) { existing.parentNode.removeChild(existing); }
+    if (!tip) { return; }
+
+    var box = document.createElement('div');
+    box.id = 'gmTipCard';
+    box.className = 'gm-section';
+
+    box.innerHTML =
+      '<h3 class="gm-section-title"><span class="gm-section-icon">\u{1F340}</span>Your Daily Little Fix</h3>' +
+      '<p class="gm-sleep-why">One small thing for after your first week. Do it most days \u2014 that is all it asks.</p>' +
+      '<div class="gm-tipcard-img" id="gmTipCardImg"></div>' +
+      '<div class="gm-sleep-why" style="margin-top:10px"><b>Why:</b> ' + tip.why + '</div>' +
+      '<button type="button" class="gm-plan7-toggle" id="gmTipDownload" style="margin-top:10px">Save this card \u2B07</button>';
+
+    var anchor = $('gmClosing');
+    if (anchor && anchor.parentNode === host) { host.insertBefore(box, anchor); }
+    else { host.appendChild(box); }
+
+    var canvas = drawTipCard(tip);
+    var imgEl = $('gmTipCardImg');
+    if (imgEl) {
+      imgEl.appendChild(canvas);
+    }
+    var dl = $('gmTipDownload');
+    if (dl) {
+      dl.addEventListener('click', function () {
+        var a = document.createElement('a');
+        a.href = canvas.toDataURL('image/png');
+        a.download = 'gutmind-daily-fix.png';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+      });
+    }
+  }
+
   /* 动作区不许出现泡脚 —— 睡眠板块已经专门讲了，否则同一份报告教两遍 */
   var MOVE_FALLBACKS = [
     { name: 'A Ten-Minute Walk', how: 'Walk at an easy pace for ten minutes after your largest meal. Arms swinging, phone in your pocket. Notice whether your belly feels less tight afterward.' },
@@ -1058,6 +1196,7 @@
     var r = normalize(raw);
     try { if (raw && !raw._sleep) { raw._sleep = buildSleepPlan(); } } catch (e) {}
     try { if (raw && raw._plan7 === undefined) { raw._plan7 = build7DayPlan(raw); } } catch (e) {}
+    try { if (raw && raw._tip === undefined) { raw._tip = buildTipCard(); } } catch (e) {}
     try { store.set('gutmind_last_report', { t: Date.now(), report: raw }); } catch (e) {}
     if (LAST_REPORT) { LAST_REPORT.pattern = r.pattern_name || ''; LAST_REPORT.summary = r.summary || r.tcm_logic || ''; }
     var box = $('resultSection');
@@ -1085,6 +1224,7 @@
     txt('gmClosing', r.closing);
     renderSleepSection(raw && raw._sleep ? raw._sleep : buildSleepPlan());
     renderPlan7(raw && raw._plan7 !== undefined ? raw._plan7 : build7DayPlan(raw));
+    renderTipCard(raw && raw._tip !== undefined ? raw._tip : buildTipCard());
     var _nc = $('gmNextCheck');
     if (_nc) {
       var _d = new Date(); _d.setDate(_d.getDate() + 7);
