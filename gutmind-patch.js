@@ -662,38 +662,19 @@
     '</div>';
   }
 
-  function buildShareBox() {
-    if ($('gmShareBox')) { return; }
+  function ensureShareButton() {
+    if ($('gmShareBtn')) { return; }
     var rs = $('resultSection');
     if (!rs) { return; }
-    var box = document.createElement('div');
-    box.id = 'gmShareBox';
-    box.className = 'gm-section';
-    box.innerHTML =
-      '<h3 class="gm-section-title"><span class="gm-section-icon">\u{1F49A}</span>Share GutMind</h3>' +
-      '<p style="font-size:13px;color:#374151;line-height:1.6;margin:0 0 12px">Sharing your health makes it better \u2014 pass it along to your family or friends.</p>' +
-      '<button type="button" class="gm-share-btn" id="gmShareLinkBtn" style="margin:0 0 8px">\u{1F517} Share with family &amp; friends</button>' +
-      '<button type="button" class="gm-share-btn" id="gmShareCardBtn" style="background:#003F3C;margin:0">\u{1F5BC} Download my wellness card</button>';
-    rs.appendChild(box);
-    var linkBtn = $('gmShareLinkBtn');
-    if (linkBtn) { linkBtn.addEventListener('click', shareLink); }
-    var cardBtn = $('gmShareCardBtn');
-    if (cardBtn) { cardBtn.addEventListener('click', generateShareCard); }
-    layoutBottom();
-  }
-
-  function shareLink() {
-    var url = 'https://www.getgutmind.com/';
-    var text = 'Discover what your face and tongue reveal about your health \u2014 free 2-minute GutMind check.';
-    var nav = window.navigator;
-    if (nav && nav.share) {
-      nav.share({ title: 'GutMind', text: text, url: url }).catch(function () {});
-    } else if (nav && nav.clipboard && nav.clipboard.writeText) {
-      nav.clipboard.writeText(url).then(function () { showToast('Link copied \u2014 thanks for sharing!'); })
-        .catch(function () { showToast('Share this link: ' + url); });
-    } else {
-      showToast('Share this link: ' + url);
-    }
+    var btn = document.createElement('button');
+    btn.type = 'button';
+    btn.id = 'gmShareBtn';
+    btn.className = 'gm-share-btn';
+    btn.textContent = 'Share my wellness card';
+    btn.addEventListener('click', generateShareCard);
+    var closing = $('gmClosing');
+    if (closing && closing.parentNode) { closing.parentNode.insertBefore(btn, closing.nextSibling); }
+    else { rs.appendChild(btn); }
   }
 
   function generateShareCard() {
@@ -1150,7 +1131,8 @@
   }
 
   function renderTipCard(tip) {
-    var host = $('resultSection');
+    var content = $('gmPremiumContent');
+    var host = content || $('resultSection');
     if (!host) { return; }
     var existing = $('gmTipCard');
     if (existing) { existing.parentNode.removeChild(existing); }
@@ -1172,8 +1154,9 @@
         '</div>' +
       '</div>';
 
-    host.appendChild(box);
-    layoutBottom();
+    var anchor = $('gmClosing');
+    if (anchor && anchor.parentNode === host) { host.insertBefore(box, anchor); }
+    else { host.appendChild(box); }
   }
 
   /* 动作区不许出现泡脚 —— 睡眠板块已经专门讲了，否则同一份报告教两遍 */
@@ -1354,7 +1337,7 @@
       var _m = ['January','February','March','April','May','June','July','August','September','October','November','December'][_d.getMonth()];
       _nc.textContent = 'Come back around ' + _m + ' ' + _d.getDate() + ' and answer again — you will see whether your tongue and digestion have shifted. That change over time is the whole point.';
     }
-    buildShareBox();
+    ensureShareButton();
     applyPaywall();
     updateAskCounter();
     finalizeSkippedPhoto();
@@ -1486,7 +1469,6 @@
         '<button type="button" class="gm-feedback-send" id="gmFeedbackSend">Send</button>' +
       '</div>';
     rs.appendChild(bar);
-    layoutBottom();
 
     var btns = bar.querySelectorAll('button[data-rating]');
     Array.prototype.forEach.call(btns, function (b) {
@@ -1887,20 +1869,6 @@
   function closeModal() { var m = $('gmPaywallModal'); if (m) { m.classList.remove('gm-modal--open'); } }
 
   /* ============ 8. DOM 注入 ============ */
-  /* ---- 底部互动区布局：Ask AI → 小贴士 → 分享 → 有帮助，统一插到 footer-links 之前 ---- */
-  var BOTTOM_ORDER = ['gmAskBox', 'gmTipCard', 'gmShareBox', 'gmFeedbackBar'];
-  function layoutBottom() {
-    var rs = $('resultSection');
-    if (!rs) { return; }
-    var fl = qs('.footer-links', rs);
-    for (var i = 0; i < BOTTOM_ORDER.length; i++) {
-      var el = $(BOTTOM_ORDER[i]);
-      if (!el) { continue; }
-      if (fl && fl.parentNode === rs) { rs.insertBefore(el, fl); }
-      else { rs.appendChild(el); }
-    }
-  }
-
   function buildAsk() {
     var result = $('resultSection');
     if (!result || $('gmAskBox')) { return; }
@@ -1916,7 +1884,6 @@
       '<p class="gm-ask-hint" id="askCounter">2 of 2 free questions left today</p>' +
       '<div class="gm-ask-thread" id="askThread"></div>';
     result.appendChild(box);
-    layoutBottom();
     var btn = $('askSend');
     if (btn) { btn.addEventListener('click', askAI); }
     var input = $('askInput');

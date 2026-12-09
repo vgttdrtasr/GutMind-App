@@ -29,9 +29,10 @@ function evaluate(sub) {
   var trialEnd = sub.trial_ends_at ? new Date(sub.trial_ends_at).getTime() : 0;
   var periodEnd = sub.current_period_end ? new Date(sub.current_period_end).getTime() : 0;
 
-  // 试用不再自动解锁：登录本身不解锁付费墙，只有 PayPal 付款成功(status=active)才解锁
+  // 试用：只认时间，不认状态字面值（老数据 status 可能一直停在 trial）
   if (status === 'trial' || status === 'trialing') {
-    return { premium: false, expired: false };
+    if (trialEnd && trialEnd > now) { return { premium: true, expired: false }; }
+    return { premium: false, expired: true };
   }
 
   // 正式订阅：有明确的周期结束时间且已过 → 视为到期（webhook 迟到时的兜底）
