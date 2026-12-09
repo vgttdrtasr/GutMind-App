@@ -65,9 +65,6 @@
     '.gm-ring-sub{font-size:9px;fill:#6B7280;font-weight:600;letter-spacing:.5px}',
     '.gm-score-side{flex:1;min-width:0}',
     '.gm-score-side .gm-score-grade{font-size:15px;font-weight:700;margin:0 0 10px;display:block}',
-    '.gm-score-head{display:flex;align-items:center;gap:10px;margin-bottom:12px}',
-    '.gm-score-overall{font-size:34px;font-weight:800;color:#003F3C;line-height:1}',
-    '.gm-score-label{font-size:12px;color:#6B7280;font-weight:600}',
     '.gm-score-grade{font-size:13px;font-weight:700;margin-left:auto}',
     '.gm-score-bars{display:flex;flex-direction:column;gap:9px}',
     '.gm-score-bar-row{display:flex;align-items:center;gap:8px}',
@@ -77,7 +74,6 @@
     '.gm-score-bar-val{font-size:12px;font-weight:700;color:#003F3C;width:26px;text-align:right;flex:0 0 auto}',
     '.gm-greeting{font-size:15px;color:#003F3C;font-weight:600;margin:0 0 14px;text-align:left}',
     '.gm-score-note{font-size:12.5px;color:#6B7280;margin:12px 0 0;text-align:left;line-height:1.5}',
-    '.gm-trend{width:100%;height:auto;margin-top:12px}',
     '.gm-share-btn{display:block;width:100%;padding:13px;background:#D4A373;color:#fff;border:none;border-radius:12px;font-size:14px;font-weight:700;cursor:pointer;margin:0 0 16px;text-decoration:none;text-align:center}',
     '.gm-share-btn:hover{background:#c08a2c}',
     '.gm-share-modal{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;align-items:center;justify-content:center;padding:20px;z-index:10000}',
@@ -169,7 +165,6 @@
     '.gm-feedback-share input{width:15px;height:15px;accent-color:#003F3C;cursor:pointer}',
     '.gm-feedback-send{align-self:flex-start;background:#003F3C;color:#fff;border:none;border-radius:20px;padding:9px 20px;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit}',
     '.gm-feedback-send:hover{background:#005a56}',
-    '.gm-feedback-skip{align-self:flex-start;background:none;border:none;color:#9CA3AF;font-size:12px;cursor:pointer;padding:2px;font-family:inherit;text-decoration:underline}',
     /* ---- 手机端：分数卡改为上下排列，避免量表被挤成一坨 ---- */
     '@media (max-width:768px){' +
       '.gm-score-layout{flex-direction:column;align-items:stretch;gap:14px}' +
@@ -1729,8 +1724,6 @@
     if (s && s.date === todayKey()) { return s; }
     return { date: todayKey(), used: 0 };
   }
-  function askSave(s) { store.set(ASK_KEY, s); }
-
   function updateAskCounter() {
     var auth = window.GutMindAuth;
     var loggedIn = !!(auth && auth.isLoggedIn && auth.isLoggedIn());

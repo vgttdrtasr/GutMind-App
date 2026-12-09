@@ -58,14 +58,6 @@
         .header-sub { font-size: 14px; color: var(--accent-gold); margin-top: 4px; }
         .beta-badge { display: inline-block; vertical-align: middle; font-size: 11px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: #B45309; background: #FFF3E0; border: 1px solid #F5D5A8; padding: 3px 10px; border-radius: 20px; margin-left: 8px; }
         
-        @keyframes pulse {
-            0% { box-shadow: 0 0 0 0 rgba(0, 63, 60, 0.4); }
-            70% { box-shadow: 0 0 0 15px rgba(0, 63, 60, 0); }
-            100% { box-shadow: 0 0 0 0 rgba(0, 63, 60, 0); }
-        }
-        .pulse-btn { animation: pulse 2.5s infinite; }
-        .workspace-single { justify-content: center; }
-        .workspace-single .form-section { max-width: 520px; width: 100%; margin: 0 auto; }
         /* 工作区 */
         .main-workspace { display: flex; gap: 30px; align-items: stretch; }
         @media (max-width: 768px) {
@@ -92,9 +84,7 @@
         .report-header { flex-direction: column; align-items: flex-start; gap: 12px; }
         .report-header h2 { font-size: 20px; }
         .articles-grid { grid-template-columns: 1fr; }
-        .action-item { flex-direction: column; }
         .input-group { flex-direction: column; }
-        .ai-qa-box { flex-direction: column; }
         .lead-gen-box { padding: 20px; }
     }
     @media (max-width: 480px) {
@@ -104,7 +94,6 @@
         .container { gap: 20px; }
         .btn-analyze { font-size: 15px; padding: 14px; }
         .result-section { padding: 18px; }
-        .action-item { padding: 15px; }
         .gm-section { margin-bottom: 18px; }
     }
         
@@ -153,15 +142,7 @@
         .visual-findings { background-color: #F3F4F6; padding: 20px; border-radius: 12px; margin-bottom: 20px; font-size: 15px; color: #374151; border-left: 4px solid #6B7280; line-height: 1.7;}
         .visual-findings b { color: var(--text-dark); }
         
-        .diagnosis-box { background-color: var(--bg-cream); padding: 25px; border-radius: 12px; margin-bottom: 25px; border: 1px solid var(--border-color); }
-        .diagnosis-box h3 { font-size: 20px; margin-bottom: 15px; color: var(--text-dark); }
-        .diagnosis-box p { font-size: 15px; line-height: 1.7; color: var(--text-light); margin-bottom: 10px; }
         .tcm-logic { font-size: 14px; color: #888; font-style: italic; margin-top: 10px; border-top: 1px dashed #ddd; padding-top: 10px;}
-        .action-plan h3 { font-size: 18px; margin-bottom: 15px; color: var(--text-dark);}
-        .action-item { display: flex; gap: 15px; margin-bottom: 15px; padding: 20px; border: 1px solid var(--border-color); border-radius: 12px; background: white;}
-        .action-icon { font-size: 24px; }
-        .action-text h4 { font-size: 16px; margin-bottom: 5px; color: var(--text-dark); }
-        .action-text p { font-size: 14px; color: var(--text-light); line-height: 1.5; }
         .highlight { color: var(--accent-gold); font-weight: bold; }
         .gm-one-thing { font-size: 16px; color: #003F3C; font-weight: 600; line-height: 1.7; }
         .gm-signals { font-size: 14.5px; color: #374151; line-height: 1.8; }
@@ -175,18 +156,6 @@
             position: relative; margin-top: 30px; padding: 30px; border: 1px solid var(--accent-gold); border-radius: 12px;
             background: linear-gradient(135deg, #fffbf5 0%, #fff5ea 100%); text-align: center; overflow: hidden;
         }
-        .paywall-blur { filter: blur(5px); opacity: 0.4; pointer-events: none; font-size: 14px; color: var(--text-light); line-height: 1.6; }
-        .paywall-overlay {
-            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
-            display: flex; flex-direction: column; align-items: center; justify-content: center; background: rgba(255,255,255,0.6);
-        }
-        .lock-icon { font-size: 30px; margin-bottom: 10px; }
-        .unlock-btn {
-            background-color: var(--text-dark); color: white; padding: 12px 25px; border: none; border-radius: 25px;
-            font-weight: bold; font-size: 15px; cursor: pointer; transition: all 0.3s; box-shadow: 0 5px 15px rgba(0,63,60,0.2);
-            margin-top: 10px;
-        }
-        .unlock-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(0,63,60,0.3); }
         .trust-badges { font-size: 11px; color: #888; margin-top: 10px; display: flex; justify-content: center; gap: 10px; }
         .gm-paywall-list { list-style: none; margin: 0 auto 18px; padding: 0; max-width: 380px; text-align: left; display: flex; flex-direction: column; gap: 11px; }
         .gm-paywall-list li { display: flex; gap: 10px; align-items: flex-start; font-size: 13px; color: var(--text-dark); line-height: 1.4; }
@@ -225,20 +194,9 @@
         .input-group input { flex: 1; padding: 12px 15px; border: 1px solid var(--border-color); border-radius: 8px; outline: none; font-size: 14px;}
         .input-group button { padding: 0 20px; background: var(--text-dark); color: white; border: none; border-radius: 8px; cursor: pointer; font-weight: bold;}
         
-        .ai-qa-box { margin-top: 20px; display: flex; gap: 10px; max-width: 600px; margin-left: auto; margin-right: auto;}
-        .ai-qa-box input { flex: 1; padding: 12px 15px; border: 1px solid #ccc; border-radius: 20px; outline: none; font-size: 14px; }
-        .ai-qa-box button { padding: 0 20px; background: var(--accent-gold); color: white; border: none; border-radius: 20px; cursor: pointer; font-weight: bold;}
         .footer-links { font-size: 12px; color: var(--text-light); text-align: center; margin-top: 20px; }
         .footer-links a { color: var(--text-light); text-decoration: underline; cursor: pointer; }
-        /* 降维对比区 */
-        /* 用户评价区 */
 
-        .stars { color: #FFD700; margin-bottom: 10px; font-size: 18px;}
-        .user-info { display: flex; align-items: center; gap: 12px; }
-        .avatar { width: 40px; height: 40px; border-radius: 50%; background: #E9E5D9; display: flex; align-items: center; justify-content: center; font-weight: bold; color: var(--text-dark); font-size: 16px;}
-        .user-details h4 { font-size: 14px; margin-bottom: 2px; }
-        .user-details p { font-size: 12px; color: var(--text-light); }
-        /* 每日打卡 */
         /* 科普区 */
         .insights-section { margin-top: 30px; padding-top: 40px; border-top: 1px solid var(--border-color); }
         .insights-title { text-align: center; font-size: 28px; font-weight: 700; margin-bottom: 10px; }
@@ -398,7 +356,6 @@
                 </ul>
                 <div id="gmPaywallPlans"></div>
                 <p class="gm-paywall-refund">Changed your mind? Cancel anytime — no emails, no forms.</p>
-                <div class="trust-badges" style="margin-top:8px"><span>🔒 Secure checkout</span> | <span>🛡️ GDPR Compliant</span></div>
             </div>
             <div id="gmPremiumContent" class="gm-premium-content">
             <p class="gm-premium-note">Wellness guidance, not medical advice. The red flags at the bottom of this report still apply.</p>

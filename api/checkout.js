@@ -135,8 +135,12 @@ async function recordPendingSubscription(req, plan, paypalSubId) {
     if (ue || !ud || !ud.user) { return; }
     var userId = ud.user.id;
     var patch = { plan: plan, status: 'pending', stripe_sub: paypalSubId || null };
-    var { data: existing } = await db.from('subscription').select('id').eq('user_id', userId).order('created_at', { ascending: false }).limit(1).maybeSingle();
+    var { data: existing } = await db.from('subscription').select('id,status,current_period_end').eq('user_id', userId).order('created_at', { ascending: false }).limit(1).maybeSingle();
     if (existing) {
+      // 已是有效会员（active 且未过期）：点订阅不应把它降级为 pending
+      var _st = String(existing.status || '').toLowerCase();
+      var _pe = existing.current_period_end ? new Date(existing.current_period_end).getTime() : 0;
+      if (_st === 'active' && (!_pe || _pe > Date.now())) { return; }
       await db.from('subscription').update(patch).eq('user_id', userId);
     } else {
       await db.from('subscription').insert(Object.assign({ user_id: userId }, patch));
