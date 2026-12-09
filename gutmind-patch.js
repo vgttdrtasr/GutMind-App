@@ -1728,7 +1728,7 @@
   /* ============ 7. AI 追问 ============ */
   var ASK_KEY = 'gutmind_ask_v1';
   var ASK_LIMIT = 2;
-  var ASK_PREMIUM_LIMIT = 50;
+  var ASK_PREMIUM_LIMIT = 100;
   var ASK_CLOUD_REMAINING = null;
   var LAST_REPORT = null; // { stress, gut, goal, pattern, summary }
   var IN_REPORT = false;

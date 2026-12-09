@@ -11,7 +11,7 @@ var OPENAI_URL = (process.env.OPENAI_BASE_URL || 'https://api.deepseek.com/v1/ch
 var MODEL = (process.env.OPENAI_MODEL || 'deepseek-chat').trim();
 var API_KEY = (process.env.OPENAI_API_KEY || '').replace(/\s+/g, '');
 var LIMIT = 2;
-var PREMIUM_LIMIT = 50;
+var PREMIUM_LIMIT = 100;
 
 var BANNED = ['diagnose', 'diagnosis', 'cure', 'treat', 'treatment', 'disease', 'illness', 'patient', 'prescription'];
 var SAFE = { diagnose: 'suggests', diagnosis: 'pattern', cure: 'support', treat: 'support', treatment: 'ritual', disease: 'imbalance', illness: 'imbalance', patient: 'reader', prescription: 'protocol' };
@@ -113,9 +113,16 @@ async function isPremiumUser(db, userId) {
     var { data: sub } = await db.from('subscription').select('*').eq('user_id', userId).maybeSingle();
     if (!sub) { return false; }
     var now = Date.now();
-    var trialOk = sub.trial_ends_at && new Date(sub.trial_ends_at).getTime() > now;
-    var active = sub.status === 'active' || sub.status === 'trial' || sub.status === 'trialing';
-    return !!(active || trialOk);
+    var status = String(sub.status || '').toLowerCase();
+    var periodEnd = sub.current_period_end ? new Date(sub.current_period_end).getTime() : 0;
+    // 正式订阅：有周期结束时间且已过 -> 不再算会员（与 api/subscription.js 判定一致）
+    if (status === 'active') { return !(periodEnd && periodEnd <= now); }
+    // 试用：必须在有效期内，过期即不再算会员
+    if (status === 'trial' || status === 'trialing') {
+      return !!(sub.trial_ends_at && new Date(sub.trial_ends_at).getTime() > now);
+    }
+    // pending / cancelled / expired 等：不解锁
+    return false;
   } catch (e) { return false; }
 }
 
@@ -156,11 +163,11 @@ module.exports = async function handler(req, res) {
   var answer;
   try { answer = await callAI(q, body.context || null); } catch (e) { console.error('[ask]', e.message); }
   if (!answer) {
-    return res.status(200).json({ configured: true, limit: LIMIT, remaining: Math.max(0, LIMIT - used), answer: 'I could not reach the AI right now. Please try again in a moment.' });
+    return res.status(200).json({ configured: true, limit: effLimit, remaining: Math.max(0, effLimit - used), answer: 'I could not reach the AI right now. Please try again in a moment.' });
   }
 
   var newUsed = used + 1;
   try { await writeUsed(db, user.id, newUsed); } catch (e) { console.error('[ask][write]', e.message); }
 
-  return res.status(200).json({ configured: true, limit: LIMIT, remaining: Math.max(0, LIMIT - newUsed), answer: answer });
+  return res.status(200).json({ configured: true, limit: effLimit, remaining: Math.max(0, effLimit - newUsed), answer: answer });
 };
