@@ -1742,12 +1742,11 @@
   function updateAskCounter() {
     var auth = window.GutMindAuth;
     var loggedIn = !!(auth && auth.isLoggedIn && auth.isLoggedIn());
-    // 会员：每天 100 次（服务端强制），显示今日剩余
+    // 会员：每日额度由服务端强制（100 次/天），界面上不显示数字
     if (isPremium()) {
-      var premiumLeft = (typeof ASK_CLOUD_REMAINING === 'number') ? ASK_CLOUD_REMAINING : ASK_PREMIUM_LIMIT;
-      txt('askCounter', premiumLeft + ' of ' + ASK_PREMIUM_LIMIT + ' questions left today (Premium)');
+      txt('askCounter', 'Unlimited questions — Premium');
       var b0 = $('askSend');
-      if (b0) { b0.classList.toggle('is-disabled', premiumLeft <= 0); }
+      if (b0) { b0.classList.remove('is-disabled'); }
       return;
     }
     var left;
