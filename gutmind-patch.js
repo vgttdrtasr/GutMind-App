@@ -225,8 +225,9 @@
     '.gm-notice-x:hover{opacity:.9}',
     'body.gm-notice-open{padding-top:82px !important}',
     '.gm-pending-note{font-size:12px;color:#9A6B3F;background:#FFF7ED;border:1px solid #FED7AA;border-radius:10px;padding:9px 12px;margin:0 0 12px;text-align:center;line-height:1.5}',
-    '.gm-share-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}',
-    '.gm-share-grid .gm-share-btn{margin:0}',
+    '.gm-share-one{display:block;width:100%;padding:12px 16px;background:#fff;color:#003F3C;border:1.5px solid #003F3C;border-radius:12px;font-size:14px;font-weight:600;font-family:inherit;cursor:pointer;transition:background .2s,color .2s}',
+    '.gm-share-one:hover{background:#003F3C;color:#fff}',
+    '.gm-share-one:focus-visible{outline:2px solid #D4A373;outline-offset:2px}',
   ].join('');
 
   function injectStyles() {
@@ -668,24 +669,40 @@
     if ($('gmShareBox')) { return; }
     var rs = $('resultSection');
     if (!rs) { return; }
-    var url = 'https://www.getgutmind.com/';
-    var text = 'Discover what your face and tongue reveal about your health \u2014 a free 2-minute GutMind check.';
     var box = document.createElement('div');
     box.id = 'gmShareBox';
     box.className = 'gm-section';
     box.innerHTML =
       '<h3 class="gm-section-title"><span class="gm-section-icon">\u{1F49A}</span>Share the care</h3>' +
       '<p style="font-size:13px;color:#374151;line-height:1.6;margin:0 0 12px">Good health is better shared. Pass GutMind along to someone you love.</p>' +
-      '<div class="gm-share-grid">' +
-        '<a class="gm-share-btn" target="_blank" rel="noopener" href="https://www.facebook.com/sharer/sharer.php?u=' + encodeURIComponent(url) + '">Share on Facebook</a>' +
-        '<a class="gm-share-btn" target="_blank" rel="noopener" href="https://twitter.com/intent/tweet?url=' + encodeURIComponent(url) + '&text=' + encodeURIComponent(text) + '">Post on X</a>' +
-        '<a class="gm-share-btn" target="_blank" rel="noopener" href="https://wa.me/?text=' + encodeURIComponent(text + ' ' + url) + '">Send on WhatsApp</a>' +
-        '<a class="gm-share-btn" target="_blank" rel="noopener" href="https://pinterest.com/pin/create/button/?url=' + encodeURIComponent(url) + '&description=' + encodeURIComponent(text) + '">Pin it</a>' +
-        '<a class="gm-share-btn" target="_blank" rel="noopener" href="mailto:?subject=' + encodeURIComponent('GutMind \u2014 a free 2-minute wellness check') + '&body=' + encodeURIComponent(text + ' ' + url) + '">Send by email</a>' +
-      '</div>';
+      '<button type="button" class="gm-share-one" id="gmShareOne">Share with a friend</button>';
     var fl = qs('.footer-links', rs);
     if (fl && fl.parentNode === rs) { rs.insertBefore(box, fl); }
     else { rs.appendChild(box); }
+    var btn = $('gmShareOne');
+    if (btn) { btn.addEventListener('click', shareSite); }
+  }
+
+  // 只分享站点本身：手机走系统分享面板，电脑复制链接。文案固定为「测一测你的健康 + 域名」
+  function shareSite() {
+    var url = 'https://www.getgutmind.com/';
+    var text = 'Check your health in 2 minutes \u2014 getgutmind.com';
+    var nav = window.navigator || {};
+    var ua = '';
+    try { ua = nav.userAgent || ''; } catch (e) {}
+    var isMobile = /Android|iPhone|iPad|iPod|Windows Phone|Mobile/i.test(ua);
+
+    if (isMobile && nav.share) {
+      nav.share({ title: 'GutMind', text: text, url: url }).catch(function () {});
+      return;
+    }
+    if (nav.clipboard && nav.clipboard.writeText) {
+      nav.clipboard.writeText(url).then(function () {
+        showToast('Link copied \u2014 thanks for sharing!');
+      }).catch(function () { showToast('Share this link: ' + url); });
+      return;
+    }
+    showToast('Share this link: ' + url);
   }
 
   function generateShareCard() {
