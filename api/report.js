@@ -229,11 +229,34 @@ var REMEDY_POOLS = {
   gray_black: null
 };
 
+// 确定性随机：同一份答案永远得到同一份方案（种子=答案指纹），不同答案仍各不相同。
+// 之前用 Math.random()，同一人同一答案每次结果会变，用户会误以为是 AI 乱编。
+function seedFromAnswers(body) {
+  var s = [
+    body.gender, body.sleep_hours, body.hot_cold, body.gut_condition,
+    body.energy_level, body.mood, body.thirst, body.tongue,
+    body.period, body.period_discomfort, body.lower_back
+  ].map(function (x) { return String(x == null ? '' : x); }).join('|');
+  var h = 0;
+  for (var i = 0; i < s.length; i++) { h = (h * 31 + s.charCodeAt(i)) >>> 0; }
+  return h || 1;
+}
+function makeRng(seed) {
+  var st = seed >>> 0 || 1;
+  return function () {
+    st = (st + 0x6D2B79F5) >>> 0;
+    var t = st;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t = (t + Math.imul(t ^ (t >>> 7), t | 61)) >>> 0;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
 function pickPool(body) {
   var tongue = String(body.tongue || '').toLowerCase();
   var pool = REMEDY_POOLS[tongue];
   if (!pool) { return null; }
-  function r(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+  var rng = makeRng(seedFromAnswers(body));
+  function r(arr) { return arr[Math.floor(rng() * arr.length)]; }
   return { tea: r(pool.teas), food: r(pool.foods), point: r(pool.points), move: r(pool.moves) };
 }
 

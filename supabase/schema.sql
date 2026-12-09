@@ -1,3 +1,4 @@
+C:\Users\Administrator\Desktop\GutMind\gutmindapp\supabase\schema.sql:
 -- GutMind schema — 只保留在用的 4 张表（run in Supabase SQL Editor）
 -- 废弃表已移除：user_profile, panda, report, referral, wallet, wallet_txn, testimonial
 -- （这些表曾服务于已砍掉的功能：熊猫签到、邀请裂变、报告入库、钱包、评价墙）
@@ -50,3 +51,15 @@ alter table public.ask_usage enable row level security;
 
 create policy "own subscription" on public.subscription for all using (auth.uid() = user_id);
 create policy "own ask usage" on public.ask_usage for all using (auth.uid() = user_id);
+
+
+-- 5) paywall_order — 一次性买断解锁（$2.99，付款后 12 小时有效）
+create table if not exists public.paywall_order (
+  id uuid primary key default gen_random_uuid(),
+  paypal_order_id text unique not null,
+  amount numeric,
+  status text not null default 'paid',
+  created_at timestamptz not null default now(),
+  expires_at timestamptz
+);
+create index if not exists idx_paywall_order_paypal on public.paywall_order(paypal_order_id);
