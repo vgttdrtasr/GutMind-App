@@ -225,9 +225,6 @@
     '.gm-notice-x:hover{opacity:.9}',
     'body.gm-notice-open{padding-top:82px !important}',
     '.gm-pending-note{font-size:12px;color:#9A6B3F;background:#FFF7ED;border:1px solid #FED7AA;border-radius:10px;padding:9px 12px;margin:0 0 12px;text-align:center;line-height:1.5}',
-    '.gm-share-one{display:block;width:100%;padding:12px 16px;background:#fff;color:#003F3C;border:1.5px solid #003F3C;border-radius:12px;font-size:14px;font-weight:600;font-family:inherit;cursor:pointer;transition:background .2s,color .2s}',
-    '.gm-share-one:hover{background:#003F3C;color:#fff}',
-    '.gm-share-one:focus-visible{outline:2px solid #D4A373;outline-offset:2px}',
   ].join('');
 
   function injectStyles() {
@@ -665,46 +662,19 @@
     '</div>';
   }
 
-  function buildShareBox() {
-    if ($('gmShareBox')) { return; }
+  function ensureShareButton() {
+    if ($('gmShareBtn')) { return; }
     var rs = $('resultSection');
     if (!rs) { return; }
-    var box = document.createElement('div');
-    box.id = 'gmShareBox';
-    box.className = 'gm-section';
-    box.innerHTML =
-      '<h3 class="gm-section-title"><span class="gm-section-icon">\u{1F49A}</span>Share the care</h3>' +
-      '<p style="font-size:13px;color:#374151;line-height:1.6;margin:0 0 12px">Good health is better shared. Pass GutMind along to someone you love.</p>' +
-      '<button type="button" class="gm-share-one" id="gmShareOne">Share with a friend</button>';
-    var fl = qs('.footer-links', rs);
-    if (fl && fl.parentNode === rs) { rs.insertBefore(box, fl); }
-    else { rs.appendChild(box); }
-    var btn = $('gmShareOne');
-    if (btn) { btn.addEventListener('click', shareSite); }
-  }
-
-  // 只分享站点本身：内容固定为「测一测你的健康 + 域名」。
-  // 手机走系统分享面板；电脑复制「文案 + 换行 + 完整链接」，保证文案和链接都在。
-  function shareSite() {
-    var url = 'https://www.getgutmind.com/';
-    var text = 'Check your health in 2 minutes \u2014 getgutmind.com';
-    var full = text + '\n' + url;
-    var nav = window.navigator || {};
-    var ua = '';
-    try { ua = nav.userAgent || ''; } catch (e) {}
-    var isMobile = /Android|iPhone|iPad|iPod|Windows Phone|Mobile/i.test(ua);
-
-    if (isMobile && nav.share) {
-      nav.share({ title: 'GutMind', text: text, url: url }).catch(function () {});
-      return;
-    }
-    if (nav.clipboard && nav.clipboard.writeText) {
-      nav.clipboard.writeText(full).then(function () {
-        showToast('Copied \u2014 ready to paste to a friend!');
-      }).catch(function () { showToast('Share this: ' + full); });
-      return;
-    }
-    showToast('Share this: ' + full);
+    var btn = document.createElement('button');
+    btn.type = 'button';
+    btn.id = 'gmShareBtn';
+    btn.className = 'gm-share-btn';
+    btn.textContent = 'Share my wellness card';
+    btn.addEventListener('click', generateShareCard);
+    var closing = $('gmClosing');
+    if (closing && closing.parentNode) { closing.parentNode.insertBefore(btn, closing.nextSibling); }
+    else { rs.appendChild(btn); }
   }
 
   function generateShareCard() {
@@ -1173,7 +1143,7 @@
     box.className = 'gm-section';
 
     box.innerHTML =
-      '<h3 class="gm-section-title"><span class="gm-section-icon">\u{1F340}</span>Your Daily Wellness Tips</h3>' +
+      '<h3 class="gm-section-title"><span class="gm-section-icon">\u{1F340}</span>Your Daily Little Fix</h3>' +
       '<div class="gm-tip-fix">' +
         '<span class="gm-tip-emoji">\u{2728}</span>' +
         '<div class="gm-tip-body">' +
@@ -1367,7 +1337,7 @@
       var _m = ['January','February','March','April','May','June','July','August','September','October','November','December'][_d.getMonth()];
       _nc.textContent = 'Come back around ' + _m + ' ' + _d.getDate() + ' and answer again — you will see whether your tongue and digestion have shifted. That change over time is the whole point.';
     }
-    buildShareBox();
+    ensureShareButton();
     applyPaywall();
     updateAskCounter();
     finalizeSkippedPhoto();
@@ -1498,9 +1468,7 @@
         '<label class="gm-feedback-share"><input type="checkbox" id="gmFeedbackShare" checked> OK to share anonymously</label>' +
         '<button type="button" class="gm-feedback-send" id="gmFeedbackSend">Send</button>' +
       '</div>';
-    var fl = qs('.footer-links', rs);
-    if (fl && fl.parentNode === rs) { rs.insertBefore(bar, fl); }
-    else { rs.appendChild(bar); }
+    rs.appendChild(bar);
 
     var btns = bar.querySelectorAll('button[data-rating]');
     Array.prototype.forEach.call(btns, function (b) {
@@ -1747,7 +1715,7 @@
   /* ============ 7. AI 追问 ============ */
   var ASK_KEY = 'gutmind_ask_v1';
   var ASK_LIMIT = 2;
-  var ASK_PREMIUM_LIMIT = 100;
+  var ASK_PREMIUM_LIMIT = 50;
   var ASK_CLOUD_REMAINING = null;
   var LAST_REPORT = null; // { stress, gut, goal, pattern, summary }
   var IN_REPORT = false;
@@ -1761,9 +1729,10 @@
   function updateAskCounter() {
     var auth = window.GutMindAuth;
     var loggedIn = !!(auth && auth.isLoggedIn && auth.isLoggedIn());
-    // 会员：每日额度由服务端强制（100 次/天），界面上不显示数字
+    // 试用期 / 会员：无限提问，不显示剩余次数
     if (isPremium()) {
-      txt('askCounter', 'Unlimited questions — Premium');
+      var label = 'Unlimited questions — Premium';
+      txt('askCounter', label);
       var b0 = $('askSend');
       if (b0) { b0.classList.remove('is-disabled'); }
       return;
@@ -1914,9 +1883,7 @@
       '</div>' +
       '<p class="gm-ask-hint" id="askCounter">2 of 2 free questions left today</p>' +
       '<div class="gm-ask-thread" id="askThread"></div>';
-    var lead = qs('.lead-gen-box', result);
-    if (lead && lead.parentNode === result) { result.insertBefore(box, lead); }
-    else { result.appendChild(box); }
+    result.appendChild(box);
     var btn = $('askSend');
     if (btn) { btn.addEventListener('click', askAI); }
     var input = $('askInput');

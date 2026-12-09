@@ -57,7 +57,7 @@
         .header p { color: var(--text-light); font-size: 16px; }
         .header-sub { font-size: 14px; color: var(--accent-gold); margin-top: 4px; }
         .beta-badge { display: inline-block; vertical-align: middle; font-size: 11px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: #B45309; background: #FFF3E0; border: 1px solid #F5D5A8; padding: 3px 10px; border-radius: 20px; margin-left: 8px; }
-
+        
         @keyframes pulse {
             0% { box-shadow: 0 0 0 0 rgba(0, 63, 60, 0.4); }
             70% { box-shadow: 0 0 0 15px rgba(0, 63, 60, 0); }
@@ -107,7 +107,7 @@
         .action-item { padding: 15px; }
         .gm-section { margin-bottom: 18px; }
     }
-
+        
         .form-section {
             flex: 1; background-color: var(--card-bg); border-radius: 20px; padding: 30px;
             box-shadow: 0 14px 40px rgba(0,63,60,0.08); border: 1px solid var(--border-color);
@@ -148,11 +148,11 @@
         .report-header { border-bottom: 1px solid var(--border-color); padding-bottom: 20px; margin-bottom: 25px; display: flex; justify-content: space-between; align-items: center; }
         .report-header h2 { font-size: 24px; color: var(--text-dark); }
         .report-header .badge { background-color: #FFF3E0; color: #E65100; padding: 5px 12px; border-radius: 20px; font-size: 12px; font-weight: bold; }
-
+        
         /* 面诊细节框 */
         .visual-findings { background-color: #F3F4F6; padding: 20px; border-radius: 12px; margin-bottom: 20px; font-size: 15px; color: #374151; border-left: 4px solid #6B7280; line-height: 1.7;}
         .visual-findings b { color: var(--text-dark); }
-
+        
         .diagnosis-box { background-color: var(--bg-cream); padding: 25px; border-radius: 12px; margin-bottom: 25px; border: 1px solid var(--border-color); }
         .diagnosis-box h3 { font-size: 20px; margin-bottom: 15px; color: var(--text-dark); }
         .diagnosis-box p { font-size: 15px; line-height: 1.7; color: var(--text-light); margin-bottom: 10px; }
@@ -224,7 +224,7 @@
         .input-group { display: flex; gap: 10px; max-width: 500px; margin: 15px auto 0; }
         .input-group input { flex: 1; padding: 12px 15px; border: 1px solid var(--border-color); border-radius: 8px; outline: none; font-size: 14px;}
         .input-group button { padding: 0 20px; background: var(--text-dark); color: white; border: none; border-radius: 8px; cursor: pointer; font-weight: bold;}
-
+        
         .ai-qa-box { margin-top: 20px; display: flex; gap: 10px; max-width: 600px; margin-left: auto; margin-right: auto;}
         .ai-qa-box input { flex: 1; padding: 12px 15px; border: 1px solid #ccc; border-radius: 20px; outline: none; font-size: 14px; }
         .ai-qa-box button { padding: 0 20px; background: var(--accent-gold); color: white; border: none; border-radius: 20px; cursor: pointer; font-weight: bold;}
@@ -328,17 +328,17 @@
             <p>Ancient Eastern wisdom, translated by modern AI into a 2-minute personal wellness picture.</p>
             <p class="header-sub"><strong>GutMind AI</strong> <span class="beta-badge">Beta</span></p>
         </div>
-
+        
         <div class="main-workspace" id="mainWorkspace" style="justify-content:center;">
             <div class="form-section" style="max-width:640px;width:100%;margin:0 auto;">
             </div>
         </div>
-
+        
 <div class="result-section" id="resultSection">
             <div class="report-header">
                 <h2 style="font-size: 20px; margin: 0;">Your Wellness Report</h2>
             </div>
-
+            
             <!-- 极致的中医面诊细节 -->
             <div class="gm-section">
                 <h3 class="gm-section-title"><span class="gm-section-icon">🌿</span>Your Pattern</h3>
@@ -359,6 +359,21 @@
                 <p id="visualText"></p>
                 <p class="gm-privacy-note">Privacy: your answers are used only to build this report — never saved or shared. We ask you to pick a tongue image, never to upload a photo.</p>
             </div>
+            <div class="paywall-section" id="gmPaywallSection">
+                <div class="gm-lock" style="font-size:26px;margin-bottom:6px">🔒</div>
+                <h3 style="font-size:19px;color:#003F3C;margin-bottom:6px">Unlock your full plan</h3>
+                <p style="font-size:13.5px;color:#6B7280;max-width:400px;margin:0 auto 16px;line-height:1.6">Your pattern is ready. One subscription unlocks everything below — and keeps it matched to your body as it changes.</p>
+                <ul class="gm-paywall-list">
+                    <li><span>🌙</span><div><b>Tonight's wind-down</b><em>A sleep routine built for your pattern</em></div></li>
+                    <li><span>📅</span><div><b>Your 7-day plan</b><em>One small step a day, not a list</em></div></li>
+                    <li><span>🍀</span><div><b>Your daily little fix</b><em>One thing, chosen for you</em></div></li>
+                </ul>
+                <div id="gmPaywallPlans"></div>
+                <p class="gm-paywall-refund">Changed your mind? Cancel anytime — no emails, no forms.</p>
+                <div class="trust-badges" style="margin-top:8px"><span>🔒 Secure checkout</span> | <span>🛡️ GDPR Compliant</span></div>
+            </div>
+            <div id="gmPremiumContent" class="gm-premium-content">
+            <p class="gm-premium-note">Wellness guidance, not medical advice. The red flags at the bottom of this report still apply.</p>
             <div class="gm-section">
                 <h3 class="gm-section-title"><span class="gm-section-icon">🍵</span>Herbal Tea</h3>
                 <h4 id="teaName" class="highlight"></h4>
@@ -387,26 +402,11 @@
                     </div>
                 </div>
             </div>
-<div class="paywall-section" id="gmPaywallSection">
-                <div class="gm-lock" style="font-size:26px;margin-bottom:6px">🔒</div>
-                <h3 style="font-size:19px;color:#003F3C;margin-bottom:6px">Unlock your full plan</h3>
-                <p style="font-size:13.5px;color:#6B7280;max-width:400px;margin:0 auto 16px;line-height:1.6">Your pattern is ready. One subscription unlocks your personal plan below — and keeps it matched to your body as it changes.</p>
-                <ul class="gm-paywall-list">
-                    <li><span>🌙</span><div><b>Tonight's wind-down</b><em>A sleep routine built for your pattern</em></div></li>
-                    <li><span>📅</span><div><b>Your 7-day plan</b><em>One small step a day, not a list</em></div></li>
-                    <li><span>💡</span><div><b>Your daily wellness tips</b><em>Small habits, picked for you each day</em></div></li>
-                </ul>
-                <div id="gmPaywallPlans"></div>
-                <p class="gm-paywall-refund">Changed your mind? Cancel anytime — no emails, no forms.</p>
-                <div class="trust-badges" style="margin-top:8px"><span>🔒 Secure checkout</span> | <span>🛡️ GDPR Compliant</span></div>
-            </div>
-
-<div id="gmPremiumContent" class="gm-premium-content">
             <div class="gm-closing" id="gmClosing"></div>
             <div class="gm-next-check" id="gmNextCheck"></div>
-        </div>
+            </div>
 
-<div class="gm-redflags">
+            <div class="gm-redflags">
                 <div class="gm-redflags-title">When to check with a doctor</div>
                 <p>GutMind is wellness guidance, not medical care. See a doctor if you notice blood in your stool or vomit, a fever that won't settle, sudden severe pain, unexplained weight loss, or anything that keeps getting worse. If it feels urgent, don't wait.</p>
             </div>
@@ -424,9 +424,10 @@
                 <a href="about.html">About</a> | <a href="how-score-works.html">How Your Score Works</a> | <a href="privacy.html">Privacy Policy</a> | <a href="terms.html">Terms of Service</a>
             </div>
         </div>
-
+        
+        
         <!-- 升级版打卡区 -->
-
+        
         <!-- 科普文章区 (8篇) -->
         <div class="insights-section">
             <h2 class="insights-title">The Ancient Art of Reading the Body</h2>
