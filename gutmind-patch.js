@@ -683,10 +683,12 @@
     if (btn) { btn.addEventListener('click', shareSite); }
   }
 
-  // 只分享站点本身：手机走系统分享面板，电脑复制链接。文案固定为「测一测你的健康 + 域名」
+  // 只分享站点本身：内容固定为「测一测你的健康 + 域名」。
+  // 手机走系统分享面板；电脑复制「文案 + 换行 + 完整链接」，保证文案和链接都在。
   function shareSite() {
     var url = 'https://www.getgutmind.com/';
     var text = 'Check your health in 2 minutes \u2014 getgutmind.com';
+    var full = text + '\n' + url;
     var nav = window.navigator || {};
     var ua = '';
     try { ua = nav.userAgent || ''; } catch (e) {}
@@ -697,12 +699,12 @@
       return;
     }
     if (nav.clipboard && nav.clipboard.writeText) {
-      nav.clipboard.writeText(url).then(function () {
-        showToast('Link copied \u2014 thanks for sharing!');
-      }).catch(function () { showToast('Share this link: ' + url); });
+      nav.clipboard.writeText(full).then(function () {
+        showToast('Copied \u2014 ready to paste to a friend!');
+      }).catch(function () { showToast('Share this: ' + full); });
       return;
     }
-    showToast('Share this link: ' + url);
+    showToast('Share this: ' + full);
   }
 
   function generateShareCard() {
