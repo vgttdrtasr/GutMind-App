@@ -83,6 +83,11 @@
     '.gm-share-modal{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;align-items:center;justify-content:center;padding:20px;z-index:10000}',
     '.gm-share-modal img{max-width:90vw;max-height:64vh;border-radius:14px;box-shadow:0 20px 50px rgba(0,0,0,.35)}',
     '.gm-share-actions{display:flex;gap:10px;justify-content:center;margin-top:14px;flex-wrap:wrap}',
+    '.gm-sharebox{margin-top:28px;padding:22px;border:1px solid #E9E5D9;border-radius:14px;background:#FFFCF8;text-align:left}',
+    '.gm-sharebox h4{font-size:15px;color:#003F3C;margin:0 0 8px}',
+    '.gm-sharebox p{font-size:13px;color:#374151;line-height:1.6;margin:0 0 14px}',
+    '.gm-share-one{display:block;width:100%;padding:12px 16px;background:#fff;color:#003F3C;border:1.5px solid #003F3C;border-radius:12px;font-size:14px;font-weight:600;font-family:inherit;cursor:pointer;transition:background .2s,color .2s}',
+    '.gm-share-one:hover{background:#003F3C;color:#fff}',
     '.gm-view-report .main-workspace{display:none !important}',
     '.gm-section{background:#fff;border:1px solid #E9E5D9;border-radius:12px;padding:12px 14px;margin-bottom:10px;text-align:left}',
     '.gm-section-title{display:flex;align-items:center;gap:7px;font-size:10.5px;font-weight:700;color:#B45309;letter-spacing:.8px;text-transform:uppercase;margin-bottom:8px}',
@@ -1894,6 +1899,45 @@
     updateAskCounter();
   }
 
+  /* 分享板块：插在 AI 提问与留邮箱框之间 */
+  function buildShareBox() {
+    var result = $('resultSection');
+    if (!result || $('gmShareBox')) { return; }
+    var box = document.createElement('div');
+    box.id = 'gmShareBox';
+    box.className = 'gm-sharebox';
+    box.innerHTML = '' +
+      '<h4>Share the good</h4>' +
+      '<p>Sharing your health with family and friends is a small thing that helps.</p>' +
+      '<button type="button" class="gm-share-one" id="gmShareOne">\u{1F517} Share with a friend</button>';
+    var lead = qs('.lead-gen-box', result);
+    if (lead && lead.parentNode === result) { result.insertBefore(box, lead); }
+    else { result.appendChild(box); }
+    var btn = $('gmShareOne');
+    if (btn) { btn.addEventListener('click', shareSite); }
+  }
+
+  // 分享内容固定为「测一测你的健康 + 域名」
+  function shareSite() {
+    var url = 'https://www.getgutmind.com/';
+    var text = 'Check your health in 2 minutes \u2014 www.getgutmind.com';
+    var full = text + '\n' + url;
+    var nav = window.navigator || {};
+    var ua = '';
+    try { ua = nav.userAgent || ''; } catch (e) {}
+    var isMobile = /Android|iPhone|iPad|iPod|Windows Phone|Mobile/i.test(ua);
+    if (isMobile && nav.share) {
+      nav.share({ title: 'GutMind', text: text, url: url }).catch(function () {});
+      return;
+    }
+    if (nav.clipboard && nav.clipboard.writeText) {
+      nav.clipboard.writeText(full).then(function () { showToast('Copied \u2014 ready to paste to a friend!'); })
+        .catch(function () { showToast('Share this: ' + full); });
+      return;
+    }
+    showToast('Share this: ' + full);
+  }
+
   function buildFooter() {
     if ($('gmFooterDisclaimer')) { return; }
     var container = qs('.container');
@@ -1911,6 +1955,7 @@
     document.body.classList.add('gm-view-quiz');
     buildQuiz();
     buildAsk();
+    buildShareBox();
     buildFooter();
     softCleanCopy();
 
