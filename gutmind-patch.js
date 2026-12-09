@@ -220,8 +220,8 @@
     'body.gm-notice-open{padding-top:82px !important}',
     '.gm-pending-note{font-size:12px;color:#9A6B3F;background:#FFF7ED;border:1px solid #FED7AA;border-radius:10px;padding:9px 12px;margin:0 0 12px;text-align:center;line-height:1.5}',
     '.gm-save-reminder{background:#FFFCF8}',
-    '.gm-save-pdf{display:inline-block;padding:10px 18px;background:#003F3C;color:#fff;border:none;border-radius:10px;font-size:14px;font-weight:600;font-family:inherit;cursor:pointer;margin-top:10px}',
-    '.gm-save-pdf:hover{background:#005a56}',
+    '.gm-save-pdf{display:block;width:100%;padding:15px 16px;background:#003F3C;color:#fff;border:none;border-radius:12px;font-size:15px;font-weight:700;font-family:inherit;cursor:pointer;margin-top:14px;transition:background .2s,transform .15s}',
+    '.gm-save-pdf:hover{background:#005a56;transform:translateY(-1px)}',
     '.gm-unlock-timer{font-size:12.5px;color:#9A6B3F;background:#FFF7ED;border:1px solid #FED7AA;border-radius:10px;padding:9px 12px;margin:0 0 12px;text-align:center;line-height:1.5}',
     '@media print{body *{visibility:hidden}#resultSection,#resultSection *{visibility:visible}#resultSection{position:absolute;left:0;top:0;width:100%;border:none;box-shadow:none}#gmBackTop,#gmAskBox,#gmShareBox,.lead-gen-box,.footer-links,#gmFeedbackBar,#gmPaywallSection,#gmSaveReminder,#gmUnlockTimer,#gmUpdatePlan,.gm-plan-status{display:none !important}#gmPremiumContent{filter:none !important;opacity:1 !important;display:block !important}}',
   ].join('');
