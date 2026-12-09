@@ -224,6 +224,7 @@
     '.gm-save-pdf:hover{background:#005a56;transform:translateY(-1px)}',
     '.gm-unlock-timer{font-size:12.5px;color:#9A6B3F;background:#FFF7ED;border:1px solid #FED7AA;border-radius:10px;padding:9px 12px;margin:0 0 12px;text-align:center;line-height:1.5}',
     '@media print{body *{visibility:hidden}#resultSection,#resultSection *{visibility:visible}#resultSection{position:absolute;left:0;top:0;width:100%;border:none;box-shadow:none}#gmBackTop,#gmAskBox,#gmShareBox,.lead-gen-box,.footer-links,#gmFeedbackBar,#gmPaywallSection,#gmSaveReminder,#gmUnlockTimer,#gmUpdatePlan,.gm-plan-status{display:none !important}#gmPremiumContent{filter:none !important;opacity:1 !important;display:block !important}}',
+    '@media(max-width:520px){.gm-plan-price{line-height:1.3}.gm-plan-per{display:block;font-size:12px;margin-left:0;margin-top:5px;opacity:.85}}',
   ].join('');
 
   function injectStyles() {
