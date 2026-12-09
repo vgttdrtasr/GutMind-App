@@ -1265,7 +1265,7 @@
       '<div class="gm-plans">' +
         '<button type="button" class="gm-plan gm-plan--annual" data-plan="report">' +
           '<span class="gm-plan-price">$2.99<span class="gm-plan-per"> · one-time charge · no subscription</span></span>' +
-          '<span class="gm-plan-sub">One payment. Unlocks for 12 hours. No recurring charges.</span>' +
+          '<span class="gm-plan-sub">Unlock your plan for 12 hours</span>' +
         '</button>' +
       '</div>' +
       '<div class="trust-badges" style="margin-top:12px"><span>🔒 Secure checkout</span> | <span>🛡️ GDPR Compliant</span></div>';
