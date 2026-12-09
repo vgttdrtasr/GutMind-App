@@ -182,20 +182,6 @@
     '.gm-sleep-nights{font-size:12px;color:#6B7280;margin:10px 0 0;line-height:1.55}',
     '.gm-sleep-safety{font-size:11.5px;color:#9A6B3F;margin:10px 0 0;line-height:1.5;padding-top:8px;border-top:1px dashed #E9E5D9}',
     /* ---- 7 天调理计划 ---- */
-    '.gm-plan7-value{font-size:13px;color:#003F3C;background:#FFF7ED;border-left:3px solid #D4A373;padding:9px 12px;border-radius:6px;margin:8px 0;line-height:1.55;font-style:italic}',
-    '.gm-plan7-forbid{font-size:13px;color:#B42318;line-height:1.55;margin:6px 0}',
-    '.gm-plan7-recipe{font-size:13px;color:#5B4636;background:#F5F0E6;border-radius:6px;padding:9px 12px;margin:8px 0;line-height:1.55}',
-    '.gm-plan7-basket{background:#F7F5EF;border:1px solid #E9E5D9;border-radius:10px;padding:10px 12px;margin:10px 0;font-size:13px;color:#374151;line-height:1.6}',
-    '.gm-plan7-toggle{display:block;width:100%;text-align:center;padding:10px 12px;margin:10px 0 4px;background:#F7F5EF;border:1px solid #E9E5D9;border-radius:10px;font-size:13px;font-weight:600;color:#003F3C;cursor:pointer;font-family:inherit}',
-    '.gm-plan7-toggle:hover{border-color:#D4A373}',
-    '.gm-plan7-day{padding:12px 0;border-bottom:1px dashed #F0EFEA}',
-    '.gm-plan7-day:last-child{border-bottom:none}',
-    '.gm-plan7-head{font-size:13.5px;font-weight:700;color:#003F3C;margin-bottom:4px}',
-    '.gm-plan7-do{font-size:13px;color:#374151;line-height:1.55}',
-    '.gm-plan7-why{font-size:12.5px;color:#6B7280;line-height:1.55;margin-top:4px}',
-    '.gm-plan7-why b{color:#D4A373;font-weight:700}',
-    '.gm-plan7-nothing{font-size:12px;color:#9A6B3F;line-height:1.5;margin-top:3px}',
-    '.gm-plan7-nothing b{font-weight:700}',
     '.gm-tip-fix{display:flex;align-items:flex-start;gap:10px;margin-top:12px}',
     '.gm-tip-fix .gm-tip-emoji{font-size:22px;line-height:1.2}',
     '.gm-tip-fix .gm-tip-body{flex:1;min-width:0}',
@@ -231,6 +217,33 @@
     '.gm-unlock-timer{font-size:12.5px;color:#9A6B3F;background:#FFF7ED;border:1px solid #FED7AA;border-radius:10px;padding:9px 12px;margin:0 0 12px;text-align:center;line-height:1.5}',
     '@media print{body *{visibility:hidden}#resultSection,#resultSection *{visibility:visible}#resultSection{position:absolute;left:0;top:0;width:100%;border:none;box-shadow:none}#gmBackTop,#gmAskBox,#gmShareBox,.lead-gen-box,.footer-links,#gmFeedbackBar,#gmPaywallSection,#gmSaveReminder,#gmUnlockTimer,#gmUpdatePlan,.gm-plan-status{display:none !important}#gmPremiumContent{filter:none !important;opacity:1 !important;display:block !important}}',
     '@media(max-width:520px){.gm-plan-price{line-height:1.3}.gm-plan-per{display:block;font-size:12px;margin-left:0;margin-top:5px;opacity:.85}}',
+    /* ---- 7 天微生态重置：高端诊所排版 ---- */
+    '.gm-reset{padding:26px 24px}',
+    '.gm-reset-eyebrow{font-size:10px;font-weight:800;letter-spacing:2.2px;text-transform:uppercase;color:#B45309;margin-bottom:18px}',
+    '.gm-reset-label{font-size:9.5px;font-weight:800;letter-spacing:1.6px;text-transform:uppercase;color:#A8A29E;margin-bottom:7px}',
+    '.gm-reset-name{font-size:22px;font-weight:700;color:#003F3C;line-height:1.22;letter-spacing:-.3px;margin-bottom:4px}',
+    '.gm-reset-cn{font-size:12px;color:#D4A373;letter-spacing:3px;margin-bottom:14px}',
+    '.gm-reset-explain{font-size:14.5px;color:#4B5563;line-height:1.75;margin:0}',
+    '.gm-reset-divider{height:1px;background:#E9E5D9;margin:22px 0 20px}',
+    '.gm-reset-inf{display:flex;gap:10px;align-items:flex-start;font-size:14px;color:#374151;line-height:1.65;margin-bottom:11px}',
+    '.gm-reset-inf b{color:#003F3C;font-weight:700}',
+    '.gm-reset-sun,.gm-reset-moon{flex:0 0 auto;font-size:14px;line-height:1.5;color:#D4A373}',
+    '.gm-reset-basket{margin-top:16px;padding:13px 15px;background:#F7F5EF;border-radius:9px;font-size:12.5px;color:#5B4636;line-height:1.65}',
+    '.gm-reset-basket .gm-reset-k{display:block;margin-bottom:4px}',
+    '.gm-reset-toggle{display:block;width:100%;text-align:center;padding:14px;margin:20px 0 0;background:#003F3C;color:#fff;border:none;border-radius:10px;font-size:14px;font-weight:700;font-family:inherit;cursor:pointer;letter-spacing:.2px;transition:background .2s}',
+    '.gm-reset-toggle:hover{background:#005a56}',
+    '.gm-reset-body{margin-top:6px}',
+    '.gm-reset-day{padding:24px 0;border-top:1px solid #F0EFEA}',
+    '.gm-reset-day-head{font-size:16.5px;font-weight:700;color:#003F3C;line-height:1.3;margin-bottom:14px;letter-spacing:-.2px}',
+    '.gm-reset-row{display:grid;grid-template-columns:128px 1fr;gap:14px;margin-bottom:12px;align-items:start}',
+    '.gm-reset-k{font-size:9.5px;font-weight:800;letter-spacing:1.2px;text-transform:uppercase;color:#A8A29E;padding-top:4px;line-height:1.4}',
+    '.gm-reset-v{font-size:14px;color:#374151;line-height:1.7}',
+    '.gm-reset-v--quote{color:#5B4636;font-style:italic}',
+    '.gm-reset-row--watch .gm-reset-v{color:#003F3C;font-weight:600}',
+    '.gm-reset-vagal{margin:8px 0 0;padding:20px 0 0;border-top:2px solid #003F3C}',
+    '.gm-reset-vagal-point{font-size:16px;font-weight:700;color:#003F3C;margin-bottom:8px}',
+    '.gm-reset-vagal p{font-size:14px;color:#4B5563;line-height:1.7;margin:0}',
+    '@media(max-width:768px){.gm-reset{padding:20px 16px}.gm-reset-name{font-size:19px}.gm-reset-row{grid-template-columns:1fr;gap:4px}.gm-reset-k{padding-top:0}.gm-reset-day-head{font-size:15.5px}}',
   ].join('');
 
   function injectStyles() {
@@ -920,81 +933,123 @@
   /* ============ 7 天调理计划：按池给渐进步骤，每天一行 ============ */
   var PLAN7 = {
     cold_damp: {
-      intro: 'Your tongue is thick and white with a cold feel. In Chinese medicine that is cold dampness sitting in the middle — heavy, wet, and putting out the fire. This week is not about eating less. It is about eating the right things and cutting the ones that feed it.',
-      basket: ['pumpkin', 'sweet potato or Chinese yam', 'fresh ginger', 'ground turmeric', 'black pepper', 'spinach', 'kale', 'garlic', 'bone broth', 'pearl barley', 'oat or almond milk', 'brown rice'],
+      name: 'Spleen-Qi Deficiency with Dampness',
+      cn: '\u813e\u865a\u6e7f\u76db',
+      explain: 'Your Spleen-Qi is running thin, so food is only partly transformed and what is left becomes Dampness \u2014 the heavy, waterlogged fog behind your bloating. In modern terms this reads as a sluggish migrating motor complex and an under-fuelled mucosal lining, so fermentable carbohydrate reaches the lower gut only partly broken down, gas builds, and loose stools show a gut moving too fast to absorb.',
+      morning: 'Ginger & Turmeric Infusion \u2014 fresh ginger, ground turmeric, cracked black pepper, hot water. Empty stomach, before food.',
+      evening: 'Chamomile & Rosebud Tea \u2014 dried chamomile, a few rosebuds, 90\u00b0C water, five minutes. One hour before bed.',
+      vagalPoint: 'CV12 (Zhongwan)',
+      vagalAlt: 'PC6 (Neiguan)',
+      vagalHow: 'Four finger-widths above the navel, on the midline. Two minutes of firm, steady pressure with two fingers, breathing out twice as long as you inhale. Traditionally for a heavy, unsettled stomach; in modern terms the long exhale is what lifts vagal tone.',
+      basket: ['pumpkin', 'sweet potato', 'fresh ginger', 'ground turmeric', 'spinach', 'kale', 'garlic', 'fennel', 'bone broth', 'pearl barley', 'oat or almond milk', 'pumpkin seeds'],
       days: [
-        { t: 'The dampness audit', value: 'Your bloating is probably not from eating too much. It is from eating things that create dampness — and most people do it at every meal without knowing.', forbid: 'Dairy, raw salad, and iced drinks. All three today, none of them.', do: 'Warm cooked vegetables. Swap the raw spinach for sauteed spinach. Swap cow’s milk for oat or almond milk.', why: 'In Chinese medicine, dampness is heaviness the body cannot fully process. Dairy, cold raw food and ice are the classic three that keep it coming back.', watch: 'Does your stomach feel less heavy after lunch than usual?' },
-        { t: 'Ignite the stomach fire', value: 'If you drink iced drinks most days, the fire that cooks your food runs low. Food then sits instead of being processed — and that sitting is the gas.', recipe: 'Golden ginger-turmeric tea: a few slices of fresh ginger, a small spoon of turmeric, a pinch of black pepper, hot water. Drink it before breakfast.', do: 'This replaces your morning coffee for one day. Food can come after.', why: 'Ginger is the traditional warming root — it disperses cold. Turmeric moves the blood and warms the middle. Black pepper helps the body take up the turmeric, which is why it goes in.', watch: 'Do you feel warmth in your stomach within the first hour?' },
-        { t: 'The Spleen Qi bowl', value: 'You do not need a Chinese herbal shop. Two things you can find at any Whole Foods do the work.', do: 'For dinner, a pumpkin and yam soup — sweet potato if you cannot find yam. Blended smooth, warm, with a little fresh ginger.', why: 'In Chinese medicine, yellow foods enter the Spleen, and the Spleen is the organ that turns food into energy. Pumpkin and yam are the two gentlest, most grounding yellow foods there are.', watch: 'Is your tongue coating a little thinner tomorrow morning?' },
-        { t: 'The 30-chew rule', value: 'Digestion starts in your mouth. Most people chew about ten times a bite — the body does better with closer to thirty.', do: 'Eat normally, but chew every mouthful about 30 times. Then walk for ten minutes — slow and easy, not a workout.', why: 'In Chinese medicine, food that arrives half-chewed sits and ferments. The walk after eating helps the middle move it along instead of stagnating.', watch: 'Is there less bloating an hour after your largest meal?' },
-        { t: 'The warm salad swap', value: 'You do not have to give up salad. You just have to cook it.', do: 'Take the cold kale or spinach salad and saute it instead — olive oil, a little garlic, a few shreds of fresh ginger. Warm, still green, still a salad in spirit.', why: 'Raw greens are cold and hard to process; cooked greens with ginger are warm and easy. The ginger is the trick — it takes the chill off the vegetables.', watch: 'Does dinner feel lighter than your usual salad?' },
-        { t: 'The liquid dinner', value: 'There is an old Chinese line: when the Stomach is unsettled, sleep is unsettled. Dinner is where that starts.', do: 'Tonight, skip the steak or the burger. A bowl of bone broth, or a soft congee, and finish eating by 7pm.', why: 'A light, warm, liquid dinner lets the middle rest overnight instead of working. That rest is what makes the next morning feel clear.', watch: 'Do you wake less heavy and less puffy tomorrow?' },
-        { t: 'The tongue check', value: 'This is the day you get to see whether it worked — with your own eyes, not mine.', do: 'First thing tomorrow, before you eat or drink, look at your tongue in the mirror. Compare the coating to what it was on Day 1. Then come back to getgutmind.com and retake the check — your tongue is the score.', why: 'In Chinese medicine, the tongue is the clearest daily readout of digestion. A thinner, cleaner coat is the signal that the dampness is moving.', watch: 'If it looks thinner, the week worked. If not, that is information too — go back to the dairy and the ice first.' }
+        { t: 'The No-Ice Audit', protocol: 'Remove every cold and raw input for 24 hours \u2014 no iced drinks, no cold water with meals, no raw salad. Room temperature or warm only.', recipe: 'Cinnamon-Roasted Pumpkin \u2014 kabocha or butternut cubed, coconut oil, cinnamon, sea salt, 200\u00b0C for 25 minutes.', wisdom: 'Cold and raw food douses the Spleen\u2019s fire \u2014 the digestive heat that transforms food into Qi.', watch: 'Whether bloating after lunch is measurably lighter than a normal day.' },
+        { t: 'The Digestive Fire Ignition', protocol: 'Morning infusion on an empty stomach, then delay your first food by 20 minutes. No coffee before food.', recipe: 'Ginger-Pear Oat Bowl \u2014 soft-cooked oats, grated fresh ginger, diced pear, a spoon of almond butter.', wisdom: 'Ginger disperses cold and wakes the Spleen; a soft warm bowl gives it something to work on, not something to fight.', watch: 'A warmth in the upper abdomen within the first hour.' },
+        { t: 'The Spleen-Qi Bowl', protocol: 'One warm, single-bowl dinner. No sides, nothing cold beside it. Finish by 7pm.', recipe: 'Pumpkin & Sweet Potato Bisque \u2014 blended pumpkin, sweet potato, fresh ginger, olive oil, toasted pumpkin seeds.', wisdom: 'Yellow, sweet, grounding foods are said to enter the Spleen \u2014 gentle fuel that rebuilds Qi without taxing it.', watch: 'Stool form tomorrow morning \u2014 aiming for Bristol 3 to 4, no longer 6 to 7.' },
+        { t: 'The Thirty-Chew Protocol', protocol: 'Every mouthful chewed 30 times, fork set down between bites. Follow with a slow ten-minute walk, not a workout.', recipe: 'Braised Chicken Thighs with Carrots & Fennel \u2014 one pot, low heat, 40 minutes, finished with fresh thyme.', wisdom: 'Digestion begins with the teeth; the Spleen is left to do the work your teeth leave undone.', watch: 'Bloating sixty minutes after the meal.' },
+        { t: 'The Warm Salad Swap', protocol: 'Replace every raw salad with a cooked one for the rest of the week.', recipe: 'Sauteed Kale & Spinach with Ginger \u2014 olive oil, sliced garlic, julienned ginger, two minutes in the pan, still bright green.', wisdom: 'Raw greens are cold and damp-forming; cooked greens with ginger take the chill off and keep the fibre.', watch: 'Less gurgling and gas in the evening.' },
+        { t: 'The Liquid Dinner', protocol: 'One liquid dinner only. Nothing solid after 7pm, then a twelve-hour overnight fast until breakfast.', recipe: 'Bone Broth with Soft Egg & Pearl Barley \u2014 simmered broth, a soft-boiled egg, a spoon of cooked pearl barley, sea salt.', wisdom: 'When the Stomach is unsettled, sleep is unsettled \u2014 a light warm dinner lets the middle rest through the night.', watch: 'Sleep depth, and how your tongue looks on waking.' },
+        { t: 'The Tongue Audit', protocol: 'Before eating or drinking, photograph your tongue in natural light and compare it to Day 1. Then retake the GutMind check and compare your score.', recipe: 'Date & Ginger Congee \u2014 rice or oats cooked long and soft with two pitted dates and a slice of fresh ginger.', wisdom: 'The tongue is the body\u2019s daily readout of the Spleen \u2014 the one instrument you already own.', watch: 'A thinner, less greasy coating and fewer tooth marks at the edges.' }
       ]
     },
     cold_tired: {
-      intro: 'Your tongue is pale with a little puffiness and tooth marks. In Chinese medicine that means the Spleen’s fire is running low — it needs warmth and regular meals to do its work. This week is about feeding that fire, not starving it.',
-      basket: ['oatmeal', 'eggs', 'dates', 'fresh ginger', 'chicken thighs', 'beef stew meat', 'sweet potato', 'spinach', 'bone broth', 'brown rice', 'almonds', 'orange'],
+      name: 'Spleen and Kidney Yang Deficiency',
+      cn: '\u813e\u80be\u9633\u865a',
+      explain: 'Your Spleen and Kidney Yang are low, so the fire that warms the body and drives digestion is banked \u2014 food arrives and nothing cooks it. In modern terms that mirrors a low resting metabolic rate and blunted gastric acid secretion, so meals sit heavy, energy drops by mid-morning, and cold hands and feet are the body pulling blood inward to keep its core warm.',
+      morning: 'Ginger, Date & Cinnamon Decoction \u2014 fresh ginger, two pitted dates, a cinnamon stick, simmered ten minutes.',
+      evening: 'Astragalus & Goji Tea \u2014 sliced astragalus root and goji berries, simmered fifteen minutes. Both in the supplement aisle.',
+      vagalPoint: 'KI1 (Yongquan)',
+      vagalAlt: 'PC6 (Neiguan)',
+      vagalHow: 'On the sole of the foot, one third of the way down from the toes, in the hollow that forms when the foot curls. Thumb pressure for two minutes per foot. Traditionally the point that draws warmth back into the body; in modern terms the pressure plus slow exhale calms the sympathetic drive that keeps hands cold.',
+      basket: ['steel-cut oats', 'dates', 'fresh ginger', 'cinnamon', 'eggs', 'rye bread', 'chicken thighs', 'stewing beef', 'parsnip', 'butternut squash', 'bone broth', 'walnuts'],
       days: [
-        { t: 'The fuel audit', value: 'Feeling cold and tired all day is often not a lack of sleep. It is a lack of warm, regular fuel — and most people skip breakfast and drink iced coffee instead.', forbid: 'Skipped meals, iced coffee, and cold cereal. None of them today.', do: 'Three meals at roughly the same hours, all of them warm. Nothing straight from the fridge.', why: 'In Chinese medicine, the Spleen is the body’s cook. A low fire cannot run on cold fuel and missed meals — regularity is half the medicine.', watch: 'Do you feel warmer by mid-morning than you usually do?' },
-        { t: 'The ginger-date tea', value: 'This is the one cup that does more for a cold, tired body than any coffee — and it costs almost nothing.', recipe: 'Ginger-date tea: three slices of fresh ginger, two pitted dates, hot water. Steep ten minutes. Sip it through the morning.', do: 'This is your morning drink. Coffee can come after food, never instead of it.', why: 'Ginger is warming and moves the cold out; dates are the traditional sweet food that builds energy. Together they wake a low fire without a caffeine spike and crash.', watch: 'Do your hands feel warmer by the afternoon?' },
-        { t: 'The warm breakfast anchor', value: 'The body clock gives the Stomach its strongest hour between 7 and 9 in the morning. That is the one window to feed a low fire well.', do: 'Cooked oatmeal with dates, or two eggs on toast. Protein and warmth in the same meal.', why: 'A warm breakfast at the Stomach’s peak hour does double duty — it feeds the fire and sets the rhythm for the whole day.', watch: 'Are you hungry at noon instead of starving?' },
-        { t: 'Protein at every meal', value: 'A tired body is often a body running on carbohydrates alone. Protein is what makes warmth last.', do: 'Add one palm-sized portion of protein to each meal — eggs, chicken, beef, or lentils. Not a mountain, just a palm.', why: 'In Chinese terms, protein is the fuel that holds the fire steady rather than letting it flare and die. Steady beats spiky.', watch: 'Is the afternoon dip less steep than usual?' },
-        { t: 'The 3pm crash fix', value: 'The 3pm crash is not a coffee problem. It is the fire running out — and the usual fix makes it worse.', do: 'At 3pm, instead of coffee or sugar, have a small handful of almonds and a cup of warm water with a slice of orange.', why: 'In the body clock, the afternoon is when a low fire dips lowest. Slow, warming food steadies it; caffeine and sugar borrow energy you do not have.', watch: 'Do you get through the late afternoon without a second coffee?' },
-        { t: 'The soup dinner', value: 'A cold body sleeps badly on a cold, heavy dinner. Warmth at night is the cheapest sleep aid there is.', do: 'Tonight, a chicken and root-vegetable soup, or a beef stew with carrots and sweet potato. Finish by 7pm.', why: 'A slow-cooked, warm dinner delivers heat and nourishment at once, and lets the middle rest overnight instead of working through it.', watch: 'Do you fall asleep faster and wake less cold?' },
-        { t: 'The energy check', value: 'You are not measuring this by feelings alone — you are measuring it by your tongue and your hands.', do: 'Tomorrow morning, look at your tongue: is it a little less pale and puffy? Are your hands warmer? Then retake the check at getgutmind.com and compare.', why: 'In Chinese medicine, a pale, puffy tongue is the clearest sign of a weak fire. A pinker, tighter tongue is the sign it is coming back.', watch: 'If nothing has shifted, look at the skipped breakfast and the iced drinks before anything else.' }
+        { t: 'The Cold Audit', protocol: 'No iced drinks, no skipped meals, no cold cereal for 24 hours. Three warm meals at fixed hours.', recipe: 'Cinnamon & Apple Oatmeal \u2014 steel-cut oats, diced apple, cinnamon, toasted walnuts.', wisdom: 'A low fire cannot run on cold fuel or missed meals \u2014 regularity is half the medicine.', watch: 'Warmer hands by mid-afternoon.' },
+        { t: 'The Kindling Protocol', protocol: 'Morning decoction on an empty stomach, then protein within an hour. No coffee on an empty stomach.', recipe: 'Soft-Boiled Eggs on Rye with Avocado \u2014 two eggs, dark rye, half an avocado, sea salt.', wisdom: 'Warmth plus protein holds the fire steady instead of letting it flare and die.', watch: 'Whether the mid-morning dip disappears.' },
+        { t: 'The Yang Bowl', protocol: 'One slow-cooked dinner, root vegetables only. Finish by 7pm.', recipe: 'Beef & Root Vegetable Stew \u2014 stewing beef, carrot, parsnip, sweet potato, bay leaf, low heat two hours.', wisdom: 'Slow-cooked roots and meat are the classic Yang-building meal \u2014 heat that lasts.', watch: 'Whether you wake less cold in the night.' },
+        { t: 'The Thirty-Chew Protocol', protocol: 'Chew each mouthful 30 times, then ten minutes of easy walking \u2014 not exercise.', recipe: 'Roast Chicken with Squash & Thyme \u2014 chicken thighs, butternut, olive oil, thyme, 200\u00b0C for 35 minutes.', wisdom: 'A tired Spleen works for every mouthful; chewing is the cheapest way to lighten that load.', watch: 'Heaviness after meals.' },
+        { t: 'The Warm Drink Swap', protocol: 'Replace every cold drink with a warm one for the rest of the week \u2014 including at meals.', recipe: 'Golden Milk \u2014 warm oat milk, turmeric, cinnamon, black pepper, a little honey.', wisdom: 'Warmth at the middle is the fastest way to move cold out to the extremities.', watch: 'Whether your feet are warmer in bed.' },
+        { t: 'The Early Night', protocol: 'Light or liquid dinner only, finished by 7pm, then a twelve-hour fast. Lights out by 11.', recipe: 'Chicken Bone Broth with Soft Vegetables \u2014 broth, carrot, celery, a spoon of rice.', wisdom: 'Yang is rebuilt in deep sleep, not in stimulants \u2014 the evening is when the fire is banked.', watch: 'Sleep depth and how warm you feel on waking.' },
+        { t: 'The Constitution Audit', protocol: 'Photograph your tongue in natural light and compare it to Day 1. Retake the GutMind check for your score.', recipe: 'Ginger & Date Congee \u2014 rice cooked long with two dates, a slice of ginger, a pinch of salt.', wisdom: 'A pale, puffy tongue is the clearest sign of a weak fire; a pinker, firmer tongue is it returning.', watch: 'Tongue colour and puffiness against Day 1.' }
       ]
     },
     dry_hot: {
-      intro: 'Your tongue is red with little coating. In Chinese medicine that is the body’s moisture — its yin — running low while the fire burns high. This week is about replenishing and cooling, gently, without going iced.',
-      basket: ['pears', 'honey', 'oats', 'cucumber', 'zucchini', 'spinach', 'plain yogurt', 'white fish', 'sesame seeds', 'watermelon (in season)', 'brown rice', 'almonds'],
+      name: 'Stomach and Kidney Yin Deficiency',
+      cn: '\u80c3\u80be\u9634\u865a',
+      explain: 'Your Yin \u2014 the body\u2019s cooling, moistening reserve \u2014 is low while the fire burns high, so the system runs hot and dry. In modern terms this looks like low-grade dehydration at the mucosal level plus a sympathetic bias that keeps core temperature up, which is why the mouth is dry, the palms are hot at night, and sleep breaks around three in the morning.',
+      morning: 'Pear & Chrysanthemum Infusion \u2014 sliced fresh pear and dried chrysanthemum, hot water, ten minutes.',
+      evening: 'Chamomile & Goji Tea \u2014 chamomile flowers and a few goji berries, 90\u00b0C water, five minutes.',
+      vagalPoint: 'KI3 (Taixi)',
+      vagalAlt: 'PC6 (Neiguan)',
+      vagalHow: 'In the hollow between the inner ankle bone and the Achilles tendon. Steady thumb pressure for two minutes per ankle. Traditionally the point that anchors rising heat; in modern terms slow pressure here plus long exhales lowers the arousal that keeps you warm and wakeful.',
+      basket: ['pears', 'honey', 'rolled oats', 'cucumber', 'zucchini', 'spinach', 'plain yoghurt', 'cod', 'salmon', 'sesame oil', 'tofu', 'chrysanthemum tea'],
       days: [
-        { t: 'The moisture audit', value: 'Dry mouth, hot palms and a red tongue are not just “running warm”. In Chinese medicine they mean the body’s cooling moisture is low — and spicy, fried and alcohol burn what is left.', forbid: 'Spicy food, fried food, and alcohol. All three for one day.', do: 'Soft, moist, cooked food. Soup, steamed vegetables, porridge — nothing dry and nothing charred.', why: 'In Chinese medicine, dryness and heat feed each other. Every spicy or fried meal uses up moisture you cannot easily get back.', watch: 'Does your mouth feel less dry by tonight?' },
-        { t: 'The pear-honey ritual', value: 'This is the classic Chinese remedy for a dry, heated body — and it tastes like dessert.', recipe: 'Stewed pear: one pear, cubed, simmered ten minutes in a little water with rock sugar or honey. Eat it warm.', do: 'One bowl in the evening, or in the morning if your throat feels dry.', why: 'Pears are the traditional moistening fruit — cooling without being cold, and gentle on the throat. Honey adds moisture of its own.', watch: 'Is your throat less scratchy by the next morning?' },
-        { t: 'The moist breakfast', value: 'A dry body does worst with a dry breakfast. Toast and coffee first thing is the least helpful start you can give it.', do: 'Soft oats with pear, or plain yogurt with a little honey. Nothing dry, nothing fried.', why: 'The morning is when the body is most open to moisture. A soft, wet breakfast restores what the night used up.', watch: 'Are your lips less dry by mid-morning?' },
-        { t: 'Cooked, not raw', value: 'For a hot, dry body, cooked food is gentler than a raw salad — it arrives with water already in it.', do: 'Lightly steamed or quick-sauteed vegetables — zucchini, spinach, cucumber in a soup — rather than a big raw salad or anything fried.', why: 'Water-rich vegetables, lightly cooked, deliver moisture without adding heat. Fried and charred food does the opposite.', watch: 'Does your tongue look a little less red by day 5?' },
-        { t: 'Hydration without ice', value: 'Iced water feels cooling, but it is not the same as moisture — and in Chinese medicine it shocks the middle.', do: 'Room-temperature water all day, with cucumber or pear slices if you like. Skip the iced drinks.', why: 'A dry, heated body needs gentle replenishment, not a shock. Cool-but-not-iced fluids soak in; ice mostly passes through.', watch: 'Do you feel less thirsty through the day?' },
-        { t: 'The light dinner', value: 'Heat that sleeps badly becomes heat that wakes you at 3am. Dinner is the lever.', do: 'Steamed white fish with zucchini and a little rice, or a vegetable soup. Light, warm, moist. Finish by 7pm.', why: 'A light, moist dinner lets the fire settle before bed instead of stoking it through the night.', watch: 'Do you sleep through the night without waking hot?' },
-        { t: 'The tongue check', value: 'The tongue tells you what your feelings cannot: whether the dryness is actually easing.', do: 'Tomorrow morning, look at your tongue in the mirror. Is the coating coming back a little? Is it less red? Then retake the check at getgutmind.com.', why: 'In Chinese medicine, a red tongue with no coating is the sign of low moisture. A little coating returning is the sign it is rebuilding.', watch: 'If nothing has shifted, look at coffee, spice and alcohol before anything else.' }
+        { t: 'The Moisture Audit', protocol: 'Remove all spicy, fried and alcoholic input for 24 hours. Soft cooked food only.', recipe: 'Stewed Pear with Honey \u2014 one pear cubed, simmered ten minutes, finished with honey.', wisdom: 'Dryness and heat feed each other; every spicy meal spends moisture you cannot easily replace.', watch: 'Whether your mouth is less dry by evening.' },
+        { t: 'The Rehydration Protocol', protocol: 'Room-temperature water only, sipped steadily \u2014 no iced drinks, no gulping.', recipe: 'Soft Oat & Pear Bowl \u2014 oats cooked loose, diced pear, a spoon of almond butter.', wisdom: 'A dry heated body needs gentle replenishment, not a shock of ice.', watch: 'Lip and throat dryness by mid-morning.' },
+        { t: 'The Yin Bowl', protocol: 'One moist, steamed dinner \u2014 no grilling, no frying. Finish by 7pm.', recipe: 'Steamed Cod with Zucchini & Ginger \u2014 cod fillet, courgette ribbons, ginger, sesame oil.', wisdom: 'Steamed, water-rich food replenishes Yin without adding fire.', watch: 'Whether you wake less thirsty at night.' },
+        { t: 'The Slow-Chew Protocol', protocol: 'Thirty chews a mouthful, no screens, then ten slow minutes of walking.', recipe: 'Poached Chicken with Cucumber & Sesame \u2014 poached breast, cucumber, sesame seeds, rice vinegar.', wisdom: 'Well-chewed food means less work, and less heat, for a dry digestion.', watch: 'Burning or discomfort after eating.' },
+        { t: 'The Cool Swap', protocol: 'Replace coffee after noon with a cooling infusion for the rest of the week.', recipe: 'Chilled Cucumber & Mint Soup \u2014 cucumber, mint, yoghurt, lemon, blended, served cool not iced.', wisdom: 'Cool-but-not-iced is the whole art of clearing heat without dousing the middle.', watch: 'Palms and soles at night.' },
+        { t: 'The Light Evening', protocol: 'Light dinner only, finished by 7pm, then nothing but water until morning.', recipe: 'Vegetable & Tofu Broth \u2014 clear broth, soft tofu, spinach, a slice of ginger.', wisdom: 'Heat that sleeps badly becomes heat that wakes you at three in the morning.', watch: 'Whether you sleep through without waking hot.' },
+        { t: 'The Tongue Audit', protocol: 'Photograph your tongue before eating and compare with Day 1. Retake the GutMind check.', recipe: 'Pear & Oat Congee \u2014 rice and oats cooked soft with diced pear.', wisdom: 'A red tongue with little coating is low moisture; a little coating returning is it rebuilding.', watch: 'Whether any coating has returned to the centre.' }
       ]
     },
     damp_heat: {
-      intro: 'Your tongue is thick and coated with a warm, heavy feel. In Chinese medicine that is dampness with heat behind it — sticky and steamy. This week is about clearing and lightening, without going raw or iced.',
-      basket: ['pearl barley', 'cucumber', 'celery', 'arugula', 'lentils', 'white fish', 'chicken breast', 'green tea', 'peppermint tea', 'pears', 'leafy greens', 'lemon'],
+      name: 'Damp-Heat in the Middle Jiao',
+      cn: '\u4e2d\u7126\u6e7f\u70ed',
+      explain: 'Dampness and heat are stuck together in the middle \u2014 sticky, steamy, and slow to clear. In modern terms that is a gut holding fermentable residue with a low-grade inflammatory tone, so meals sit heavily, the head fogs after eating, and the tongue coat turns thick because the system is not clearing what it should.',
+      morning: 'Pearl Barley Water \u2014 pearl barley simmered 25 minutes, strained, drunk warm.',
+      evening: 'Peppermint & Chrysanthemum Tea \u2014 a few fresh mint leaves and dried chrysanthemum, five minutes.',
+      vagalPoint: 'SP9 (Yinlingquan)',
+      vagalAlt: 'PC6 (Neiguan)',
+      vagalHow: 'On the inner lower leg, in the hollow just below the inner knee bone. Firm pressure for two minutes per leg. Traditionally the point for draining dampness; in modern terms the slow pressure and long exhale calm the gut-brain loop that keeps a heavy stomach feeling heavy.',
+      basket: ['pearl barley', 'arugula', 'cucumber', 'celery', 'green lentils', 'sea bass', 'chicken breast', 'zucchini', 'broccoli', 'tofu', 'lemons', 'peppermint tea'],
       days: [
-        { t: 'The grease audit', value: 'A heavy, foggy feeling after meals is often not quantity — it is grease. Rich, fried and creamy food is what damp-heat feeds on.', forbid: 'Fried food, cream and cheese sauces, and sugary drinks. All three today.', do: 'Steamed, grilled or lightly sauteed food. Lean protein, lots of greens, no heavy sauces.', why: 'In Chinese medicine, damp-heat is a sticky, steamy heaviness. Grease and sugar are its favourite fuel — cut them and it starts to clear.', watch: 'Does your mouth taste cleaner by tonight?' },
-        { t: 'The barley water', value: 'This is the traditional Chinese drink for damp-heat — and it is just a grain boiled in water.', recipe: 'Pearl barley water: a handful of pearl barley simmered in a litre of water for 25 minutes. Strain, drink warm or at room temperature through the day.', do: 'This replaces sweet drinks and iced tea for one day.', why: 'Barley is the classic grain for draining dampness gently. It is not a medicine — it is a food that helps the body let go of what it is holding.', watch: 'Does your mouth feel less sticky by the afternoon?' },
-        { t: 'Bitter greens', value: 'Bitter is a flavour most Western diets have lost — and it is exactly what clears heat.', do: 'Add one bitter green to a meal: arugula, dandelion greens, or a little endive. Lightly dressed with lemon, not cream.', why: 'In Chinese medicine, bitter flavours clear heat and dry dampness. A little bitterness at one meal is enough.', watch: 'Is your tongue coating a little thinner by day 5?' },
-        { t: 'The 30-chew rule', value: 'Food that is not chewed well sits and ferments — and that stagnation is exactly what damp-heat runs on.', do: 'Chew each mouthful about 30 times, sitting down, no screens. Then a slow ten-minute walk.', why: 'Thorough chewing starves the stagnation. The walk helps the middle move things along instead of holding them.', watch: 'Is there less bloating an hour after eating?' },
-        { t: 'The alcohol pause', value: 'Alcohol is the single strongest fuel for damp-heat. One week off does more than any tea.', do: 'No alcohol for the rest of this week. If you usually drink in the evening, swap it for sparkling water with lemon.', why: 'In Chinese medicine, alcohol is described as damp and heating at once — precisely the pattern your tongue is showing. Removing it is the fastest lever.', watch: 'Is your mouth less bitter and your head clearer by day 6?' },
-        { t: 'The light dinner', value: 'A clean, light dinner lets the middle clear overnight. A heavy one means you wake up foggy.', do: 'Steamed fish with greens and a little rice, or a clear vegetable-and-lentil soup. Finish by 7pm.', why: 'A light dinner gives damp-heat nothing to build on overnight, which is when the clearing happens.', watch: 'Do you wake less groggy?' },
-        { t: 'The tongue check', value: 'This is the day you look, not guess.', do: 'Tomorrow morning, before eating, look at your tongue. Is the coating thinner? Less yellow? Then retake the check at getgutmind.com and compare.', why: 'In Chinese medicine, a thick yellow or greasy coat is damp-heat. A thinner, cleaner coat is the sign it is clearing.', watch: 'If nothing has shifted, look at alcohol and fried food first — they matter more than any tea.' }
+        { t: 'The Grease Audit', protocol: 'Remove fried food, cream sauces and sugary drinks for 24 hours.', recipe: 'Steamed Sea Bass with Greens \u2014 sea bass, pak choi, ginger, lemon.', wisdom: 'Damp-heat is a sticky steamy heaviness, and grease and sugar are its favourite fuel.', watch: 'Whether your mouth tastes cleaner by evening.' },
+        { t: 'The Bitter Protocol', protocol: 'Add one bitter green to one meal today. No creamy dressing.', recipe: 'Arugula, Cucumber & Lemon Salad \u2014 arugula, cucumber, lemon, olive oil, no cheese.', wisdom: 'Bitter flavours clear heat and dry dampness \u2014 a flavour the Western diet has lost.', watch: 'Tongue coating by day five.' },
+        { t: 'The Clear Bowl', protocol: 'One light, clean dinner \u2014 steamed or grilled only.', recipe: 'Grilled Chicken with Zucchini & Barley \u2014 chicken breast, courgette, cooked pearl barley, lemon.', wisdom: 'A light clean dinner lets the middle clear overnight instead of piling more on.', watch: 'Morning grogginess.' },
+        { t: 'The Thirty-Chew Protocol', protocol: 'Thirty chews a mouthful, then a slow ten-minute walk.', recipe: 'Lentil & Celery Soup \u2014 green lentils, celery, carrot, bay leaf, blended smooth.', wisdom: 'Food that is not chewed well sits and ferments \u2014 and that stagnation is what damp-heat runs on.', watch: 'Bloating an hour after eating.' },
+        { t: 'The Alcohol Pause', protocol: 'No alcohol for the rest of the week. Sparkling water with lemon in its place.', recipe: 'Steamed Tofu with Broccoli & Ginger \u2014 silken tofu, broccoli, ginger, sesame oil.', wisdom: 'Alcohol is described as damp and heating at once \u2014 exactly the pattern your tongue is showing.', watch: 'Bitter taste and head clarity.' },
+        { t: 'The Liquid Evening', protocol: 'One liquid dinner, nothing solid after 7pm, twelve-hour fast.', recipe: 'Clear Vegetable & Barley Broth \u2014 broth, celery, carrot, cooked barley.', wisdom: 'A light dinner gives damp-heat nothing to build on overnight.', watch: 'Whether you wake less foggy.' },
+        { t: 'The Tongue Audit', protocol: 'Photograph your tongue before eating, compare with Day 1, retake the check.', recipe: 'Barley & Pumpkin Porridge \u2014 pearl barley and pumpkin cooked soft.', wisdom: 'A thick greasy coat clears from the edges inward \u2014 compare the edges first.', watch: 'Whether the coating at the edges has thinned.' }
       ]
     },
     hot_foggy: {
-      intro: 'Your tongue has a yellow, greasy coat. In Chinese medicine that is damp-heat running high — often fed by alcohol and rich, greasy food. This week is about clearing the fire and cutting the grease that feeds it.',
-      basket: ['chrysanthemum tea', 'green tea', 'mung beans or lentils', 'cucumber', 'arugula', 'zucchini', 'white fish', 'chicken breast', 'brown rice', 'pears', 'lemon', 'leafy greens'],
+      name: 'Damp-Heat with Liver Fire',
+      cn: '\u809d\u80c6\u6e7f\u70ed',
+      explain: 'Damp-heat has climbed into the Liver channel, so the heat rises and the head carries it \u2014 a bitter taste in the morning, a yellow greasy coat, and a short fuse by the afternoon. In modern terms this is a liver under load with a low-grade inflammatory tone, and cortisol that peaks early then leaves you flat.',
+      morning: 'Chrysanthemum & Goji Infusion \u2014 dried chrysanthemum flowers with a few goji berries, five minutes.',
+      evening: 'Mint & Rosebud Tea \u2014 fresh mint and dried rosebuds, 90\u00b0C water, five minutes.',
+      vagalPoint: 'LI11 (Quchi)',
+      vagalAlt: 'PC6 (Neiguan)',
+      vagalHow: 'At the outer end of the elbow crease, where it meets the arm. Firm pressure for two minutes per arm, breathing out long. Traditionally the point that clears heat from the upper body; in modern terms it is a reliable spot to press while you slow your exhale and drop the shoulders.',
+      basket: ['chrysanthemum tea', 'green tea', 'mung beans', 'cucumber', 'arugula', 'celery', 'cod', 'salmon', 'chicken breast', 'asparagus', 'pears', 'lemons'],
       days: [
-        { t: 'The fire audit', value: 'A bitter taste in the morning and a yellow coat are not “just how you are”. They are the clearest signs of damp-heat, and alcohol and grease are what keep it there.', forbid: 'Alcohol, fried food, and anything very sweet. All three today.', do: 'Warm or room-temperature drinks, steamed or grilled food, and no alcohol this week.', why: 'In Chinese medicine, a yellow greasy coat is damp-heat, and its two favourite fuels are alcohol and grease. Cutting both gives the fire nothing to burn.', watch: 'Does your mouth taste less bitter by day 3?' },
-        { t: 'The chrysanthemum morning', value: 'Chrysanthemum is the traditional cooling tea for exactly this pattern — and it is the most “authentic” thing in this whole plan.', recipe: 'Chrysanthemum tea: a small handful of dried chrysanthemum flowers, hot water, steep five minutes. Add a little goji if you have it.', do: 'This replaces your morning coffee for one day. Cool to warm, never iced.', why: 'Chrysanthemum clears heat and settles the head. In the body clock, the morning is when the fire is easiest to calm before the day stokes it.', watch: 'Is your head clearer and your mouth less bitter by mid-morning?' },
-        { t: 'The clean breakfast', value: 'A greasy, sugary breakfast feeds the yellow coat you are trying to clear. A clean one starves it.', do: 'Cooked grains with a little fruit, or eggs with greens. No fried, no pastry, no sweet cereal.', why: 'A clean, light start gives the damp-heat nothing to build on through the morning.', watch: 'Is your tongue less yellow in the morning?' },
-        { t: 'The bitter and cool rule', value: 'Bitter greens and water-rich vegetables are the traditional tools for clearing this pattern — and they are all in a normal supermarket.', do: 'Steamed or lightly sauteed arugula, cucumber or zucchini, with a squeeze of lemon instead of cheese or cream.', why: 'Bitter flavours clear heat; water-rich vegetables drain dampness. Together they are the classic clearing pair.', watch: 'Does your tongue look a little cleaner by day 5?' },
-        { t: 'The 3pm reset', value: 'Mid-afternoon is when damp-heat peaks. The right cup here changes the second half of your day.', do: 'At 3pm, chrysanthemum tea or green tea, instead of coffee or sugar.', why: 'In the body clock, the afternoon is when the heat rises highest. Chrysanthemum settles it; coffee stokes it.', watch: 'Does the afternoon feel less heavy and less hot?' },
-        { t: 'The clean dinner', value: 'The less you give the fire before bed, the less foggy you wake.', do: 'Steamed white fish with greens and rice, or a lentil and vegetable soup. Light, clean, finish by 7pm.', why: 'A clean, light dinner lets the heat settle overnight instead of burning through your sleep.', watch: 'Do you wake less hot and less groggy?' },
-        { t: 'The tongue check', value: 'The tongue is the scoreboard. Look at it, do not guess.', do: 'Tomorrow morning, before eating, look at your tongue. Is the yellow coat thinner? Is the greasy feel less? Then retake the check at getgutmind.com.', why: 'In Chinese medicine, a yellow greasy coat is damp-heat at its most visible. It clears from the edges inward, so compare the edges.', watch: 'If nothing has shifted, alcohol and fried food are the first things to check — they matter more than any tea.' }
+        { t: 'The Fire Audit', protocol: 'No alcohol, no fried food, nothing very sweet for 24 hours.', recipe: 'Steamed Cod with Bitter Greens \u2014 cod, dandelion or arugula, lemon.', wisdom: 'A yellow greasy coat is damp-heat, and alcohol and grease are its two favourite fuels.', watch: 'Whether your mouth tastes less bitter by day three.' },
+        { t: 'The Clearing Protocol', protocol: 'One bitter or water-rich vegetable with every meal today.', recipe: 'Cucumber, Celery & Mint Salad \u2014 cucumber, celery, mint, lemon, olive oil.', wisdom: 'Bitter and water-rich foods are the traditional pair for clearing heat and draining dampness.', watch: 'Head clarity by mid-morning.' },
+        { t: 'The Clean Bowl', protocol: 'One clean dinner \u2014 steamed fish and greens only.', recipe: 'Steamed Salmon with Asparagus \u2014 salmon, asparagus, lemon, no butter.', wisdom: 'The less you give the fire before bed, the less foggy you wake.', watch: 'Morning grogginess and tongue colour.' },
+        { t: 'The Thirty-Chew Protocol', protocol: 'Thirty chews a mouthful, no screens, then ten minutes of walking.', recipe: 'Chicken & Arugula Bowl \u2014 grilled chicken, arugula, cucumber, lemon, brown rice.', wisdom: 'A heated coated middle has to burn through everything it is given; chewing means less to burn.', watch: 'Fullness after meals.' },
+        { t: 'The Three PM Reset', protocol: 'At three in the afternoon, chrysanthemum or green tea instead of coffee or sugar.', recipe: 'Chilled Cucumber & Pear Soup \u2014 cucumber, pear, mint, blended, served cool.', wisdom: 'Mid-afternoon is when damp-heat peaks; the right cup settles it, coffee stokes it.', watch: 'Afternoon heaviness and heat.' },
+        { t: 'The Early Finish', protocol: 'Light dinner only, finished by 7pm, twelve-hour fast.', recipe: 'Clear Fish Broth with Greens \u2014 white fish, spinach, ginger, clear broth.', wisdom: 'A clean light dinner lets the heat settle overnight instead of burning through sleep.', watch: 'Whether you wake less hot.' },
+        { t: 'The Tongue Audit', protocol: 'Photograph your tongue before eating, compare with Day 1, retake the check.', recipe: 'Mung Bean & Pumpkin Soup \u2014 mung beans and pumpkin simmered soft. Mung beans are in the bulk aisle.', wisdom: 'A yellow greasy coat is damp-heat at its most visible; it clears slowly, from the edges inward.', watch: 'Yellow tint at the edges.' }
       ]
     },
     steady: {
-      intro: 'Your tongue is pale pink with a thin white coat — the classic sign of a balanced middle. In Chinese medicine there is nothing to fix. This week is about keeping the rhythm that already works, so it stays that way.',
-      basket: ['oatmeal', 'eggs', 'bananas', 'apples', 'carrots', 'broccoli', 'spinach', 'chicken breast', 'salmon', 'brown rice', 'Greek yogurt', 'almonds'],
+      name: 'Balanced Spleen-Qi',
+      cn: '\u813e\u6c14\u5e73\u548c',
+      explain: 'Your tongue reads pale pink with a thin white coat \u2014 in Chinese medicine the picture of a middle that is doing its job. In modern terms, nothing is flagging: motility, acid and mucosal turnover are roughly where they should be. This week has nothing to fix; it is about keeping a good rhythm good.',
+      morning: 'Warm Lemon Water, then a Light Green Tea \u2014 nothing iced before food.',
+      evening: 'Chamomile Tea \u2014 dried chamomile, 90\u00b0C water, five minutes.',
+      vagalPoint: 'PC6 (Neiguan)',
+      vagalAlt: 'CV12 (Zhongwan)',
+      vagalHow: 'Two finger-widths above the inner wrist crease, between the tendons. Firm thumb pressure for two minutes per wrist, exhaling twice as long as you inhale. A simple daily reset for anyone \u2014 traditionally for an unsettled stomach, and in modern terms a reliable way to raise vagal tone.',
+      basket: ['rolled oats', 'bananas', 'almond butter', 'eggs', 'sourdough', 'spinach', 'salmon', 'broccoli', 'chicken thighs', 'green lentils', 'carrots', 'chamomile tea'],
       days: [
-        { t: 'The rhythm audit', value: 'If you already feel fine, the biggest risk is drift — meals at random hours, coffee instead of breakfast. Rhythm is what keeps a good middle good.', forbid: 'Nothing drastic — just no skipped meals this week.', do: 'Three meals at roughly the same hours each day, breakfast included.', why: 'In Chinese medicine, the Spleen runs on rhythm. A steady body stays steady when its fuel arrives at predictable times.', watch: 'Is your energy more even through the day by day 3?' },
-        { t: 'The warm start', value: 'A warm drink before anything cold is the simplest way to keep a good digestion good.', recipe: 'Warm water with a slice of lemon, or a light green tea. Nothing iced before breakfast.', do: 'This is your morning routine for the week. Coffee can follow, after food.', why: 'In Chinese medicine, warmth at the start of the day gently wakes the middle instead of shocking it with cold.', watch: 'Do you feel less heavy if you normally have a cold drink first?' },
-        { t: 'The warm breakfast', value: 'The body clock gives the Stomach its strongest hour from 7 to 9 in the morning. Meeting it with a cooked breakfast is the easiest way to keep the balance.', do: 'Oatmeal with banana and almond butter, or two eggs on whole-grain toast. Cooked, not cold.', why: 'A warm breakfast at the Stomach’s peak hour sets a steady line for the whole day, and costs you nothing.', watch: 'Are you hungry at noon instead of starving?' },
-        { t: 'The 20-chew habit', value: 'Chewing well is the oldest free health habit there is, and nobody does it.', do: 'Eat normally, but chew each mouthful about 20 times, phone face-down.', why: 'In Chinese thinking, the Spleen does the digesting — the less your teeth do, the more it has to. Chewing well is quiet insurance.', watch: 'Do you notice the moment you are full, rather than only after?' },
-        { t: 'One cooked vegetable a day', value: 'The single smallest habit that keeps a good digestion good: one cooked vegetable with dinner.', do: 'Add one cooked green or orange vegetable — steamed broccoli, roasted carrots, sauteed spinach.', why: 'Cooked vegetables are gentle on the middle and give it fiber without asking it to work hard on cold raw food.', watch: 'Does your belly feel lighter the next morning?' },
-        { t: 'The one-pot dinner', value: 'A warm, single-pot meal is the classic way to end the day — one soft, complete thing instead of many.', do: 'A simple chicken and rice soup, or lentil soup with carrots. Warm, cooked, filling. Finish around 7-8pm.', why: 'One warm, complete meal lets the middle rest overnight. Nothing to fight, nothing to sort out.', watch: 'Do you sleep well and wake steady?' },
-        { t: 'The tongue check', value: 'A steady tongue staying steady is the win. This week you are keeping a good thing good.', do: 'Tomorrow morning, look at your tongue. Pale pink, thin white coat? Then retake the check at getgutmind.com to see your score hold or improve.', why: 'In Chinese medicine, a pale pink tongue with a thin coat is the picture of balance. Your job this week was to not disturb it.', watch: 'If it has changed, something in the week pushed it — find what, and drop it.' }
+        { t: 'The Rhythm Audit', protocol: 'No skipped meals. Three meals at roughly the same hours, breakfast included.', recipe: 'Oatmeal with Banana & Almond Butter \u2014 rolled oats, banana, almond butter, cinnamon.', wisdom: 'The Spleen runs on rhythm; a steady body stays steady when fuel arrives at predictable times.', watch: 'Whether energy is more even by day three.' },
+        { t: 'The Warm Start', protocol: 'A warm drink before anything cold, every morning this week. Coffee after food, never instead of it.', recipe: 'Soft-Boiled Eggs on Sourdough \u2014 two eggs, sourdough, spinach, olive oil.', wisdom: 'Warmth at the start of the day wakes the middle gently instead of shocking it with cold.', watch: 'Heaviness, if you usually start with a cold drink.' },
+        { t: 'The Single Bowl', protocol: 'One warm, single-bowl dinner tonight \u2014 nothing cold beside it.', recipe: 'Chicken & Rice Soup with Carrot \u2014 chicken, rice, carrot, celery, thyme.', wisdom: 'One warm complete meal lets the middle rest overnight \u2014 nothing to fight, nothing to sort out.', watch: 'Sleep quality and morning steadiness.' },
+        { t: 'The Twenty-Chew Habit', protocol: 'Twenty chews a mouthful, phone face-down, then a short walk.', recipe: 'Salmon with Roasted Broccoli \u2014 salmon fillet, broccoli, olive oil, lemon.', wisdom: 'The less your teeth do, the more the Spleen has to \u2014 chewing well is quiet insurance.', watch: 'Whether you notice fullness earlier.' },
+        { t: 'The Cooked Vegetable Rule', protocol: 'One cooked vegetable with dinner every remaining day this week.', recipe: 'Sauteed Spinach with Garlic & Olive Oil \u2014 spinach, garlic, olive oil, lemon.', wisdom: 'Cooked vegetables are gentle on the middle and give fibre without asking it to work hard on cold raw food.', watch: 'Belly lightness the next morning.' },
+        { t: 'The Early Finish', protocol: 'Finish dinner by 7pm and leave twelve hours before breakfast.', recipe: 'Lentil & Carrot Soup \u2014 green lentils, carrot, celery, bay leaf, blended.', wisdom: 'A long overnight rest is when the middle repairs itself \u2014 the cheapest upgrade there is.', watch: 'Morning hunger and sleep depth.' },
+        { t: 'The Tongue Audit', protocol: 'Photograph your tongue before eating and compare with Day 1. Retake the check to see your score hold.', recipe: 'Date & Oat Congee \u2014 oats cooked soft with two dates and a pinch of cinnamon.', wisdom: 'A pale pink tongue with a thin coat is the picture of balance; your job this week was not to disturb it.', watch: 'Whether the tongue still reads the same.' }
       ]
     }
   };
@@ -1003,10 +1058,13 @@
     var poolKey = dietPoolFor(window.__GM_ANSWERS || {});
     if (poolKey === 'flag') { return null; }
     var pool = PLAN7[poolKey] || PLAN7.steady;
-    return { pool: poolKey, intro: pool.intro, basket: pool.basket, days: pool.days };
+    return { pool: poolKey, name: pool.name, cn: pool.cn, explain: pool.explain,
+      morning: pool.morning, evening: pool.evening,
+      vagalPoint: pool.vagalPoint, vagalAlt: pool.vagalAlt, vagalHow: pool.vagalHow,
+      basket: pool.basket, days: pool.days };
   }
 
-  function renderPlan7(plan) {
+  function renderPlan7(plan, raw) {
     var content = $('gmPremiumContent');
     var host = content || $('resultSection');
     if (!host) { return; }
@@ -1016,31 +1074,53 @@
 
     var box = document.createElement('div');
     box.id = 'gmPlan7';
-    box.className = 'gm-section';
+    box.className = 'gm-section gm-reset';
+
+    // 迷走神经点：若与报告里已有的穴位重复，自动换备用点
+    var vagalPoint = plan.vagalPoint || 'PC6 (Neiguan)';
+    var repsAcu = '';
+    try {
+      var rr = normalize(raw || window.__GM_LAST_RAW || {});
+      repsAcu = String(rr.acuName || '');
+    } catch (e) {}
+    if (repsAcu && vagalPoint && repsAcu.toLowerCase().indexOf(vagalPoint.split(' ')[0].toLowerCase()) >= 0) {
+      vagalPoint = plan.vagalAlt || vagalPoint;
+    }
 
     var daysHtml = '';
     plan.days.forEach(function (d, i) {
-      daysHtml += '<div class="gm-plan7-day">' +
-        '<div class="gm-plan7-head">Day ' + (i + 1) + ' \u00B7 ' + d.t + '</div>' +
-        (d.value ? '<div class="gm-plan7-value">' + d.value + '</div>' : '') +
-        (d.forbid ? '<div class="gm-plan7-forbid"><b>Skip today:</b> ' + d.forbid + '</div>' : '') +
-        '<div class="gm-plan7-do"><b>Eat:</b> ' + d.do + '</div>' +
-        (d.recipe ? '<div class="gm-plan7-recipe"><b>Recipe:</b> ' + d.recipe + '</div>' : '') +
-        (d.why ? '<div class="gm-plan7-why"><b>Why:</b> ' + d.why + '</div>' : '') +
-        (d.watch ? '<div class="gm-plan7-why"><b>Watch:</b> ' + d.watch + '</div>' : '') +
+      daysHtml += '<div class="gm-reset-day">' +
+        '<div class="gm-reset-day-head">Day ' + (i + 1) + ' \u2014 ' + d.t + '</div>' +
+        '<div class="gm-reset-row"><span class="gm-reset-k">Protocol</span><div class="gm-reset-v">' + d.protocol + '</div></div>' +
+        '<div class="gm-reset-row"><span class="gm-reset-k">Supermarket recipe</span><div class="gm-reset-v">' + d.recipe + '</div></div>' +
+        '<div class="gm-reset-row"><span class="gm-reset-k">Ancient wisdom</span><div class="gm-reset-v gm-reset-v--quote">' + d.wisdom + '</div></div>' +
+        '<div class="gm-reset-row gm-reset-row--watch"><span class="gm-reset-k">Signal to watch</span><div class="gm-reset-v">' + d.watch + '</div></div>' +
       '</div>';
     });
 
-    var basketHtml = (plan.basket && plan.basket.length)
-      ? '<div class="gm-plan7-basket"><b>This week\'s basket:</b> ' + plan.basket.join(' \u00B7 ') + '</div>'
+    var basket = (plan.basket && plan.basket.length)
+      ? '<div class="gm-reset-basket"><span class="gm-reset-k">This week\u2019s basket</span>' + plan.basket.join(' \u00b7 ') + '</div>'
       : '';
 
     box.innerHTML =
-      '<h3 class="gm-section-title"><span class="gm-section-icon">\u{1F4C5}</span>Your 7-Day Eating Plan</h3>' +
-      '<p class="gm-sleep-why">' + plan.intro + '</p>' +
-      basketHtml +
-      '<button type="button" class="gm-plan7-toggle" id="gmPlan7Toggle">Tap to open your full plan \u25BE</button>' +
-      '<div class="gm-plan7-body" id="gmPlan7Body" style="display:none">' + daysHtml + '</div>';
+      '<div class="gm-reset-eyebrow">7-Day Microbiome Reset Protocol</div>' +
+      '<div class="gm-reset-label">Your constitution</div>' +
+      '<div class="gm-reset-name">' + plan.name + '</div>' +
+      '<div class="gm-reset-cn">' + plan.cn + '</div>' +
+      '<p class="gm-reset-explain">' + plan.explain + '</p>' +
+      '<div class="gm-reset-divider"></div>' +
+      '<div class="gm-reset-label">Your daily infusions</div>' +
+      '<div class="gm-reset-inf"><span class="gm-reset-sun">\u2600</span><div><b>Morning.</b> ' + plan.morning + '</div></div>' +
+      '<div class="gm-reset-inf"><span class="gm-reset-moon">\u263E</span><div><b>Evening.</b> ' + plan.evening + '</div></div>' +
+      basket +
+      '<button type="button" class="gm-reset-toggle" id="gmPlan7Toggle">Open the 7-day protocol \u25BE</button>' +
+      '<div class="gm-reset-body" id="gmPlan7Body" style="display:none">' + daysHtml +
+        '<div class="gm-reset-vagal">' +
+          '<div class="gm-reset-label">Vagal nerve reset</div>' +
+          '<div class="gm-reset-vagal-point">' + vagalPoint + '</div>' +
+          '<p>' + plan.vagalHow + '</p>' +
+        '</div>' +
+      '</div>';
 
     var anchor = $('gmClosing');
     if (anchor && anchor.parentNode === host) { host.insertBefore(box, anchor); }
@@ -1052,7 +1132,7 @@
       toggle.addEventListener('click', function () {
         var open = body.style.display !== 'none';
         body.style.display = open ? 'none' : 'block';
-        toggle.textContent = open ? 'Tap to open your full plan \u25BE' : 'Tap to close \u25B4';
+        toggle.textContent = open ? 'Open the 7-day protocol \u25BE' : 'Close the protocol \u25B4';
       });
     }
   }
@@ -1279,7 +1359,7 @@
     txt('dietAvoid', r.dietAvoid);
     txt('gmClosing', r.closing);
     renderSleepSection(raw._sleep);
-    renderPlan7(raw._plan7);
+    renderPlan7(raw._plan7, raw);
     renderTipCard(raw._tip);
     buildSaveReminder();
     renderUpdateButton(raw);
