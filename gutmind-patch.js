@@ -182,6 +182,7 @@
     '.gm-sleep-nights{font-size:12px;color:#6B7280;margin:10px 0 0;line-height:1.55}',
     '.gm-sleep-safety{font-size:11.5px;color:#9A6B3F;margin:10px 0 0;line-height:1.5;padding-top:8px;border-top:1px dashed #E9E5D9}',
     /* ---- 7 天调理计划 ---- */
+    '.gm-plan7-basket{background:#F7F5EF;border:1px solid #E9E5D9;border-radius:10px;padding:10px 12px;margin:10px 0;font-size:13px;color:#374151;line-height:1.6}',
     '.gm-plan7-toggle{display:block;width:100%;text-align:center;padding:10px 12px;margin:10px 0 4px;background:#F7F5EF;border:1px solid #E9E5D9;border-radius:10px;font-size:13px;font-weight:600;color:#003F3C;cursor:pointer;font-family:inherit}',
     '.gm-plan7-toggle:hover{border-color:#D4A373}',
     '.gm-plan7-day{padding:12px 0;border-bottom:1px dashed #F0EFEA}',
@@ -219,6 +220,8 @@
     '.gm-notice-x:hover{opacity:.9}',
     'body.gm-notice-open{padding-top:82px !important}',
     '.gm-pending-note{font-size:12px;color:#9A6B3F;background:#FFF7ED;border:1px solid #FED7AA;border-radius:10px;padding:9px 12px;margin:0 0 12px;text-align:center;line-height:1.5}',
+    '.gm-summary-list{margin:10px 0 0;padding-left:22px}',
+    '.gm-summary-list li{font-size:15px;color:#003F3C;line-height:1.6;margin-bottom:8px}',
     '.gm-save-reminder{background:#FFFCF8}',
     '.gm-save-pdf{display:block;width:100%;padding:15px 16px;background:#003F3C;color:#fff;border:none;border-radius:12px;font-size:15px;font-weight:700;font-family:inherit;cursor:pointer;margin-top:14px;transition:background .2s,transform .15s}',
     '.gm-save-pdf:hover{background:#005a56;transform:translateY(-1px)}',
@@ -834,6 +837,25 @@
     if (hotcold === 'cold_hands') { return 'warming'; }
     return 'neutral';
   }
+  /* 7 天饮食计划专用的体质映射：6 套，比睡眠方案更细（白厚腻按寒热拆两套） */
+  function dietPoolFor(a) {
+    var tongue = a && a.tongue ? a.tongue : '';
+    var hotcold = a && a.hotcold ? a.hotcold : '';
+    if (tongue === 'gray_black') { return 'flag'; }
+    if (tongue === 'pink_thin') { return 'steady'; }
+    if (tongue === 'pale_swollen') { return 'cold_tired'; }
+    if (tongue === 'red_no_coat') { return 'dry_hot'; }
+    if (tongue === 'yellow_thick') { return 'hot_foggy'; }
+    if (tongue === 'white_thick_dry') {
+      if (hotcold === 'cold_hands') { return 'cold_damp'; }
+      return 'damp_heat';
+    }
+    if (hotcold === 'cold_hands') { return 'cold_tired'; }
+    if (hotcold === 'hot_sweat') { return 'hot_foggy'; }
+    if (hotcold === 'hot_palms') { return 'dry_hot'; }
+    return 'steady';
+  }
+
 
   function rpick(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
 
@@ -894,61 +916,91 @@
 
   /* ============ 7 天调理计划：按池给渐进步骤，每天一行 ============ */
   var PLAN7 = {
-    warming: {
-      intro: 'Why this order: warm from the inside first, then move, then warm the outside. The foot soak comes late because it works best once the middle is already warm \u2014 not as first aid.',
+    steady: {
+      intro: 'Your tongue reads steady, so this week is about keeping the rhythm that already works — nothing to fix, just a little more care around the edges. It is an eating week, not a diet week.',
+      basket: ['oatmeal', 'eggs', 'bananas', 'apples', 'carrots', 'broccoli', 'spinach', 'chicken breast', 'salmon', 'brown rice', 'Greek yogurt', 'almonds'],
       days: [
-        { t: 'Take one thing out', do: 'Pick the one that happens most days: iced drinks before 4pm, a meal after 9pm, or the phone in bed. Remove only that one.', why: 'Nothing gets added today. You cannot warm a body that is being cooled faster than you can warm it. The modern version agrees for a different reason: most 7-day plans fail because they add eight things and remove none.', watch: 'Which of the three did you notice most today? That one has the most leverage.', nothing: 'Expected. Day one should feel almost invisible.' },
-        { t: 'Warm breakfast', do: 'Within an hour of waking: oatmeal, congee, or scrambled eggs on toast. Nothing iced, nothing straight from the fridge.', why: 'In TCM the Spleen \u201Ccooks\u201D your food and works best with warmth. The modern echo: a warm meal with some protein at breakfast blunts the mid-morning crash.', watch: 'Whether you feel hungry by noon. Hunger at the right time is a sign digestion is moving.', nothing: 'If you do not eat breakfast, skip this one \u2014 just move the warm meal to your first meal of the day.' },
-        { t: 'Eat at the same times', do: 'Three meals at roughly the same hours, and pick one fixed wake-up time. Keep it even on a weekend.', why: 'The Spleen runs on rhythm. Modern sleep science says the same thing from the other side: a fixed wake-up time does more for your sleep than any tea.', watch: 'Whether your energy now has a shape \u2014 a clear morning, a dip, an evening \u2014 instead of a fog.', nothing: 'If meal times drift, fix the wake-up time first. It anchors the rest.' },
-        { t: 'Ten unhurried minutes after your largest meal', do: 'Walk, do not march. Swing your arms, phone in your pocket.', why: 'Food is arriving warm now, so give digestion some mechanical help. A short walk after a meal helps it move through. Habit-stack it: do it right after you clear the table.', watch: 'Whether the after-lunch fog lifts and your belly is flatter by evening.', nothing: 'Try walking before the meal instead. Some people do better that way.' },
-        { t: 'The foot soak, 9:45pm', do: '104\u00B0F, 15 minutes. A few slices of fresh ginger and half a cup of Epsom salt if you like. Feet dry, socks on by 10:10pm. Lights out 11pm.', why: 'Four days of warming from inside, now warm from outside \u2014 at the one hour where it changes something. Warm water widens the vessels in your feet, blood moves away from your core, and your core temperature drops. That drop is your body\u2019s signal to start sleep. The timing matters more than what goes in the water.', watch: 'How long it takes to fall asleep, and whether your feet stay warm under the covers.', nothing: 'Check the timing first \u2014 soaking within 30 minutes of bed leaves you too warm to drop.' },
-        { t: 'Do not lose the warmth during the day', do: 'Socks indoors. Keep your lower back covered. A warm drink instead of a cold one at your desk.', why: 'You warmed the feet at night; this stops the daytime leak. Ankles and lower back have little fat and a lot of surface blood flow, so they lose heat first.', watch: 'How often you reach for a sweater this week compared to last.', nothing: 'Missed a day? The 2-day rule: missing once is fine, just do not miss twice in a row.' },
-        { t: 'Add nothing. Look back, then measure', do: 'Three questions: are your hands warmer during the day? Is the morning less heavy? Is the after-lunch bloat smaller?', why: 'Change shows up in small signals before it shows up in a score. Naming what shifted makes it real \u2014 and tells you what to keep.', watch: 'Rate your energy this evening, 1 to 10. One number. It is worth more than a journal.', nothing: 'A missed day is data, not failure. Note what got in the way.' }
+        { t: 'The no-ice rule', do: 'Warm or room-temperature drinks all day. Swap iced water for still water; keep your coffee hot if you drink it.', why: 'Your digestion already keeps a steady pace. Cold drinks just make it work harder for nothing in return.', watch: 'Do you feel the same after meals without the iced drinks? That is all we are testing.' },
+        { t: 'The warm breakfast', do: 'Oatmeal with banana and a spoon of almond butter, or two eggs on whole-grain toast. Cooked, not cold.', why: 'A cooked breakfast is easier on the stomach first thing and keeps your energy on an even line until lunch.', watch: 'Are you hungry at noon instead of starving, or not hungry at all?' },
+        { t: 'The 20-chew rule', do: 'Same food as usual — just chew each mouthful about 20 times, phone face-down.', why: 'Eating slowly gives digestion a head start and stops you overshooting fullness.', watch: 'Do you notice the moment you are full, rather than only after?' },
+        { t: 'One cooked vegetable with dinner', do: 'Add one cooked green or orange vegetable: steamed broccoli, roasted carrots, or sauteed spinach.', why: 'Cooked vegetables are gentler to digest, and you still get the fiber.', watch: 'Does your belly feel lighter the next morning?' },
+        { t: 'The 3pm swap', do: 'At the afternoon slump, a small apple with a handful of almonds, instead of sugar or a second coffee.', why: 'A slow-burning snack holds the afternoon better than a sugar spike and crash.', watch: 'Is the 3pm dip softer than usual?' },
+        { t: 'One warm one-pot dinner', do: 'A simple chicken and rice soup, or lentil soup with carrots. Warm, cooked, filling.', why: 'A warm single-pot meal is the easiest way to give digestion a gentle, complete meal.', watch: 'Do you sleep better on a warm, early dinner?' },
+        { t: 'The 80% full rule', do: 'Stop eating when you are satisfied, not full. Leave a little room at every meal.', why: 'Eating to about 80% keeps the stomach working smoothly instead of overflowing.', watch: 'How do you feel an hour after each meal — light or heavy?' }
       ]
     },
-    cooling: {
-      intro: 'Why this order: clear heat and dampness first, then steady the rhythm. Nothing here should make you sweat harder \u2014 sweating too hard is the exact thing to avoid.',
+    cold_tired: {
+      intro: 'Your tongue looks pale with a little puffiness, which in Chinese medicine points to a system that runs better on warmth and regular meals. This week is about warming and steadying — food that does the work with you, not against you.',
+      basket: ['oatmeal', 'eggs', 'sweet potato', 'carrots', 'chicken thighs', 'beef stew meat', 'fresh ginger', 'dates', 'almonds', 'spinach', 'bone broth', 'brown rice'],
       days: [
-        { t: 'Take one thing out', do: 'Pick the one that happens most days: iced drinks before 4pm, a meal after 9pm, or the phone in bed. Remove only that one.', why: 'Nothing gets added today. Most 7-day plans fail because they add eight things and remove none.', watch: 'Which of the three did you notice most today? That one has the most leverage.', nothing: 'Expected. Day one should feel almost invisible.' },
-        { t: 'Breakfast, cool not iced', do: 'Plain yogurt with fruit, or eggs with a side of vegetables. Skip the extra sugar.', why: 'A warm pattern does not need iced food \u2014 it needs the heat turned down without adding cold. Sugar keeps the heat up.', watch: 'Whether your mouth tastes less bitter in the morning.', nothing: 'If yogurt does not suit you, eggs are just as good.' },
-        { t: 'Move dinner earlier', do: 'Same meal times, but finish dinner three hours before bed.', why: 'Late, rich meals keep core temperature up all night. Digestion runs while you are trying to sleep.', watch: 'Whether you wake up less hot, and whether sleep comes faster.', nothing: 'If dinner is late because of work, make it the smallest meal of the day.' },
-        { t: 'Walk in the cooler part of the day', do: 'Easy pace, ten minutes. Stop before you sweat hard.', why: 'Movement helps move dampness out, but hard sweating drains you. A gentle walk is the right amount.', watch: 'Whether your tongue coating looks less yellow, and whether the 3pm crash is milder.', nothing: 'Evening is usually cooler \u2014 try then.' },
-        { t: 'The foot soak, 100\u00B0F', do: '10\u201315 minutes. A handful of fresh mint, or 1\u20132 teaspoons of dried sage. Stop before sweating.', why: 'Mint and sage give a cooling feel. Sage is the traditional herb for night sweats and hot flashes. The water is a touch cooler because heat works against you here.', watch: 'Whether you fall asleep without feeling hot, and whether you wake less.', nothing: 'If sage is hard to find, plain mint is enough.' },
-        { t: 'Cool the room, not just yourself', do: 'Bedroom a couple of degrees cooler. Swap one sweet or alcoholic drink for water or mint tea.', why: 'Alcohol helps you fall asleep and wrecks the second half of the night. A cooler room does more than any herb.', watch: 'Whether you wake less at 2\u20134am.', nothing: 'A fan on low, pointed away from you, is usually enough.' },
-        { t: 'Add nothing. Look back, then measure', do: 'Three questions: is your tongue coating less yellow? Do you wake less hot? Is the 3pm crash softer?', why: 'Heat and dampness clear slowly \u2014 the trend is the message, not any single day.', watch: 'Rate your energy this evening, 1 to 10. One number.', nothing: 'If nothing has shifted, look at alcohol and late meals before blaming the herbs.' }
+        { t: 'The no-ice rule', do: 'Warm drinks only — hot water, weak tea, or warm broth. No iced drinks, nothing straight from the fridge.', why: 'Cold fluids make a body that already runs cool work harder to stay warm.', watch: 'Do your hands and feet stay warmer through the afternoon?' },
+        { t: 'The warm breakfast', do: 'Cooked oatmeal with a few dates, or scrambled eggs on toast. Nothing cold from the fridge.', why: 'A warm start wakes the digestion gently and carries energy into the morning.', watch: 'Do you feel warmer and more awake by mid-morning?' },
+        { t: 'The 20-chew rule', do: 'Chew slowly, about 20 times a mouthful, and sit down to eat.', why: 'A tired digestion does better with food that arrives already well broken down.', watch: 'Is there less heaviness after meals?' },
+        { t: 'The cooked-veggie rule', do: 'Swap raw salad for cooked vegetables — roasted carrots, steamed spinach, or sauteed greens with a little fresh ginger.', why: 'Cooked vegetables are warmer and easier on a digestion that prefers heat.', watch: 'Is your stomach calmer in the evening?' },
+        { t: 'The 3pm ginger tea', do: 'At 3pm, a cup of fresh ginger tea with a slice of orange, instead of coffee.', why: 'Ginger is warming and settling — the classic choice for a cold, tired digestion.', watch: 'Does the afternoon feel less heavy?' },
+        { t: 'One warm one-pot meal', do: 'Chicken and root-vegetable soup, or a beef stew with carrots and potatoes. Warm and slow-cooked.', why: 'Slow-cooked, warm food is the easiest thing for a cool digestion to absorb.', watch: 'Do you feel more grounded and less cold after dinner?' },
+        { t: 'The 80% full rule', do: 'Eat until satisfied, not stuffed — a tired digestion does best with a little room left.', why: 'Overfilling a weak digestion is the fastest way to feel heavy and foggy.', watch: 'Is there less bloating and more energy this evening?' }
       ]
     },
-    plain: {
-      intro: 'Why this order: for a dry, warm pattern, less is more. Plain water, short soaks, and never pushing yourself to sweat.',
+    dry_hot: {
+      intro: 'Your tongue reads red with little coating, which in Chinese medicine suggests dryness and heat. This week is about cooling and moisturizing — gently, without going iced.',
+      basket: ['pears', 'cucumber', 'celery', 'spinach', 'zucchini', 'watermelon (in season)', 'plain yogurt', 'eggs', 'white fish', 'oats', 'sesame seeds', 'honey'],
       days: [
-        { t: 'Take one thing out', do: 'Pick the one that happens most days: iced drinks before 4pm, a meal after 9pm, or the phone in bed. Remove only that one.', why: 'Nothing gets added today. Most 7-day plans fail because they add eight things and remove none.', watch: 'Which of the three did you notice most today?', nothing: 'Expected. Day one should feel almost invisible.' },
-        { t: 'Warm, not hot, breakfast', do: 'Congee, or soft-cooked oatmeal. Water alongside, not coffee.', why: 'A dry pattern needs moisture, not heat. Warm food soothes without adding the dryness that coffee and spice bring.', watch: 'Whether your mouth feels less dry in the morning.', nothing: 'If coffee is non-negotiable, have it after food, not before.' },
-        { t: 'Water at every meal', do: 'Room temperature or warm. Nothing iced.', why: 'Dry heat drinks up your fluids. Iced water feels cool but the body has to warm it first \u2014 warm water does the job without the work.', watch: 'Whether your lips and throat feel less dry through the day.', nothing: 'Add a slice of pear or a little honey if plain water feels like a chore.' },
-        { t: 'A gentle walk, no sweating', do: 'Ten easy minutes. Stop before you feel warm all over.', why: 'Movement is good, but sweating drains the little moisture you have. Gentle is the whole method here.', watch: 'Whether your palms feel less hot at night.', nothing: 'Try after dinner, when the air is cooler.' },
-        { t: 'The foot soak, plain water, 100\u00B0F', do: '10 minutes. No ginger, no herbs, no salt. Get out before you feel warm all over.', why: 'This is the one pattern where the advice is to do less. Heat and herbs work against you here; plain lukewarm water settles you without pulling out more moisture.', watch: 'Whether your tongue looks less red the next morning.', nothing: 'If you feel warm after ten minutes, make it seven.' },
-        { t: 'Skip one spicy or fried meal this week', do: 'Just one. Replace it with something steamed or gently cooked.', why: 'Spice and fried food add heat and use up moisture. One swap is enough to notice.', watch: 'Whether the hot-palms feeling eases that evening.', nothing: 'Do not go fully bland \u2014 one swap a week is the goal.' },
-        { t: 'Add nothing. Look back, then measure', do: 'Three questions: is your mouth less dry in the morning? Does your tongue look less red? Are your palms cooler at night?', why: 'Dryness changes slowly and quietly. The small signals are the ones that matter.', watch: 'Rate how you feel this evening, 1 to 10. One number.', nothing: 'If nothing shifts, look at coffee and screen time before anything else.' }
+        { t: 'The no-ice rule, gently', do: 'Room-temperature or slightly cool water, not iced. Add cucumber or pear slices if you like.', why: 'Iced water forces a dry, heated system to work harder; cool-but-not-iced is kinder.', watch: 'Does your mouth feel less dry by evening?' },
+        { t: 'A moist breakfast', do: 'Soft oats with pear, or plain yogurt with a little honey. Skip the dry toast and coffee-first routine.', why: 'Moist, soft foods ease the dryness instead of adding to it.', watch: 'Do your lips and throat feel less dry in the morning?' },
+        { t: 'The 20-chew rule', do: 'Chew each bite slowly and fully, about 20 times.', why: 'Well-chewed food means less work, and less heat, for a dry digestion.', watch: 'Is there less burning or discomfort after eating?' },
+        { t: 'The light cooked-veggie rule', do: 'Lightly steamed or quick-sauteed vegetables — zucchini, spinach, cucumber in a soup — rather than heavy or fried.', why: 'Cooling, water-rich vegetables replenish moisture without adding heat.', watch: 'Does your tongue look a little less red by day 5?' },
+        { t: 'The 3pm pear swap', do: 'At 3pm, a pear or a small bowl of cucumber slices, instead of coffee or a sweet snack.', why: 'Pears and cucumber are moistening and cooling — the classic afternoon refresh for a dry-heat pattern.', watch: 'Is the afternoon less restless?' },
+        { t: 'One light dinner', do: 'Steamed white fish with zucchini and a little rice, or a vegetable soup.', why: 'A light, moist dinner calms the heat instead of stoking it before bed.', watch: 'Do you sleep cooler and less thirsty?' },
+        { t: 'The 80% full rule', do: 'Stop at satisfied, not full. A heated system dislikes being overfilled.', why: 'Overeating adds heat and work exactly where you do not need it.', watch: 'Are your palms cooler and your sleep calmer tonight?' }
       ]
     },
-    neutral: {
-      intro: 'Why this order: steady the rhythm first, then layer one habit at a time. Nothing dramatic \u2014 that is the point.',
+    cold_damp: {
+      intro: 'Your tongue is thick and white with a cold feel — in Chinese medicine, cold and dampness sitting in the middle. This week is about warming and drying, gently.',
+      basket: ['oatmeal', 'eggs', 'chicken', 'fresh ginger', 'cinnamon', 'onion', 'garlic', 'carrots', 'cabbage', 'sweet potato', 'pearl barley', 'warm broth'],
       days: [
-        { t: 'Take one thing out', do: 'Pick the one that happens most days: iced drinks before 4pm, a meal after 9pm, or the phone in bed. Remove only that one.', why: 'Nothing gets added today. Most 7-day plans fail because they add eight things and remove none.', watch: 'Which of the three did you notice most today?', nothing: 'Expected. Day one should feel almost invisible.' },
-        { t: 'Eat at roughly the same times', do: 'Including breakfast. Same hours each day.', why: 'A steady pattern does not need a big fix, just rhythm. The Spleen runs on it, and so does your energy.', watch: 'Whether your energy has a clearer shape through the day.', nothing: 'If breakfast does not happen, anchor lunch instead.' },
-        { t: 'One fixed wake-up time', do: 'Pick a time and keep it, even on a weekend.', why: 'Of all the sleep habits, this one has the most evidence behind it.', watch: 'Whether you wake before your alarm, and how long it takes to fall asleep.', nothing: 'If you slept badly, get up at the same time anyway. It is the fix.' },
-        { t: 'Screens off 45 minutes before bed', do: 'Not dimmed \u2014 off. Lights low.', why: 'Bright light at night delays the melatonin signal that starts sleep. Forty-five minutes is enough for most people to notice.', watch: 'Whether you feel sleepier at the same hour each night.', nothing: 'If you must use a screen, night mode and a dim lamp help a little.' },
-        { t: 'The foot soak, 104\u00B0F', do: '15 minutes. Two chamomile tea bags and half a cup of Epsom salt if you like. Dry, socks on, bed by 11pm.', why: 'Warm water moves blood to your feet and drops your core temperature afterward \u2014 the signal your body uses to start sleep. The herbs are mostly ceremony; the timing does the work.', watch: 'How long it takes to fall asleep.', nothing: 'Check the timing \u2014 an hour before bed is the window.' },
-        { t: 'Ten minutes after your largest meal', do: 'A slow walk, or a few unhurried chores on your feet.', why: 'Gentle movement after eating helps digestion and stops the post-meal slump.', watch: 'Whether you feel less heavy after lunch.', nothing: 'Standing and walking in place counts.' },
-        { t: 'Add nothing. Look back, then measure', do: 'Three questions: do you fall asleep faster? Is the afternoon crash softer? Do you feel steadier overall?', why: 'A steady pattern changes quietly. Naming what shifted keeps you going.', watch: 'Rate your energy this evening, 1 to 10. One number.', nothing: 'Missed a day? Do not miss two in a row.' }
+        { t: 'The no-ice rule', do: 'Only warm drinks. No iced drinks, no cold water with meals.', why: 'Cold drinks add dampness to a system already holding too much.', watch: 'Does your tongue coating look a little thinner by day 3?' },
+        { t: 'The warm, dry breakfast', do: 'Cooked oatmeal with cinnamon, or eggs with toast — warm and dry, not milky or cold.', why: 'Warm, dry food helps move cold dampness out.', watch: 'Is your head less foggy in the morning?' },
+        { t: 'The 20-chew rule', do: 'Chew each bite about 20 times; eat sitting down, no screens.', why: 'Dampness often comes from food that was not broken down well.', watch: 'Is there less fullness after eating?' },
+        { t: 'The warm cooked-veggie rule', do: 'Roasted or sauteed vegetables with onion and garlic — carrots, squash, cabbage. No raw salad.', why: 'Raw, cold vegetables add dampness; cooked, aromatic ones help dry it.', watch: 'Is your stomach quieter in the evening?' },
+        { t: 'The 3pm ginger-cinnamon tea', do: 'At 3pm, a cup of ginger tea with a cinnamon stick, instead of coffee or sweets.', why: 'Ginger and cinnamon are warming and drying — exactly what cold dampness needs.', watch: 'Does the afternoon feel lighter?' },
+        { t: 'One warming stew', do: 'A lean beef and barley stew, or chicken with root vegetables and a little ginger.', why: 'Slow-cooked stews warm and dry gently, without heaviness.', watch: 'Do you feel less cold and heavy after dinner?' },
+        { t: 'The 80% full rule', do: 'Eat until satisfied, not full — dampness loves an overfull stomach.', why: 'An overfull stomach is the one thing that keeps dampness coming back.', watch: 'Is your tongue a little cleaner and your energy steadier?' }
+      ]
+    },
+    damp_heat: {
+      intro: 'Your tongue is thick and coated with a warm, heavy feel — dampness with some heat behind it. This week is about clearing and lightening, without going raw or iced.',
+      basket: ['lentils', 'cucumber', 'celery', 'pearl barley', 'zucchini', 'chicken breast', 'white fish', 'brown rice', 'green tea', 'peppermint tea', 'pears', 'leafy greens'],
+      days: [
+        { t: 'The no-ice rule', do: 'Cool-but-not-iced drinks: room-temperature water, or warm peppermint tea. Skip iced and sweet drinks.', why: 'Iced drinks trap dampness; warm fluids help it move.', watch: 'Does your mouth feel cleaner by day 3?' },
+        { t: 'A light breakfast', do: 'A small bowl of cooked grains with a little fruit, or eggs with a side of greens. Light, not greasy.', why: 'A light breakfast does not add to the heaviness already there.', watch: 'Is your head clearer by mid-morning?' },
+        { t: 'The 20-chew rule', do: 'Chew slowly and fully; no screens while eating.', why: 'Slow, thorough eating keeps dampness from building up.', watch: 'Is there less bloating after meals?' },
+        { t: 'The clearing-veggie rule', do: 'Steamed or lightly sauteed greens — celery, cucumber, leafy greens — with a squeeze of lemon, not cream or cheese.', why: 'Light, water-rich vegetables help clear heaviness.', watch: 'Is your tongue coating a little thinner by day 5?' },
+        { t: 'The 3pm peppermint swap', do: 'At 3pm, peppermint tea instead of coffee or a sweet snack.', why: 'Peppermint is light and clearing — it settles a heavy, heated middle.', watch: 'Does the afternoon feel less sluggish?' },
+        { t: 'One light dinner', do: 'Steamed fish with greens and a little rice, or a clear vegetable-and-lentil soup.', why: 'A light, clean dinner lets the digestion clear instead of piling more on.', watch: 'Do you wake less groggy?' },
+        { t: 'The 80% full rule', do: 'Stop at satisfied, not full — an overfull stomach feeds dampness and heat.', why: 'Leaving a little room is the simplest way to stop the cycle.', watch: 'Do you feel lighter and less foggy by the end of the week?' }
+      ]
+    },
+    hot_foggy: {
+      intro: 'Your tongue has a yellow, greasy coat — in Chinese medicine, damp-heat. This week is about clearing heat and cutting the grease and alcohol that feed it.',
+      basket: ['lentils or mung beans', 'zucchini', 'cucumber', 'arugula', 'pear', 'white fish', 'chicken breast', 'brown rice', 'green tea', 'chrysanthemum tea', 'lemon', 'leafy greens'],
+      days: [
+        { t: 'The no-ice, no-alcohol rule', do: 'Warm or room-temperature fluids, and no alcohol this week. Try green tea or plain warm water.', why: 'Alcohol and iced drinks both feed the heat and dampness your tongue is showing.', watch: 'Does your mouth taste less bitter by day 3?' },
+        { t: 'A clean breakfast', do: 'Cooked grains with a little fruit, or eggs with greens. Skip the fried and sugary start.', why: 'A clean, light breakfast does not add grease to an already coated system.', watch: 'Is your tongue less yellow in the morning?' },
+        { t: 'The 20-chew rule', do: 'Chew slowly and fully, no screens.', why: 'Thorough chewing lightens the load on a digestion already working through heat.', watch: 'Is there less fullness after eating?' },
+        { t: 'The clearing-veggie rule', do: 'Steamed or lightly sauteed bitter and water-rich greens — arugula, cucumber, winter squash — with lemon.', why: 'Bitter and water-rich vegetables help clear heat and dampness.', watch: 'Does your tongue look a little cleaner by day 5?' },
+        { t: 'The 3pm chrysanthemum swap', do: 'At 3pm, chrysanthemum tea, or green tea, instead of coffee or sugar.', why: 'Chrysanthemum is the traditional cooling, clearing tea for damp-heat.', watch: 'Does the afternoon feel less heavy and hot?' },
+        { t: 'One light, clean dinner', do: 'Steamed white fish with greens and rice, or a lentil and vegetable soup.', why: 'A light, clean dinner gives the heat a chance to settle before bed.', watch: 'Do you wake less hot and less groggy?' },
+        { t: 'The 80% full rule', do: 'Stop at satisfied, not full — overeating is the main thing that keeps damp-heat going.', why: 'A little room at every meal is the cheapest fix there is.', watch: 'Is your tongue cleaner and your energy steadier by the end of the week?' }
       ]
     }
   };
 
   function build7DayPlan(raw) {
-    var poolKey = sleepPoolFor(window.__GM_ANSWERS || {});
+    var poolKey = dietPoolFor(window.__GM_ANSWERS || {});
     if (poolKey === 'flag') { return null; }
-    var pool = PLAN7[poolKey] || PLAN7.neutral;
-    return { pool: poolKey, intro: pool.intro, days: pool.days };
+    var pool = PLAN7[poolKey] || PLAN7.steady;
+    return { pool: poolKey, intro: pool.intro, basket: pool.basket, days: pool.days };
   }
 
   function renderPlan7(plan) {
@@ -970,13 +1022,17 @@
         '<div class="gm-plan7-do">' + d.do + '</div>' +
         (d.why ? '<div class="gm-plan7-why"><b>Why:</b> ' + d.why + '</div>' : '') +
         (d.watch ? '<div class="gm-plan7-why"><b>Watch:</b> ' + d.watch + '</div>' : '') +
-        (d.nothing ? '<div class="gm-plan7-nothing"><b>Nothing yet?</b> ' + d.nothing + '</div>' : '') +
       '</div>';
     });
 
+    var basketHtml = (plan.basket && plan.basket.length)
+      ? '<div class="gm-plan7-basket"><b>This week\'s basket:</b> ' + plan.basket.join(' \u00B7 ') + '</div>'
+      : '';
+
     box.innerHTML =
-      '<h3 class="gm-section-title"><span class="gm-section-icon">\u{1F4C5}</span>Your 7-Day Plan</h3>' +
+      '<h3 class="gm-section-title"><span class="gm-section-icon">\u{1F4C5}</span>Your 7-Day Eating Plan</h3>' +
       '<p class="gm-sleep-why">' + plan.intro + '</p>' +
+      basketHtml +
       '<button type="button" class="gm-plan7-toggle" id="gmPlan7Toggle">Tap to open your full plan \u25BE</button>' +
       '<div class="gm-plan7-body" id="gmPlan7Body" style="display:none">' + daysHtml + '</div>';
 
@@ -1165,6 +1221,27 @@
     if (btn) { btn.addEventListener('click', function () { try { window.print(); } catch (e) {} }); }
   }
 
+  /* 本周三件事总结卡：把散落的建议浓缩成可记住的三行 */
+  function buildSummaryCard(r) {
+    var rs = $('resultSection');
+    if (!rs || $('gmSummaryCard')) { return; }
+    var tea = r.teaName || '';
+    var move = r.moveName || '';
+    var eat = String(r.dietEnjoy || '').split(/[.;]/)[0].trim();
+    var items = [tea, move, eat].filter(function (x) { return x && x.length > 2; });
+    if (items.length < 2) { return; }
+    var box = document.createElement('div');
+    box.id = 'gmSummaryCard';
+    box.className = 'gm-section';
+    var listHtml = items.map(function (x) { return '<li>' + x + '</li>'; }).join('');
+    box.innerHTML =
+      '<h3 class="gm-section-title"><span class="gm-section-icon">\u2705</span>This week, just three things</h3>' +
+      '<ol class="gm-summary-list">' + listHtml + '</ol>';
+    var anchor = qs('.gm-redflags', rs);
+    if (anchor && anchor.parentNode === rs) { rs.insertBefore(box, anchor); }
+    else { rs.appendChild(box); }
+  }
+
   function renderReport(raw) {
     window.__GM_LAST_RAW = raw;
     var r = normalize(raw);
@@ -1200,6 +1277,7 @@
     renderTipCard(raw._tip);
     buildSaveReminder();
     renderUpdateButton(raw);
+    buildSummaryCard(r);
     var _nc = $('gmNextCheck');
     if (_nc) {
       var _d = new Date(); _d.setDate(_d.getDate() + 7);
