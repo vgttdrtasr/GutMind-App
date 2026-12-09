@@ -74,11 +74,6 @@
     '.gm-score-bar-val{font-size:12px;font-weight:700;color:#003F3C;width:26px;text-align:right;flex:0 0 auto}',
     '.gm-greeting{font-size:15px;color:#003F3C;font-weight:600;margin:0 0 14px;text-align:left}',
     '.gm-score-note{font-size:12.5px;color:#6B7280;margin:12px 0 0;text-align:left;line-height:1.5}',
-    '.gm-share-btn{display:block;width:100%;padding:13px;background:#D4A373;color:#fff;border:none;border-radius:12px;font-size:14px;font-weight:700;cursor:pointer;margin:0 0 16px;text-decoration:none;text-align:center}',
-    '.gm-share-btn:hover{background:#c08a2c}',
-    '.gm-share-modal{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;align-items:center;justify-content:center;padding:20px;z-index:10000}',
-    '.gm-share-modal img{max-width:90vw;max-height:64vh;border-radius:14px;box-shadow:0 20px 50px rgba(0,0,0,.35)}',
-    '.gm-share-actions{display:flex;gap:10px;justify-content:center;margin-top:14px;flex-wrap:wrap}',
     '.gm-sharebox{margin-top:28px;padding:22px;border:1px solid #E9E5D9;border-radius:14px;background:#FFFCF8;text-align:left}',
     '.gm-sharebox h4{font-size:15px;color:#003F3C;margin:0 0 8px}',
     '.gm-sharebox p{font-size:13px;color:#374151;line-height:1.6;margin:0 0 14px}',
@@ -177,7 +172,6 @@
       '.gm-score-bar-val{width:24px;font-size:11.5px}' +
       '.gm-score-card{padding:16px}' +
       '.gm-score-note{font-size:12px;line-height:1.6}' +
-      '.gm-share-modal img{max-height:54vh}' +
     '}',
     /* ---- 睡眠板块 ---- */
     '.gm-sleep-timeline{background:#F7F5EF;border:1px solid #E9E5D9;border-radius:12px;padding:12px 14px;margin:10px 0;display:flex;flex-direction:column;gap:8px}',
@@ -667,91 +661,6 @@
     '</div>';
   }
 
-  function ensureShareButton() {
-    if ($('gmShareBtn')) { return; }
-    var rs = $('resultSection');
-    if (!rs) { return; }
-    var btn = document.createElement('button');
-    btn.type = 'button';
-    btn.id = 'gmShareBtn';
-    btn.className = 'gm-share-btn';
-    btn.textContent = 'Share my wellness card';
-    btn.addEventListener('click', generateShareCard);
-    var closing = $('gmClosing');
-    if (closing && closing.parentNode) { closing.parentNode.insertBefore(btn, closing.nextSibling); }
-    else { rs.appendChild(btn); }
-  }
-
-  function generateShareCard() {
-    var overall = 78;
-    try { var tk = JSON.parse(localStorage.getItem('gutmind_track_v1') || 'null'); if (tk && tk.checks && tk.checks.length) { overall = tk.checks[tk.checks.length - 1].overall; } } catch (e) {}
-    var pattern = '';
-    var t = $('diagnosisTitle');
-    if (t) { pattern = t.textContent || ''; }
-    var g = scoreGrade(overall);
-
-    var c = document.createElement('canvas');
-    c.width = 600; c.height = 800;
-    var x = c.getContext('2d');
-    x.fillStyle = '#003F3C'; x.fillRect(0, 0, 600, 800);
-    x.fillStyle = '#D4A373'; x.fillRect(0, 0, 600, 6); x.fillRect(0, 794, 600, 6);
-    x.fillStyle = '#fff'; x.font = 'bold 44px sans-serif'; x.textAlign = 'center';
-    x.fillText('GutMind', 300, 90);
-    x.fillStyle = '#D4A373'; x.font = '20px sans-serif';
-    x.fillText('Wellness Score', 300, 130);
-    x.fillStyle = '#fff'; x.font = 'bold 160px sans-serif';
-    x.fillText(String(overall), 300, 320);
-    x.fillStyle = '#D4A373'; x.font = 'bold 40px sans-serif';
-    x.fillText(g.emoji + ' ' + g.text, 300, 390);
-    x.fillStyle = '#fff'; x.font = '28px sans-serif';
-    x.fillText(pattern || 'Balanced Flow', 300, 480);
-    x.strokeStyle = 'rgba(212,163,115,.5)'; x.lineWidth = 2;
-    x.beginPath(); x.moveTo(150, 540); x.lineTo(450, 540); x.stroke();
-    x.fillStyle = '#D4A373'; x.font = '26px sans-serif';
-    x.fillText('getgutmind.com', 300, 700);
-
-    var modal = $('gmShareModal');
-    if (!modal) {
-      modal = document.createElement('div');
-      modal.id = 'gmShareModal';
-      modal.className = 'gm-share-modal';
-      document.body.appendChild(modal);
-    }
-    var img = document.createElement('img');
-    img.src = c.toDataURL('image/png');
-    modal.innerHTML = '';
-    modal.appendChild(img);
-    var actions = document.createElement('div');
-    actions.className = 'gm-share-actions';
-
-    // 微信 / QQ / 微博等内置浏览器会拦截下载，直接点"Download"会弹"可在浏览器打开此网页来下载文件"
-    var _ua = '';
-    try { _ua = navigator.userAgent || ''; } catch (e) {}
-    var _inApp = /MicroMessenger|QQ\/|Weibo|AlipayClient|DingTalk|baiduboxapp/i.test(_ua);
-
-    if (_inApp) {
-      var hint = document.createElement('p');
-      hint.textContent = 'Long-press the image above and choose "Save Image" to keep it.';
-      hint.style.cssText = 'color:#fff;font-size:13px;line-height:1.6;margin:0 0 10px;text-align:center;max-width:280px';
-      modal.appendChild(hint);
-      var dl2 = document.createElement('a');
-      dl2.href = img.src; dl2.download = 'gutmind-wellness.png'; dl2.textContent = 'Open image'; dl2.className = 'gm-share-btn';
-      dl2.style.width = 'auto'; dl2.style.padding = '10px 24px'; dl2.style.margin = '0';
-      actions.appendChild(dl2);
-    } else {
-      var dl = document.createElement('a');
-      dl.href = img.src; dl.download = 'gutmind-wellness.png'; dl.textContent = 'Download'; dl.className = 'gm-share-btn'; dl.style.width = 'auto'; dl.style.padding = '10px 24px'; dl.style.margin = '0';
-      actions.appendChild(dl);
-    }
-    var close = document.createElement('button');
-    close.textContent = 'Close'; close.className = 'gm-share-btn'; close.style.width = 'auto'; close.style.padding = '10px 24px'; close.style.background = '#6B7280'; close.style.margin = '0';
-    close.addEventListener('click', function () { modal.style.display = 'none'; });
-    actions.appendChild(close);
-    modal.appendChild(actions);
-    modal.style.display = 'flex';
-    modal.onclick = function (e) { if (e.target === modal) { modal.style.display = 'none'; } };
-  }
-
   function greetingName() {
     var auth = window.GutMindAuth;
     if (auth && auth.getUser && auth.getUser()) {
@@ -1148,7 +1057,7 @@
     box.className = 'gm-section';
 
     box.innerHTML =
-      '<h3 class="gm-section-title"><span class="gm-section-icon">\u{1F340}</span>Your Daily Little Fix</h3>' +
+      '<h3 class="gm-section-title"><span class="gm-section-icon">\u{1F340}</span>Your Daily Wellness Tips</h3>' +
       '<div class="gm-tip-fix">' +
         '<span class="gm-tip-emoji">\u{2728}</span>' +
         '<div class="gm-tip-body">' +
@@ -1247,7 +1156,10 @@
       '<h3 class="gm-section-title"><span class="gm-section-icon">📄</span>Save your plan</h3>' +
       '<p>This plan is stored in this browser for 12 hours. Save a copy now so you can keep it after it locks.</p>' +
       '<button type="button" class="gm-save-pdf" id="gmSavePdf">Save as PDF</button>';
-    host.insertBefore(box, host.firstChild);
+    // 放在底部（回访提示之前）：读完内容再提醒保存，而不是一解锁就催
+    var anchor = $('gmNextCheck');
+    if (anchor && anchor.parentNode === host) { host.insertBefore(box, anchor); }
+    else { host.appendChild(box); }
     var btn = $('gmSavePdf');
     if (btn) { btn.addEventListener('click', function () { try { window.print(); } catch (e) {} }); }
   }
@@ -1293,7 +1205,6 @@
       var _m = ['January','February','March','April','May','June','July','August','September','October','November','December'][_d.getMonth()];
       _nc.textContent = 'Come back around ' + _m + ' ' + _d.getDate() + ' and answer again — you will see whether your tongue and digestion have shifted. That change over time is the whole point.';
     }
-    ensureShareButton();
     applyPaywall();
     updateAskCounter();
     finalizeSkippedPhoto();
