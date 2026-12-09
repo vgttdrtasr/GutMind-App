@@ -1920,22 +1920,22 @@
   // 分享内容固定为「测一测你的健康 + 域名」
   function shareSite() {
     var url = 'https://www.getgutmind.com/';
-    var text = 'Check your health in 2 minutes \u2014 www.getgutmind.com';
-    var full = text + '\n' + url;
+    // 一行：测一测你的健康 + 完整链接（域名只出现一次）
+    var text = 'Check your health in 2 minutes \u2014 ' + url;
     var nav = window.navigator || {};
     var ua = '';
     try { ua = nav.userAgent || ''; } catch (e) {}
     var isMobile = /Android|iPhone|iPad|iPod|Windows Phone|Mobile/i.test(ua);
     if (isMobile && nav.share) {
-      nav.share({ title: 'GutMind', text: text, url: url }).catch(function () {});
+      nav.share({ title: 'GutMind', text: text }).catch(function () {});
       return;
     }
     if (nav.clipboard && nav.clipboard.writeText) {
-      nav.clipboard.writeText(full).then(function () { showToast('Copied \u2014 ready to paste to a friend!'); })
-        .catch(function () { showToast('Share this: ' + full); });
+      nav.clipboard.writeText(text).then(function () { showToast('Copied \u2014 ready to paste to a friend!'); })
+        .catch(function () { showToast('Share this: ' + text); });
       return;
     }
-    showToast('Share this: ' + full);
+    showToast('Share this: ' + text);
   }
 
   function buildFooter() {
