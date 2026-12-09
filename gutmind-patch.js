@@ -1883,7 +1883,10 @@
       '</div>' +
       '<p class="gm-ask-hint" id="askCounter">2 of 2 free questions left today</p>' +
       '<div class="gm-ask-thread" id="askThread"></div>';
-    result.appendChild(box);
+    // 放到「Not ready for a subscription?」留邮箱框正上方；找不到锚点则退回末尾
+    var lead = qs('.lead-gen-box', result);
+    if (lead && lead.parentNode === result) { result.insertBefore(box, lead); }
+    else { result.appendChild(box); }
     var btn = $('askSend');
     if (btn) { btn.addEventListener('click', askAI); }
     var input = $('askInput');
