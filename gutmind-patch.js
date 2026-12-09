@@ -225,6 +225,8 @@
     '.gm-notice-x:hover{opacity:.9}',
     'body.gm-notice-open{padding-top:82px !important}',
     '.gm-pending-note{font-size:12px;color:#9A6B3F;background:#FFF7ED;border:1px solid #FED7AA;border-radius:10px;padding:9px 12px;margin:0 0 12px;text-align:center;line-height:1.5}',
+    '.gm-share-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}',
+    '.gm-share-grid .gm-share-btn{margin:0}',
   ].join('');
 
   function injectStyles() {
@@ -662,19 +664,28 @@
     '</div>';
   }
 
-  function ensureShareButton() {
-    if ($('gmShareBtn')) { return; }
+  function buildShareBox() {
+    if ($('gmShareBox')) { return; }
     var rs = $('resultSection');
     if (!rs) { return; }
-    var btn = document.createElement('button');
-    btn.type = 'button';
-    btn.id = 'gmShareBtn';
-    btn.className = 'gm-share-btn';
-    btn.textContent = 'Share my wellness card';
-    btn.addEventListener('click', generateShareCard);
-    var closing = $('gmClosing');
-    if (closing && closing.parentNode) { closing.parentNode.insertBefore(btn, closing.nextSibling); }
-    else { rs.appendChild(btn); }
+    var url = 'https://www.getgutmind.com/';
+    var text = 'Discover what your face and tongue reveal about your health \u2014 a free 2-minute GutMind check.';
+    var box = document.createElement('div');
+    box.id = 'gmShareBox';
+    box.className = 'gm-section';
+    box.innerHTML =
+      '<h3 class="gm-section-title"><span class="gm-section-icon">\u{1F49A}</span>Share the care</h3>' +
+      '<p style="font-size:13px;color:#374151;line-height:1.6;margin:0 0 12px">Good health is better shared. Pass GutMind along to someone you love.</p>' +
+      '<div class="gm-share-grid">' +
+        '<a class="gm-share-btn" target="_blank" rel="noopener" href="https://www.facebook.com/sharer/sharer.php?u=' + encodeURIComponent(url) + '">Share on Facebook</a>' +
+        '<a class="gm-share-btn" target="_blank" rel="noopener" href="https://twitter.com/intent/tweet?url=' + encodeURIComponent(url) + '&text=' + encodeURIComponent(text) + '">Post on X</a>' +
+        '<a class="gm-share-btn" target="_blank" rel="noopener" href="https://wa.me/?text=' + encodeURIComponent(text + ' ' + url) + '">Send on WhatsApp</a>' +
+        '<a class="gm-share-btn" target="_blank" rel="noopener" href="https://pinterest.com/pin/create/button/?url=' + encodeURIComponent(url) + '&description=' + encodeURIComponent(text) + '">Pin it</a>' +
+        '<a class="gm-share-btn" target="_blank" rel="noopener" href="mailto:?subject=' + encodeURIComponent('GutMind \u2014 a free 2-minute wellness check') + '&body=' + encodeURIComponent(text + ' ' + url) + '">Send by email</a>' +
+      '</div>';
+    var fl = qs('.footer-links', rs);
+    if (fl && fl.parentNode === rs) { rs.insertBefore(box, fl); }
+    else { rs.appendChild(box); }
   }
 
   function generateShareCard() {
@@ -1143,7 +1154,7 @@
     box.className = 'gm-section';
 
     box.innerHTML =
-      '<h3 class="gm-section-title"><span class="gm-section-icon">\u{1F340}</span>Your Daily Little Fix</h3>' +
+      '<h3 class="gm-section-title"><span class="gm-section-icon">\u{1F340}</span>Your Daily Wellness Tips</h3>' +
       '<div class="gm-tip-fix">' +
         '<span class="gm-tip-emoji">\u{2728}</span>' +
         '<div class="gm-tip-body">' +
@@ -1337,7 +1348,7 @@
       var _m = ['January','February','March','April','May','June','July','August','September','October','November','December'][_d.getMonth()];
       _nc.textContent = 'Come back around ' + _m + ' ' + _d.getDate() + ' and answer again — you will see whether your tongue and digestion have shifted. That change over time is the whole point.';
     }
-    ensureShareButton();
+    buildShareBox();
     applyPaywall();
     updateAskCounter();
     finalizeSkippedPhoto();
@@ -1468,7 +1479,9 @@
         '<label class="gm-feedback-share"><input type="checkbox" id="gmFeedbackShare" checked> OK to share anonymously</label>' +
         '<button type="button" class="gm-feedback-send" id="gmFeedbackSend">Send</button>' +
       '</div>';
-    rs.appendChild(bar);
+    var fl = qs('.footer-links', rs);
+    if (fl && fl.parentNode === rs) { rs.insertBefore(bar, fl); }
+    else { rs.appendChild(bar); }
 
     var btns = bar.querySelectorAll('button[data-rating]');
     Array.prototype.forEach.call(btns, function (b) {
@@ -1883,7 +1896,9 @@
       '</div>' +
       '<p class="gm-ask-hint" id="askCounter">2 of 2 free questions left today</p>' +
       '<div class="gm-ask-thread" id="askThread"></div>';
-    result.appendChild(box);
+    var lead = qs('.lead-gen-box', result);
+    if (lead && lead.parentNode === result) { result.insertBefore(box, lead); }
+    else { result.appendChild(box); }
     var btn = $('askSend');
     if (btn) { btn.addEventListener('click', askAI); }
     var input = $('askInput');
