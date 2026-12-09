@@ -41,7 +41,6 @@
     '@keyframes gmHop{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}',
     '@keyframes gmLive{0%{transform:translateY(0)}8%{transform:translateY(-4px)}16%{transform:translateY(0)}24%{transform:translateY(-4px)}32%{transform:translateY(0)}40%{transform:translateY(-4px)}48%{transform:translateY(0)}56%{transform:translateY(-4px)}64%{transform:translateY(0)}72%{transform:translateY(-4px)}80%{transform:translateY(0)}88%{transform:translateY(-12px)}94%{transform:translateY(0)}100%{transform:translateY(0)}}',
     '@keyframes gmPerk{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}',
-    '@media(max-width:520px){.gm-shop-grid{grid-template-columns:repeat(2,1fr)}}',
     '@keyframes gmShake{0%,100%{transform:translateX(0)}25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}',
     '.btn-analyze.is-disabled,.btn-analyze:disabled{opacity:.45;filter:grayscale(1);cursor:not-allowed;animation:none!important;box-shadow:none}',
     '.gm-overlay .gm-lock{font-size:26px;margin-bottom:6px}',
@@ -51,9 +50,7 @@
     '.gm-plan{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;padding:14px 16px;border-radius:12px;cursor:pointer;font-family:inherit;transition:transform .2s,box-shadow .2s,border-color .2s}',
     '.gm-plan--annual{background:#003F3C;color:#fff;border:2px solid #D4A373;box-shadow:0 8px 22px rgba(0,63,60,.28);padding-top:18px}',
     '.gm-plan--annual:hover{transform:translateY(-2px);box-shadow:0 12px 26px rgba(0,63,60,.36)}',
-    '.gm-plan--monthly{background:#fff;color:#003F3C;border:1.5px solid #D4A373;padding:13px 16px;font-size:13px;font-weight:700}',
     '.gm-plan--monthly:hover{border-color:#003F3C;transform:translateY(-2px);box-shadow:0 8px 18px rgba(0,63,60,.15)}',
-    '.gm-ribbon{position:absolute;top:-11px;left:50%;transform:translateX(-50%);background:#D4A373;color:#fff;font-size:10.5px;font-weight:700;letter-spacing:.4px;padding:3px 12px;border-radius:20px;white-space:nowrap;text-transform:uppercase}',
     '.gm-plan-price{font-size:19px;font-weight:700;letter-spacing:-.3px}',
     '.gm-plan--monthly .gm-plan-price{font-size:14px;font-weight:600}',
     '.gm-plan-per{font-size:12px;font-weight:500;opacity:.8;margin-left:2px}',
@@ -133,7 +130,6 @@
     '.gm-modal-card{position:relative;background:#fff;border-radius:18px;padding:30px 24px 22px;max-width:360px;width:100%;text-align:center;box-shadow:0 24px 60px rgba(0,0,0,.22);animation:gmPop .25s ease-out}',
     '.gm-modal-close{position:absolute;top:8px;right:12px;background:none;border:none;font-size:22px;color:#9CA3AF;cursor:pointer;line-height:1}',
     '@keyframes gmPop{from{opacity:0;transform:scale(.96)}to{opacity:1;transform:scale(1)}}',
-    '@media(max-width:768px){.gm-compare{flex-direction:column}.gm-compare-arrow{transform:rotate(90deg);align-self:center}}',
     '.photo-hint{display:block;margin-top:10px;font-size:11.5px;color:#9CA3AF;line-height:1.5}',
     '.gm-back-top{display:inline-block;margin:0 0 18px;padding:10px 20px;background:#FFFCF8;color:#003F3C;border:1px solid #E9E5D9;border-radius:22px;font-size:13.5px;font-weight:600;cursor:pointer;transition:all .2s}',
     '.gm-back-top:hover{border-color:#003F3C;background:#003F3C;color:#fff}',
@@ -190,13 +186,6 @@
     '.gm-tip-why{font-size:12.5px;color:#6B7280;margin-top:5px;line-height:1.55}',
     '.gm-tip-watch{font-size:12px;color:#9A6B3F;margin-top:5px;line-height:1.5}',
     
-    '.gm-update-btn{display:inline-block;padding:6px 16px;background:#003F3C;color:#fff;border:none;border-radius:16px;font-size:12.5px;font-weight:600;cursor:pointer;font-family:inherit}',
-    '.gm-update-btn:disabled{opacity:.45;cursor:default}',
-    '.gm-update-hint{font-size:11px;color:#9CA3AF;margin-top:6px;line-height:1.5}',
-    '.gm-plan-status{border:1px solid #E9E5D9;background:#FBF9F3;border-radius:12px;padding:10px 14px;margin-bottom:18px}',
-    '.gm-plan-status-row{display:flex;align-items:center;justify-content:space-between;gap:10px}',
-    '.gm-plan-status-label{font-size:12.5px;font-weight:600;color:#003F3C;line-height:1.4}',
-    '.gm-plan-status .gm-update-hint{margin-top:4px}',
     '.gm-ended-note{display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:#FFF7ED;border:1px solid #FED7AA;border-radius:12px;padding:12px 14px;margin:0 0 16px;font-size:13px;color:#9A3412;line-height:1.5}',
     '.gm-ended-note span{flex:1;min-width:190px}',
     '.gm-ended-note button{background:#003F3C;color:#fff;border:0;border-radius:20px;padding:8px 16px;font-size:12.5px;font-weight:700;cursor:pointer;font-family:inherit;white-space:nowrap}',
@@ -208,14 +197,13 @@
     '.gm-notice-x{background:none;border:0;color:inherit;font-size:20px;line-height:1;padding:0 2px;cursor:pointer;opacity:.55;font-family:inherit}',
     '.gm-notice-x:hover{opacity:.9}',
     'body.gm-notice-open{padding-top:82px !important}',
-    '.gm-pending-note{font-size:12px;color:#9A6B3F;background:#FFF7ED;border:1px solid #FED7AA;border-radius:10px;padding:9px 12px;margin:0 0 12px;text-align:center;line-height:1.5}',
     '.gm-summary-list{margin:10px 0 0;padding-left:22px}',
     '.gm-summary-list li{font-size:15px;color:#003F3C;line-height:1.6;margin-bottom:8px}',
     '.gm-save-reminder{background:#FFFCF8}',
     '.gm-save-pdf{display:block;width:100%;padding:15px 16px;background:#003F3C;color:#fff;border:none;border-radius:12px;font-size:15px;font-weight:700;font-family:inherit;cursor:pointer;margin-top:14px;transition:background .2s,transform .15s}',
     '.gm-save-pdf:hover{background:#005a56;transform:translateY(-1px)}',
     '.gm-unlock-timer{font-size:12.5px;color:#9A6B3F;background:#FFF7ED;border:1px solid #FED7AA;border-radius:10px;padding:9px 12px;margin:0 0 12px;text-align:center;line-height:1.5}',
-    '@media print{body *{visibility:hidden}#resultSection,#resultSection *{visibility:visible}#resultSection{position:absolute;left:0;top:0;width:100%;border:none;box-shadow:none}#gmBackTop,#gmAskBox,#gmShareBox,.lead-gen-box,.footer-links,#gmFeedbackBar,#gmPaywallSection,#gmSaveReminder,#gmUnlockTimer,#gmUpdatePlan,.gm-plan-status{display:none !important}#gmPremiumContent{filter:none !important;opacity:1 !important;display:block !important}}',
+    '@media print{body *{visibility:hidden}#resultSection,#resultSection *{visibility:visible}#resultSection{position:absolute;left:0;top:0;width:100%;border:none;box-shadow:none}#gmBackTop,#gmAskBox,#gmShareBox,.lead-gen-box,.footer-links,#gmFeedbackBar,#gmPaywallSection,#gmSaveReminder,#gmUnlockTimer{display:none !important}#gmPremiumContent{filter:none !important;opacity:1 !important;display:block !important}}',
     '@media(max-width:520px){.gm-plan-price{line-height:1.3}.gm-plan-per{display:block;font-size:12px;margin-left:0;margin-top:5px;opacity:.85}}',
     /* ---- 7 天微生态重置：高端诊所排版 ---- */
     '.gm-reset{padding:26px 24px}',
@@ -1275,14 +1263,6 @@
     return buildAndLockPlan(raw, false);
   }
 
-  function formatPlanDate(d) {
-    var p = String(d || '').split('-');
-    if (p.length !== 3) { return ''; }
-    var m = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][parseInt(p[1], 10) - 1];
-    if (!m) { return ''; }
-    return m + ' ' + p[2];
-  }
-
   function renderUpdateButton(raw) {
     // 7 天计划一次性生成并锁死，不再提供 Update 按钮。
     // 重测（12 小时内一次）会重新答题；答案变了 currentPlan 会自动生成新计划。
@@ -1440,13 +1420,6 @@
   var SUB_CACHE_KEY = 'gutmind_sub_cache_v1';
 
   // 本地是否有登录 session 缓存（auth 模块可能尚未完成恢复）
-  function hasSessionCache() {
-    try {
-      var s = JSON.parse(localStorage.getItem('gutmind_auth_v1') || 'null');
-      return !!(s && s.access_token);
-    } catch (e) { return false; }
-  }
-
   // 本地订阅缓存：上次成功拿到的 premium 状态（30 分钟内有效）
   // 用于刷新时订阅/登录尚未加载完成前，乐观保持解锁，避免付费墙闪烁
   function cachedPremium() {

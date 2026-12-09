@@ -11,7 +11,7 @@ var OPENAI_URL = (process.env.OPENAI_BASE_URL || 'https://api.deepseek.com/v1/ch
 var MODEL = (process.env.OPENAI_MODEL || 'deepseek-chat').trim();
 var API_KEY = (process.env.OPENAI_API_KEY || '').replace(/\s+/g, '');
 var LIMIT = 2;
-var PREMIUM_LIMIT = 50;
+var PREMIUM_LIMIT = 100;
 
 var BANNED = ['diagnose', 'diagnosis', 'cure', 'treat', 'treatment', 'disease', 'illness', 'patient', 'prescription'];
 var SAFE = { diagnose: 'suggests', diagnosis: 'pattern', cure: 'support', treat: 'support', treatment: 'ritual', disease: 'imbalance', illness: 'imbalance', patient: 'reader', prescription: 'protocol' };
