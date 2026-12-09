@@ -118,7 +118,7 @@
     '.gm-quiz-submit{width:100%;padding:15px;background:#003F3C;color:#fff;border:none;border-radius:12px;font-size:15px;font-weight:700;cursor:pointer;transition:opacity .2s}',
     '.gm-quiz-submit:disabled{opacity:.45;cursor:not-allowed}',
     '.gm-premium-content{transition:filter .4s ease,opacity .4s ease}',
-    '.gm-premium-locked{filter:blur(7px);pointer-events:none;user-select:none;opacity:.45}',
+    '.gm-premium-locked{display:none}',
     '.gm-closing{background:linear-gradient(135deg,#FFFCF8,#F5EEDC);border:1px solid #E9E5D9;border-radius:14px;padding:16px 20px;font-size:14px;color:#003F3C;line-height:1.7;font-style:italic;margin-bottom:16px;text-align:left}',
     '.gm-ask{margin-top:28px;padding:22px;border:1px solid #E9E5D9;border-radius:14px;background:#FFFCF8}',
     '.gm-ask h4{font-size:15px;color:#003F3C;margin-bottom:12px}',
